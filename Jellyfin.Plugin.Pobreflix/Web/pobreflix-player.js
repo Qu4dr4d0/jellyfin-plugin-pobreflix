@@ -817,9 +817,10 @@
     var ativo = /^#\/video(\?|$|\/)/.test(location.hash) && pagina && video && !document.documentElement.classList.contains('layout-tv');
     if (P && (!ativo || P.video !== video || P.pagina !== pagina)) P.fechar();
     if (!video) ignorado = null;
+    document.documentElement.classList.toggle('pf-sem-pular', !ignorado);
     if (ativo && !P && ignorado !== video) {
       if (!document.getElementById('pf-pl-css')) { var s = document.createElement('style'); s.id = 'pf-pl-css'; s.textContent = CSS; document.head.appendChild(s); }
-      try { P = criar(video, pagina); } catch (e) { ignorado = video; document.documentElement.classList.remove('pf-pl-on', 'pf-pl-ctl', 'pf-pl-parado'); var x = document.getElementById('pf-pl'); if (x) x.remove(); console.warn('[pobreflix] player', e); }
+      try { P = criar(video, pagina); } catch (e) { ignorado = video; document.documentElement.classList.remove('pf-pl-on', 'pf-pl-ctl', 'pf-pl-parado', 'pf-sem-pular'); var x = document.getElementById('pf-pl'); if (x) x.remove(); console.warn('[pobreflix] player', e); }
     }
   }
   setInterval(conferir, 250);

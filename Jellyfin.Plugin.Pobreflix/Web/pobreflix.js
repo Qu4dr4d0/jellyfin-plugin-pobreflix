@@ -981,12 +981,22 @@
     var tNativo = setInterval(function () { if (videoNaPagina()) clearInterval(tNativo); }, 200);
   }
 
+  /* o botao de pular do Jellyfin aparece antes de o player terminar de montar: ja comeca escondido.
+     se o player falhar, a classe sai e ele volta */
+  if (CFG.player) {
+    var semPular = document.createElement('style');
+    semPular.textContent = 'html.pf-sem-pular:not(.layout-tv) .skip-button-container{visibility:hidden!important;pointer-events:none!important}';
+    document.head.appendChild(semPular);
+    document.documentElement.classList.add('pf-sem-pular');
+  }
+
   var playerPedido = false, inicioEm = Date.now();
   function carregarPlayer() {
     if (playerPedido || !CFG.player || Date.now() - inicioEm < 4000 && !/^#\/video/.test(location.hash)) return;
     playerPedido = true;
     var s = document.createElement('script');
     s.src = BASE + 'pobreflix-player.js?v=' + VER;
+    s.onerror = function () { document.documentElement.classList.remove('pf-sem-pular'); };
     document.head.appendChild(s);
   }
 
