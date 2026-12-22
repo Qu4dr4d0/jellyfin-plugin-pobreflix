@@ -1,0 +1,61 @@
+using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Plugins;
+using MediaBrowser.Controller;
+using MediaBrowser.Controller.Plugins;
+using MediaBrowser.Model.Plugins;
+using MediaBrowser.Model.Serialization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Jellyfin.Plugin.Pobreflix;
+
+/// <summary>Opções mostradas no painel.</summary>
+public class PluginConfiguration : BasePluginConfiguration
+{
+    /// <summary>Liga ou desliga todo o visual sem desinstalar.</summary>
+    public bool Ativo { get; set; } = true;
+
+    /// <summary>Endereço do Seerr/Jellyseerr. Vazio esconde o botão Pedidos.</summary>
+    public string PedidosUrl { get; set; } = string.Empty;
+
+    public bool TelaLogin { get; set; } = true;
+
+    public bool PaginasBiblioteca { get; set; } = true;
+
+    public bool Top10 { get; set; } = true;
+
+    public bool FileirasTematicas { get; set; } = true;
+}
+
+public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
+{
+    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
+        : base(applicationPaths, xmlSerializer)
+    {
+        Instance = this;
+    }
+
+    public static Plugin? Instance { get; private set; }
+
+    public override string Name => "Pobreflix";
+
+    public override Guid Id => Guid.Parse("7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4");
+
+    public override string Description => "Visual de streaming para o Jellyfin: destaque, fileiras temáticas, Top 10 e painel de detalhes.";
+
+    public IEnumerable<PluginPageInfo> GetPages() =>
+    [
+        new PluginPageInfo { Name = Name, EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.configPage.html" }
+    ];
+}
+
+public class ServiceRegistrator : IPluginServiceRegistrator
+{
+    public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
+    {
+        serviceCollection.AddSingleton<IStartupFilter, PaginaInicialFilter>();
+        serviceCollection.AddSingleton<Historico>();
+        serviceCollection.AddSingleton<Ranking>();
+        serviceCollection.AddHostedService<Observador>();
+    }
+}
