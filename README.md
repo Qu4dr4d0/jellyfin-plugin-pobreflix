@@ -6,6 +6,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 
 - Destaque grande na tela inicial, prévia ao passar o mouse e painel de detalhes
 - Top 10 de filmes e séries, somando todos os usuários (ninguém vê quem assistiu a quê)
+- Chegou esta semana: o que entrou nos últimos 7 dias, e selos Novidade e Novos episódios nos cartões
 - Fileiras temáticas que mudam todo dia: Filmes de fuga, Apocalipse zumbi, Clima de Natal...
 - Páginas de Filmes e Séries em fileiras, com menu de gêneros
 - Meu Pobreflix: Continuar assistindo, Minha lista, Assistir novamente e o que você curtiu
