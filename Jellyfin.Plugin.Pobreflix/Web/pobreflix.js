@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true };
+  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0;
 
@@ -970,6 +970,17 @@
 
   /* ---------- liga/desliga conforme o usuario ---------- */
   /* o player fica num arquivo separado: espera a tela inicial aparecer, ou o primeiro video */
+  /* o app do Android abre os videos num player proprio, fora da pagina: pede que use o da pagina */
+  function videoNaPagina() {
+    var x = window.ExoPlayer;
+    if (!x) return false;
+    x.canPlayItem = function () { return false; };
+    return true;
+  }
+  if (window.NativePlayer && CFG.player && CFG.android) {
+    var tNativo = setInterval(function () { if (videoNaPagina()) clearInterval(tNativo); }, 200);
+  }
+
   var playerPedido = false, inicioEm = Date.now();
   function carregarPlayer() {
     if (playerPedido || !CFG.player || Date.now() - inicioEm < 4000 && !/^#\/video/.test(location.hash)) return;

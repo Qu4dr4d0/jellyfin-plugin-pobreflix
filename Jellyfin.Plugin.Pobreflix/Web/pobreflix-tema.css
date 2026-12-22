@@ -250,6 +250,10 @@ header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::aft
   #pf-op .pf-opmenu svg { width: 26px; height: 26px; flex: 0 0 26px; fill: currentColor; }
   header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root { flex: 0 0 auto !important; width: auto !important; }
   header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root:not(:last-child) > *:not(:last-child) { display: none !important; }
+  /* no app do celular o topo pode aparecer sem o menu do usuario: nao repete logo nem icones */
+  header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root { display: none !important; }
+  header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root:has(> a[href*="search"]) > *:not(:last-child) { display: none !important; }
+  header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root > a[href*="search"]::after { content: none !important; }
   #pf-mob { display: flex; align-items: center; gap: 10px; margin-right: auto; }
   #pf-mob .pf-mlogo { display: block; width: 89px; height: 20px; background: url(pobreflix-logo.svg) left center / contain no-repeat; color: transparent !important; font-size: 0; overflow: hidden; }
   #pf-mob .pf-mwrap { position: relative; }
