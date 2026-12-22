@@ -128,9 +128,11 @@
     '#pf-pl.m .pausado{padding:20px calc(8vw + var(--sd)) 20px calc(8vw + var(--se));font-size:14px}#pf-pl.m .pausado h2{font-size:clamp(26px,6vw,36px)}@media(max-height:430px){#pf-pl.m .pausado p{-webkit-line-clamp:3}}#pf-pl.m .pausado .st{right:calc(8vw + var(--sd));bottom:calc(24px + var(--sb))}',
     /* carregando e toque duplo */
     '#pf-pl .gira{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e50914;animation:pfpl-g .9s linear infinite;pointer-events:none}@keyframes pfpl-g{to{transform:rotate(360deg)}}#pf-pl.m.carr .centro .pp{visibility:hidden}',
-    '#pf-pl .eco{position:absolute;top:0;bottom:0;width:36%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;background:rgba(255,255,255,.12);pointer-events:none;animation:pfpl-e .6s forwards}#pf-pl .eco.e{left:0;border-radius:0 50% 50% 0}#pf-pl .eco.d{right:0;border-radius:50% 0 0 50%}@keyframes pfpl-e{to{opacity:0}}'
+    '#pf-pl .eco{position:absolute;top:0;bottom:0;width:38%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6);background:rgba(255,255,255,.14);pointer-events:none;transition:opacity .25s}#pf-pl .eco.vai{opacity:0}#pf-pl .eco.e{left:0;border-radius:0 50% 50% 0/0 100% 100% 0}#pf-pl .eco.d{right:0;border-radius:50% 0 0 50%/100% 0 0 100%}',
+    '#pf-pl .eco div{display:flex;gap:3px}#pf-pl .eco.e div{transform:scaleX(-1)}#pf-pl .eco i{border-left:13px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;opacity:.25;animation:pfpl-e .6s infinite}#pf-pl .eco i:nth-child(2){animation-delay:.12s}#pf-pl .eco i:nth-child(3){animation-delay:.24s}@keyframes pfpl-e{0%,70%,100%{opacity:.25}25%{opacity:1}}@media(prefers-reduced-motion:reduce){#pf-pl .eco i{animation:none;opacity:1}}'
   ].join('\n');
 
+  var PULO = { tras: 10, frente: 30 };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api() { return window.ApiClient; }
   function json(url, q) { return api().getJSON(api().getUrl(url, q)); }
@@ -220,7 +222,7 @@
     var $ = function (s) { return el.querySelector(s); }, $$ = function (s) { return [].slice.call(el.querySelectorAll(s)); };
     var N = function (s) { return pagina.querySelector(s); }; /* controles originais */
     var S = { item: null, fonte: null, sessao: null, segs: [], prox: null, auto: true, audio: null, leg: null, vivo: true, menu: null };
-    var tCtl = 0, tPausa = 0, alvo = null, alvoEm = 0, arrasta = null, toque = 'mouse', ultimoToque = 0, tToque = 0, seqItem = 0;
+    var tCtl = 0, tPausa = 0, alvo = null, alvoEm = 0, arrasta = null, toque = 'mouse', ultimoToque = 0, tToque = 0, ladoToque = 0, tSalto = 0, salto = null, seqItem = 0;
     var barra = $('.barra'), trI = $('.tr i'), trB = $('.tr b'), bola = $('.bola'), dica = $('.dica'), acao = $('.acao'), volp = $('.volp');
     var slider = N('.osdPositionSlider');
     if (slider) slider.step = '0.0001'; /* o original pula de 0,7 em 0,7 s num filme de 2 h */
@@ -243,6 +245,7 @@
     }
     function irPara(s) {
       var d = dur();
+      clearTimeout(tSalto);
       if (!d || !slider) return;
       s = Math.max(0, Math.min(d - 1, s));
       alvo = s; alvoEm = Date.now();
@@ -250,8 +253,26 @@
       slider.dispatchEvent(new Event('change', { bubbles: true }));
       pintar();
     }
-    function pular(n) {
-      irPara(pos() + n);
+    /* tempos escolhidos pela pessoa em Reprodução, nas configurações do Jellyfin (padrão dele: volta 10, avança 30) */
+    function pintarSaltos() {
+      [['r10', PULO.tras, 'Voltar '], ['f10', PULO.frente, 'Avançar ']].forEach(function (x) {
+        $$('[data-a="' + x[0] + '"]').forEach(function (b) {
+          b.innerHTML = I[x[0]].replace('>10<', '>' + x[1] + '<');
+          b.title = x[2] + x[1] + ' segundos'; b.setAttribute('aria-label', b.title);
+        });
+      });
+    }
+    function lerSaltos() {
+      var A = api();
+      json('DisplayPreferences/usersettings', { userId: A.getCurrentUserId(), client: 'emby' }).then(function (r) {
+        var c = r.CustomPrefs || {};
+        PULO.tras = Math.round(parseInt(c.skipBackLength, 10) / 1000) || 10;
+        PULO.frente = Math.round(parseInt(c.skipForwardLength, 10) / 1000) || 30;
+        if (S.vivo) pintarSaltos();
+      }).catch(function (e) { console.warn('[pobreflix] tempo de pular', e); });
+    }
+    function pular(l) { irPara(pos() + l * (l < 0 ? PULO.tras : PULO.frente)); girar(l); }
+    function girar(n) {
       $$('[data-a="' + (n < 0 ? 'r10' : 'f10') + '"]').forEach(function (b) {
         b.style.setProperty('--g', n < 0 ? '-25deg' : '25deg');
         b.classList.remove('pulo'); void b.offsetWidth; b.classList.add('pulo');
@@ -633,7 +654,7 @@
       voltar: function () { var b = document.querySelector('.skinHeader .headerBackButton:not(.hide)'); if (b) b.click(); else history.back(); },
       cast: function () { var b = botaoCast(); if (b) { b.click(); focarDialogo(); } },
       pp: function () { N('.btnPause').click(); },
-      r10: function () { pular(-10); }, f10: function () { pular(10); },
+      r10: function () { pular(-1); }, f10: function () { pular(1); },
       mudo: function () { N('.buttonMute').click(); setTimeout(pintarVolume, 60); },
       prox: proximo,
       eps: menuEpisodios, leg: menuLegendas, vel: menuVelocidade, cfg: menuAjustes, ajv: function () { ajustes(S.menu, ''); }, dadosx: fecharDados,
@@ -676,23 +697,40 @@
       if (!e.target.closest('.toque,.fundo')) return;
       if (S.menu) { fecharMenu(); return; }
       if (toque === 'mouse') { mostrar(); FAZ.pp(); return; }
-      /* dedo: um toque mostra ou esconde; dois toques no lado pulam 10 s */
+      /* dedo: um toque mostra ou esconde; dois toques no lado pulam */
       var agora = Date.now(), lado = e.clientX < innerWidth * .36 ? -1 : e.clientX > innerWidth * .64 ? 1 : 0;
-      if (lado && agora - ultimoToque < 320) {
+      /* depois do toque duplo, cada toque a mais no mesmo lado soma mais um pulo */
+      if (lado && lado === ladoToque && agora - ultimoToque < (salto ? 650 : 320)) {
         clearTimeout(tToque); ultimoToque = agora;
-        pular(lado * 10); eco(lado);
+        saltar(lado);
         return;
       }
-      ultimoToque = agora; clearTimeout(tToque);
+      ultimoToque = agora; ladoToque = lado; clearTimeout(tToque);
       var tinha = el.classList.contains('ctl');
       tToque = setTimeout(function () { if (tinha) esconder(); else mostrar(); }, lado ? 260 : 0);
     });
-    function eco(l) {
-      var d = document.createElement('div');
-      d.className = 'eco ' + (l < 0 ? 'e' : 'd'); d.textContent = (l < 0 ? '-' : '+') + '10 s';
-      el.appendChild(d); setTimeout(function () { d.remove(); }, 600);
-    }
-    el.addEventListener('dblclick', function (e) { e.stopPropagation(); if (toque === 'mouse' && e.target.closest('.toque,.fundo') && !S.menu && visivel(N('.btnFullscreen'))) FAZ.cheia(); });
+    /* soma os toques e so entao pula uma vez: a cada pulo o servidor pode ter de recomecar a conversao */
+    function saltar(l) {
+      var d = dur();
+      if (!d || !slider) return;
+      if (!salto || salto.l !== l) {
+        if (salto) { clearTimeout(salto.fim); salto.el.remove(); }
+        salto = { l: l, n: 0, el: document.createElement('div') };
+        salto.el.className = 'eco ' + (l < 0 ? 'e' : 'd');
+        salto.el.innerHTML = '<div><i></i><i></i><i></i></div><span></span>';
+        el.appendChild(salto.el);
+      }
+      var s = salto, q = l < 0 ? PULO.tras : PULO.frente, p = Math.max(0, Math.min(d - 1, pos() + l * q));
+      s.n += q; s.el.lastChild.textContent = s.n + ' segundos';
+      alvo = p; alvoEm = Date.now();
+      clearTimeout(tSalto); tSalto = setTimeout(function () { irPara(p); }, 300);
+      pintar(); girar(l);
+      clearTimeout(s.fim);
+      s.fim = setTimeout(function () {
+        if (salto === s) salto = null;
+        s.el.classList.add('vai'); setTimeout(function () { s.el.remove(); }, 260);
+      }, 700);
+    }    el.addEventListener('dblclick', function (e) { e.stopPropagation(); if (toque === 'mouse' && e.target.closest('.toque,.fundo') && !S.menu && visivel(N('.btnFullscreen'))) FAZ.cheia(); });
     el.addEventListener('pointerdown', function (e) { toque = e.pointerType || 'mouse'; }, true);
     var ux = 0, uy = 0;
     el.addEventListener('pointermove', function (e) {
@@ -763,7 +801,7 @@
       if (k === 'Escape' && S.menu) { e.preventDefault(); e.stopImmediatePropagation(); fecharMenu(); return; }
       if (!S.menu && !e.shiftKey && /^(ArrowLeft|ArrowRight|j|J|l|L)$/.test(k)) {
         e.preventDefault(); e.stopImmediatePropagation(); mostrar();
-        pular(/^(ArrowLeft|j|J)$/.test(k) ? -10 : 10); return;
+        pular(/^(ArrowLeft|j|J)$/.test(k) ? -1 : 1); return;
       }
       if (S.menu && /^Arrow/.test(k)) { e.stopImmediatePropagation(); return; }
       mostrar(); setTimeout(pintarVolume, 80);
@@ -796,7 +834,7 @@
     function fechar() {
       if (!S.vivo) return;
       S.vivo = false;
-      clearInterval(tic); clearTimeout(tCtl); clearTimeout(tPausa); clearTimeout(tToque); clearTimeout(S.tLeg); clearInterval(S.tDados);
+      clearInterval(tic); clearTimeout(tCtl); clearTimeout(tPausa); clearTimeout(tToque); clearTimeout(tSalto); clearTimeout(S.tLeg); clearInterval(S.tDados);
       window.removeEventListener('keydown', tecla, true); window.removeEventListener('resize', medida);
       document.removeEventListener('fullscreenchange', pintarCheia); document.removeEventListener('webkitfullscreenchange', pintarCheia);
       Object.keys(ouve).forEach(function (k) { video.removeEventListener(k, ouve[k]); });
@@ -805,7 +843,7 @@
       P = null;
     }
 
-    medida(); pintarPausa(); pintarVolume(); pintarCheia(); pintarBotoes(); mostrar();
+    medida(); pintarPausa(); pintarVolume(); pintarCheia(); pintarBotoes(); pintarSaltos(); lerSaltos(); mostrar();
     carregando(video.readyState < 3);
     identificar();
     return { fechar: fechar, video: video, pagina: pagina };
