@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.7.1.0",
+        "changelog": "Player: os botões de voltar e avançar, as setas do teclado e o toque duplo no celular seguem os tempos escolhidos em Configurações > Reprodução. O toque duplo soma os toques seguidos e pula uma vez só.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.7.1.0.zip",
+        "checksum": "a802d4d951f320f337ed478b9e5f27a8",
+        "timestamp": "2026-12-22T22:06:16Z"
+      },
+      {
         "version": "1.7.0.0",
         "changelog": "Filmes e episódios repetidos viram um título só, com escolha da versão no painel dos filmes (automática: a melhor qualidade que estiver no ar). O ponto em que a pessoa parou vale para todas as cópias. Corrige a nota com fundo cinza, que sumia nos títulos indisponíveis.",
         "targetAbi": "12.4.0.0",
