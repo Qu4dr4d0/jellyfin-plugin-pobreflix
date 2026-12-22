@@ -36,6 +36,10 @@
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="PlayerAndroid"><span>Usar o player do Pobreflix no app Android</span></label>
           <div class="fieldDescription checkboxFieldDescription">Desmarque para o app voltar a abrir os vídeos no player próprio dele.</div>
         </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Busca"><span>Busca no estilo Pobreflix</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Desmarque para voltar à busca padrão do Jellyfin.</div>
+        </div>
         <div class="checkboxContainer">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="TelaLogin"><span>Tela de login do Pobreflix</span></label>
         </div>
@@ -46,7 +50,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['Ativo', 'Top10', 'FileirasTematicas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'TelaLogin'];
+      var CAIXAS = ['Ativo', 'Top10', 'FileirasTematicas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'Busca', 'TelaLogin'];
       var pg = document.querySelector('#PobreflixConfigPage');
       pg.addEventListener('pageshow', function () {
         Dashboard.showLoadingMsg();
