@@ -71,20 +71,37 @@
 
   /* op.filtro: limita o sorteio (ex.: so filmes de uma biblioteca); cada filtro guarda a sua escolha */
   var escolhasBib = {};
+  /* tira os titulos cuja pasta esta fora do ar (ex.: disco de rede desligado); na duvida, mantem */
+  async function soNoAr(A, itens) {
+    if (!itens.length) return itens;
+    try {
+      var fora = await A.ajax({
+        type: 'POST', url: A.getUrl('Pobreflix/ForaDoAr'), contentType: 'application/json', dataType: 'json',
+        data: JSON.stringify(itens.map(function (i) { return i.Id; }))
+      });
+      return itens.filter(function (i) { return fora.indexOf(i.Id) < 0; });
+    } catch (e) { console.warn('[pobreflix] fora do ar', e); return itens; }
+  }
+
   async function escolher(A, filtro) {
     var chave = filtro ? JSON.stringify(filtro) : '';
-    if (chave) {
-      var g = escolhasBib[chave];
-      if (g && Date.now() - g.em < 30 * 60e3) return g.it;
-    } else if (escolha && Date.now() - escolhaEm < 30 * 60e3) return escolha;   // mesmo titulo por 30 min
-    var r = await A.getJSON(A.getUrl('Items', Object.assign({
-      userId: A.getCurrentUserId(), Recursive: true, IncludeItemTypes: 'Movie,Series',
-      SortBy: 'DateCreated', SortOrder: 'Descending', Limit: 40, ImageTypes: 'Backdrop,Logo',
-      Fields: 'Overview,Genres,ChildCount,ProductionYear,OfficialRating,DateCreated,CommunityRating'
-    }, filtro || {})));
-    var pool = (r.Items || []).filter(function (i) {
-      return i.Overview && i.BackdropImageTags && i.BackdropImageTags.length && i.ImageTags && i.ImageTags.Logo;
-    });
+    var g = chave ? escolhasBib[chave] : { it: escolha, em: escolhaEm };
+    /* mesmo titulo por 30 min, enquanto o arquivo estiver no ar */
+    if (g && g.it && Date.now() - g.em < 30 * 60e3 && (await soNoAr(A, [g.it])).length) return g.it;
+    async function buscar(inicio, limite) {
+      var r = await A.getJSON(A.getUrl('Items', Object.assign({
+        userId: A.getCurrentUserId(), Recursive: true, IncludeItemTypes: 'Movie,Series',
+        SortBy: 'DateCreated', SortOrder: 'Descending', StartIndex: inicio, Limit: limite, ImageTypes: 'Backdrop,Logo',
+        Fields: 'Overview,Genres,ChildCount,ProductionYear,OfficialRating,DateCreated,CommunityRating'
+      }, filtro || {})));
+      return { cheia: (r.Items || []).length === limite, itens: (r.Items || []).filter(function (i) {
+        return i.Overview && i.BackdropImageTags && i.BackdropImageTags.length && i.ImageTags && i.ImageTags.Logo;
+      }) };
+    }
+    var p = await buscar(0, 40), pool = await soNoAr(A, p.itens);
+    /* sobraram poucos no ar: procura tambem entre os 300 mais novos */
+    if (p.cheia && pool.length < 10 && pool.length < p.itens.length) pool = pool.concat(await soNoAr(A, (await buscar(40, 260)).itens));
+    if (!pool.length) pool = p.itens;   // tudo fora do ar: melhor o destaque do que um buraco
     if (!pool.length) return null;
     var it = pool[Math.floor(Math.random() * pool.length)];
     if (chave) escolhasBib[chave] = { it: it, em: Date.now() };
