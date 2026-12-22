@@ -59,6 +59,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<IStartupFilter, PaginaInicialFilter>();
         serviceCollection.AddSingleton<Historico>();
         serviceCollection.AddSingleton<Ranking>();
+        serviceCollection.AddSingleton<Disponibilidade>();
         serviceCollection.AddHostedService<Observador>();
     }
 }

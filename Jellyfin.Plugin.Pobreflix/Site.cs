@@ -150,7 +150,7 @@ public class PaginaInicialFilter(ILogger<PaginaInicialFilter> logger) : IStartup
 
 [ApiController]
 [Route("Pobreflix")]
-public class PobreflixController(Ranking ranking) : ControllerBase
+public class PobreflixController(Ranking ranking, Disponibilidade disponibilidade) : ControllerBase
 {
     /// <summary>Arquivos do visual. Públicos porque a tela de login também usa.</summary>
     [HttpGet("web/{nome}")]
@@ -170,4 +170,10 @@ public class PobreflixController(Ranking ranking) : ControllerBase
     [HttpGet("Top10")]
     [Authorize]
     public ActionResult<ResultadoTop10> Top10() => ranking.Obter();
+
+    /// <summary>Dos títulos enviados, devolve os que estão numa pasta fora do ar. Exige login.</summary>
+    [HttpPost("ForaDoAr")]
+    [Authorize]
+    public async Task<ActionResult<IReadOnlyList<string>>> ForaDoAr([FromBody] Guid[] ids) =>
+        ids.Length > 500 ? BadRequest() : Ok(await disponibilidade.ForaDoAr(ids).ConfigureAwait(false));
 }
