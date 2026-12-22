@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.2.1.0",
+        "changelog": "O botão de pular do Jellyfin não aparece mais junto com o do Pobreflix no começo do vídeo.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.2.1.0.zip",
+        "checksum": "e5a289eaf5a2dd8d2acd068ab3b9c147",
+        "timestamp": "2026-12-22T21:00:00Z"
+      },
+      {
         "version": "1.2.0.0",
         "changelog": "O player do Pobreflix agora funciona também no app Android. Novo menu Ajustes (engrenagem): proporção da tela, velocidade, qualidade, repetição, deslocamento de legendas e dados de reprodução.",
         "targetAbi": "12.4.0.0",
