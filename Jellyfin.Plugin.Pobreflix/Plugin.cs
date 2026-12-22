@@ -37,6 +37,12 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Fileira "Chegou esta semana" e selos nos cartões.</summary>
     public bool Novidades { get; set; } = true;
+
+    /// <summary>Junta as cópias do mesmo filme ou episódio num título só.</summary>
+    public bool UnirVersoes { get; set; } = true;
+
+    /// <summary>Uma pasta por linha: cópias dentro delas nunca são a principal se houver outra.</summary>
+    public string PastasPorUltimo { get; set; } = string.Empty;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
@@ -69,6 +75,8 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Historico>();
         serviceCollection.AddSingleton<Ranking>();
         serviceCollection.AddSingleton<Disponibilidade>();
+        serviceCollection.AddSingleton<Versoes>();
         serviceCollection.AddHostedService<Observador>();
+        serviceCollection.AddHostedService<UniaoAutomatica>();
     }
 }

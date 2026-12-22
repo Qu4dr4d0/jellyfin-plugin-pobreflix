@@ -66,10 +66,18 @@ public class Disponibilidade(ILibraryManager biblioteca, IUserManager usuarios, 
 
         var usuario = usuarios.GetUserById(usuarioId);
         var candidatos = new Dictionary<Guid, List<Guid>>();
-        foreach (var id in fora)
+        foreach (var id in fora.ToList())
         {
             var item = biblioteca.GetItemById(id);
-            var outros = item is null || usuario is null ? [] : Copias(item).Where(o => !o.Id.Equals(id) && o.IsVisible(usuario)).Select(o => o.Id).Distinct().ToList();
+            /* versões unidas são o mesmo título: se uma toca, ele não está fora do ar, e quem escolhe a cópia é o player */
+            var unidas = item is Video vv && usuario is not null ? Unidas(vv).Where(o => !o.Id.Equals(id) && o.IsVisibleStandalone(usuario)).Select(o => o.Id).Distinct().ToList() : [];
+            if (unidas.Count > 0 && (await ForaDoAr(unidas).ConfigureAwait(false)).Count < unidas.Count)
+            {
+                fora.Remove(id);
+                continue;
+            }
+
+            var outros = item is null || usuario is null ? [] : Copias(item).Where(o => !o.Id.Equals(id) && o.IsVisibleStandalone(usuario)).Select(o => o.Id).Distinct().ToList();
             if (outros.Count > 0)
             {
                 candidatos[id] = outros;
@@ -93,19 +101,21 @@ public class Disponibilidade(ILibraryManager biblioteca, IUserManager usuarios, 
         return new Situacao(fora.Select(i => i.ToString("N")).ToList(), troca);
     }
 
+    private IEnumerable<Video> Unidas(Video v)
+    {
+        var lista = biblioteca.GetLinkedAlternateVersions(v).ToList();
+        if (v.PrimaryVersionId is Guid pid && biblioteca.GetItemById(pid) is Video principal)
+        {
+            lista.Add(principal);
+            lista.AddRange(biblioteca.GetLinkedAlternateVersions(principal));
+        }
+
+        return lista;
+    }
+
     private IEnumerable<BaseItem> Copias(BaseItem item)
     {
         var lista = new List<BaseItem>();
-        if (item is Video v)
-        {
-            lista.AddRange(biblioteca.GetLinkedAlternateVersions(v));
-            if (Guid.TryParse(Convert.ToString(v.PrimaryVersionId, System.Globalization.CultureInfo.InvariantCulture), out var pid)
-                && biblioteca.GetItemById(pid) is Video principal)
-            {
-                lista.Add(principal);
-                lista.AddRange(biblioteca.GetLinkedAlternateVersions(principal));
-            }
-        }
 
         var k = Chave(item);
         if (k is not null && Indice().TryGetValue(k, out var iguais))

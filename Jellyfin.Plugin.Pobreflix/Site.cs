@@ -153,7 +153,7 @@ public class PaginaInicialFilter(ILogger<PaginaInicialFilter> logger) : IStartup
 
 [ApiController]
 [Route("Pobreflix")]
-public class PobreflixController(Ranking ranking, Disponibilidade disponibilidade) : ControllerBase
+public class PobreflixController(Ranking ranking, Disponibilidade disponibilidade, Versoes versoes) : ControllerBase
 {
     /// <summary>Arquivos do visual. Públicos porque a tela de login também usa.</summary>
     [HttpGet("web/{nome}")]
@@ -194,4 +194,12 @@ public class PobreflixController(Ranking ranking, Disponibilidade disponibilidad
             ? Ok(await disponibilidade.Conferir(ids, uid).ConfigureAwait(false))
             : Unauthorized();
     }
+
+    /// <summary>As cópias de um filme ou episódio; vazio quando só há uma. Exige login.</summary>
+    [HttpGet("Versoes/{id}")]
+    [Authorize]
+    public async Task<ActionResult<IReadOnlyList<Versao>>> ListarVersoes(Guid id) =>
+        Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid)
+            ? Ok(await versoes.Listar(id, uid).ConfigureAwait(false))
+            : Unauthorized();
 }
