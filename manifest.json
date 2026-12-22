@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.3.0.0",
+        "changelog": "Busca no estilo Netflix: campo no menu do topo, resultados enquanto digita, sugestões de títulos, gêneros e pessoas, recomendados ao abrir e tela própria para celular. Pode ser desligada nas opções do plugin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.3.0.0.zip",
+        "checksum": "6756db29e0964b0badea349436cdd491",
+        "timestamp": "2026-12-22T18:04:10Z"
+      },
+      {
         "version": "1.2.1.0",
         "changelog": "O botão de pular do Jellyfin não aparece mais junto com o do Pobreflix no começo do vídeo.",
         "targetAbi": "12.4.0.0",

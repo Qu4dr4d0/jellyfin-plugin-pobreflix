@@ -9,6 +9,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Fileiras temáticas que mudam todo dia: Filmes de fuga, Apocalipse zumbi, Clima de Natal...
 - Páginas de Filmes e Séries em fileiras, com menu de gêneros
 - Meu Pobreflix: Continuar assistindo, Minha lista, Assistir novamente e o que você curtiu
+- Busca própria: resultados enquanto digita, por título, pessoa ou gênero, com sugestões
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
 - Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
 
