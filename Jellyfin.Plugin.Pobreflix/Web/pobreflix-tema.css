@@ -726,3 +726,99 @@ html.pf-bib-on header.MuiAppBar-root.MuiAppBar-colorDefault { background-color: 
 #pf-bib .pf-btopo { margin-bottom: 0; }
 #pf-hero-bib { padding-top: 24px !important; }
 @media (max-width: 899.95px) { #pf-hero-bib { padding-top: 16px !important; } }
+
+/* ===== Busca (medidas da Netflix) =====
+   Campo de 400x56 em pilula no menu do topo; sugestoes de 48px; grade de 2 a 6 colunas.
+   No celular o campo ganha uma barra propria, com voltar. */
+html.pf-busca-on .pf-busca-pg > :not(#pf-busca) { display: none !important; }
+html:not(.pf-busca-on) #pf-busca { display: none !important; }
+header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"] { display: none !important; }
+#pf-campo { box-sizing: border-box; position: relative; flex: 0 1 400px; min-width: 0; margin: 0 12px; font-family: inherit; color: #fff; animation: pf-campo .15s linear; }
+@keyframes pf-campo { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+#pf-campo .pf-cp-volta, #pf-campo strong { display: none; }
+#pf-campo .pf-cp-cx { box-sizing: border-box; position: relative; display: flex; height: 56px; border: 1px solid rgba(128,128,128,.7); border-radius: 28px; background: #161616; }
+#pf-campo .pf-cp-lupa { position: absolute; left: 15px; top: 50%; width: 24px; height: 24px; margin-top: -12px; pointer-events: none; }
+#pf-campo input { box-sizing: border-box; flex: 1 1 0; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0 52px 0 47px; border: 0; outline: 0; border-radius: inherit; background: transparent; color: #fff; font: 400 16px/24px inherit; font-family: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
+#pf-campo input::placeholder { color: rgb(117,117,117); opacity: 1; }
+#pf-campo .pf-cp-x { position: absolute; right: 7px; top: 50%; width: 40px; height: 40px; margin: -20px 0 0; padding: 8px; border: 0; border-radius: 50%; background: transparent; color: #e5e5e5; cursor: pointer; }
+#pf-campo .pf-cp-x[hidden] { display: none; }
+#pf-campo .pf-cp-x svg, #pf-campo .pf-cp-volta svg { display: block; width: 24px; height: 24px; }
+#pf-campo button:focus-visible, #pf-busca button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+@media (min-width: 900px) {
+  html.pf-busca-on header.MuiAppBar-root .MuiToolbar-root { flex-wrap: nowrap !important; }
+  #pf-campo { margin-left: auto; }
+  html.pf-busca-on header.MuiAppBar-root .MuiStack-root { flex-shrink: 0 !important; flex-wrap: nowrap !important; }
+  html.pf-busca-on header.MuiAppBar-root .MuiStack-root > a { white-space: nowrap; flex-shrink: 0; }
+}
+/* sem espaco para tudo: enquanto busca, o campo fica no lugar de Grupos e Transmitir e, abaixo de 1200, dos links */
+@media (min-width: 900px) and (max-width: 1199.95px) {
+  html.pf-busca-on header.MuiAppBar-root .MuiStack-root > a:not(.MuiButton-sizeLarge) { display: none !important; }
+}
+@media (min-width: 900px) and (max-width: 1399.95px) {
+  header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root:has(+ #pf-campo) { display: none !important; }
+}
+
+#pf-busca { --pf-pad: 72px; --pf-lin: 24px; display: flex; flex-direction: column; row-gap: 24px; padding: 32px 0 48px; color: #fff; transition: opacity .15s .25s; }
+#pf-busca.pf-bsespera { opacity: .6; }
+#pf-busca .homeSectionsContainer { --pf-n: 5; --pf-rad: 12px; --pf-pad: inherit; padding: 0 !important; margin: 0 !important; }
+#pf-busca .pf-bsgrade { display: grid; grid-template-columns: repeat(var(--pf-n), minmax(0, 1fr)); gap: 20px 8px; padding: 0 var(--pf-pad); }
+#pf-busca .pf-bsgrade .card { width: auto !important; }
+#pf-busca h2 { margin: 0 0 14px; padding: 0 var(--pf-pad); font-size: 24px; font-weight: 500; line-height: 31px; color: #fff; }
+#pf-busca .pf-bssug p { margin: 0 0 16px; padding: 0 var(--pf-pad); font-size: 14px; line-height: 18px; color: rgba(255,255,255,.5); }
+#pf-busca .pf-bschips { display: flex; gap: 16px; padding: 0 var(--pf-pad); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; white-space: nowrap; touch-action: pan-x pan-y; }
+#pf-busca .pf-bschips::-webkit-scrollbar { display: none; }
+#pf-busca .pf-chip { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 48px; margin: 0; padding: 12px 24px; border: 0; border-radius: 8px; background: rgba(128,128,128,.2); color: rgba(255,255,255,.8); font-family: inherit; font-size: 16px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color .15s; }
+#pf-busca .pf-chip svg { width: 24px; height: 24px; flex: none; }
+#pf-busca .pf-chip:active { background: rgba(128,128,128,.4); }
+#pf-busca .pf-chip.on { background: #fff; color: #000; }
+@media (hover: hover) { #pf-busca .pf-chip:not(.on):hover { background: rgba(255,255,255,.2); } }
+#pf-busca .pf-bsnada { box-sizing: border-box; width: 100%; max-width: 640px; margin: 0 auto; padding: 56px var(--pf-pad) 32px; font-size: 16px; line-height: 20px; overflow-wrap: anywhere; }
+#pf-busca .pf-bsnada p { margin: 0 0 16px; }
+#pf-busca .pf-bsnada ul { margin: 0 0 24px; padding: 0 0 0 40px; }
+#pf-busca .pf-bspedir { display: inline-flex; align-items: center; height: 40px; padding: 0 22px; border-radius: 9999px; background: #fff; color: #000 !important; font-size: 16px; font-weight: 600; text-decoration: none; }
+#pf-busca .pf-bspedir:hover { background: rgba(255,255,255,.78); }
+
+@media (min-width: 1920px) { #pf-busca { row-gap: 32px; padding-top: 36px; } #pf-busca .homeSectionsContainer { --pf-n: 6; } #pf-busca .pf-bsgrade { row-gap: 24px; } }
+@media (max-width: 1279.95px) { #pf-busca { row-gap: 20px; padding-top: 28px; } #pf-busca .homeSectionsContainer { --pf-n: 4; --pf-rad: 8px; } #pf-busca .pf-bsgrade { row-gap: 16px; } }
+@media (max-width: 1099.95px) { #pf-busca { --pf-pad: 40px; } }
+@media (max-width: 959.95px) { #pf-busca { row-gap: 16px; padding-top: 24px; } #pf-busca .homeSectionsContainer { --pf-n: 3; } }
+@media (max-width: 899.95px) {
+  /* a barra da busca cobre o menu do topo: voltar + campo numa linha */
+  #pf-campo { position: absolute; inset: 0 0 auto 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: 72px; margin: 0; padding: 0 24px 0 16px; background: #141414; animation: none; }
+  #pf-campo .pf-cp-volta { display: block; flex: none; width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+  #pf-campo .pf-cp-cx { flex: 1 1 0; min-width: 0; height: 44px; border: 0; border-radius: 4px; background: #333; }
+  #pf-campo .pf-cp-lupa { left: 12px; width: 20px; height: 20px; margin-top: -10px; color: #b3b3b3; }
+  #pf-campo input { padding: 0 48px 0 42px; }
+  #pf-campo input::placeholder { color: rgb(160,160,160); }
+  #pf-campo .pf-cp-x { right: 2px; }
+  #pf-busca { --pf-pad: 24px; }
+  #pf-busca h2 { font-size: 18px; font-weight: 700; line-height: 24px; margin-bottom: 11px; }
+  #pf-busca .pf-bssug p { display: none; }
+  #pf-busca .pf-bschips { gap: 8px; }
+  #pf-busca .pf-chip { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14px; }
+  #pf-busca .pf-chip svg { width: 20px; height: 20px; }
+  #pf-busca .pf-bsnada { padding-top: 24px; }
+}
+@media (max-width: 599.95px) {
+  /* celular em pe: titulo em cima e campo da largura toda */
+  #pf-campo { flex-wrap: wrap; align-content: flex-start; gap: 4px 8px; height: 112px; padding: 8px 16px 0; }
+  #pf-campo .pf-cp-volta { margin-left: -8px; }
+  #pf-campo strong { display: block; flex: 1 1 0; font-size: 18px; font-weight: 700; line-height: 40px; }
+  #pf-campo .pf-cp-cx { flex: 1 0 100%; }
+  #pf-busca { --pf-pad: 16px; padding-top: 52px; }
+  #pf-busca .homeSectionsContainer { --pf-n: 3; --pf-rad: 4px; }
+  #pf-busca .pf-bsgrade { gap: 8px; }
+  #pf-busca .homeSectionsContainer .pf-bposter .cardPadder { padding-bottom: 150% !important; }
+  #pf-busca .homeSectionsContainer .pf-bposter .cardImageContainer { background-position: center !important; }
+  #pf-busca .pf-bposter .pf-ctit { font-size: 14px; bottom: 40%; }
+  #pf-busca .pf-bsnada { text-align: center; }
+  #pf-busca .pf-bsnada ul { display: inline-block; text-align: left; padding-left: 20px; }
+  #pf-busca .pf-bsnada .pf-bspedir { display: flex; justify-content: center; height: 44px; }
+}
+/* lista de recomendados (celular em pe) */
+#pf-busca .pf-blinha { display: flex !important; align-items: center; width: 100% !important; max-width: none !important; height: 76px; margin: 0 0 4px !important; padding: 0 !important; background: #1f1f1f; cursor: pointer; }
+#pf-busca .pf-blinha .pf-blimg { flex: 0 0 135px; height: 76px; background: #222 center 25% / cover no-repeat; }
+#pf-busca .pf-blinha a { flex: 1 1 0; min-width: 0; margin: 0 8px 0 12px; color: #fff; font-size: 14px; line-height: 18px; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#pf-busca .pf-bltocar { flex: none; width: 56px; height: 76px; padding: 0 12px; border: 0; background: transparent; color: #fff; cursor: pointer; }
+#pf-busca .pf-bltocar svg { display: block; width: 32px; height: 32px; }
+@media (max-width: 350px) { #pf-busca .pf-blinha .pf-blimg { flex-basis: 108px; } }

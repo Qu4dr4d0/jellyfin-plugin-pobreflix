@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true };
+  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0;
 
@@ -968,6 +968,319 @@
     }
   }
 
+  /* ---------- busca no estilo Netflix ----------
+     O campo fica no menu do topo (no celular, numa barra propria) e a pagina de busca do Jellyfin
+     da lugar a: sugestoes (colecoes, titulos parecidos, generos e pessoas) e uma grade com filmes e
+     series. Vazio: generos e recomendados. O texto vai no endereco, para o Voltar funcionar.
+     filtro: "g:genero", "p:id da pessoa" ou "c:id da colecao" */
+  var BQ = { q: '', f: '', seq: 0, url: null, campo: null, el: null, timer: null };
+  var ICO_B = {
+    lupa: '<svg class="pf-cp-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5L22 22"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="rgba(128,128,128,.4)"/><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    voltar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>',
+    colecao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="1"/><path d="M6 8v8M10 8v8M14 8l4 8"/></svg>',
+    tocar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M9.8 8v8l6.2-4z" fill="currentColor"/></svg>'
+  };
+  /* mesmo assunto com nomes diferentes em filmes e series (TMDB) */
+  var PAR_GEN = { 'Ação': 'Action & Adventure', 'Aventura': 'Action & Adventure', 'Ficção científica': 'Sci-Fi & Fantasy', 'Fantasia': 'Sci-Fi & Fantasy', 'Guerra': 'War & Politics', 'Família': 'Kids' };
+
+  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function emRetrato() { return window.innerWidth < 600; }
+
+  function rotaBusca() {
+    var m = location.hash.match(/^#\/search(?:\?(.*))?$/);
+    if (!CFG.busca || !m || document.documentElement.classList.contains('layout-tv')) return null;
+    var p = new URLSearchParams(m[1] || '');
+    return { q: p.get('query') || '', f: p.get('pff') || '' };
+  }
+
+  function gravarBusca() {
+    var p = new URLSearchParams();
+    if (BQ.q) p.set('query', BQ.q);
+    if (BQ.f) p.set('pff', BQ.f);
+    var s = p.toString();
+    try { history.replaceState(history.state, '', '#/search' + (s ? '?' + s : '')); } catch (e) { /* segue sem guardar */ }
+    BQ.url = location.hash;
+  }
+
+  function criarCampo() {
+    var f = document.createElement('form');
+    f.id = 'pf-campo'; f.setAttribute('role', 'search');
+    f.innerHTML = '<button type="button" class="pf-cp-volta" aria-label="Voltar">' + ICO_B.voltar + '</button><strong>Busca</strong>' +
+      '<div class="pf-cp-cx">' + ICO_B.lupa + '<input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100" ' +
+      'placeholder="Títulos, pessoas e gêneros" aria-label="Títulos, pessoas e gêneros"><button type="button" class="pf-cp-x" aria-label="Limpar" hidden>' + ICO_B.x + '</button></div>';
+    var inp = f.querySelector('input'), x = f.querySelector('.pf-cp-x');
+    f.pintar = function () { if (inp.value !== BQ.q) inp.value = BQ.q; x.hidden = !inp.value; };
+    function digitou() {
+      BQ.q = inp.value; BQ.f = ''; x.hidden = !inp.value;
+      clearTimeout(BQ.timer);
+      BQ.timer = setTimeout(executarBusca, inp.value.trim() ? 250 : 0);
+    }
+    inp.addEventListener('input', digitou);
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { if (inp.value) { inp.value = ''; digitou(); } else inp.blur(); }
+      if (e.target === inp && e.key !== 'Tab') e.stopPropagation();   // os atalhos do Jellyfin nao valem enquanto digita
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); clearTimeout(BQ.timer);
+      if (!BQ.f) executarBusca();
+      inp.blur();                                                     // fecha o teclado do celular
+    });
+    x.onclick = function () { inp.value = ''; digitou(); inp.focus(); };
+    f.querySelector('.pf-cp-volta').onclick = function () {
+      var st = history.state;
+      if (st && st.idx > 0) history.back(); else location.hash = '#/home';
+    };
+    return f;
+  }
+
+  /* poe o campo depois do grupo da lupa, antes do perfil */
+  function porCampo() {
+    var lk = document.querySelector('header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root a[href*="search"]');
+    if (!lk) return false;
+    if (!BQ.campo) BQ.campo = criarCampo();
+    if (!BQ.campo.isConnected) {
+      var cx = lk; while (!cx.parentElement.classList.contains('MuiToolbar-root')) cx = cx.parentElement;
+      cx.after(BQ.campo);
+    }
+    return true;
+  }
+  /* ja no toque da lupa: o iPhone so abre o teclado se o foco vier do proprio toque */
+  document.addEventListener('click', function (e) {
+    var lk = e.target.closest && e.target.closest('header.MuiAppBar-root a[href*="search"]');
+    if (!lk || !CFG.busca || !document.getElementById('pf-tema') || e.ctrlKey || e.metaKey || e.shiftKey || document.documentElement.classList.contains('layout-tv')) return;
+    BQ.q = ''; BQ.f = '';
+    if (porCampo()) { BQ.campo.pintar(); BQ.campo.querySelector('input').focus(); }
+  }, true);
+
+  function montarBusca() {
+    var r = rotaBusca();
+    var page = r && document.querySelector('#searchPage:not(.hide)');
+    var on = !!(page && porCampo());
+    document.documentElement.classList.toggle('pf-busca-on', on);
+    if (!r) {
+      if (BQ.campo && BQ.url !== null) { clearTimeout(BQ.timer); BQ.seq++; BQ.campo.remove(); BQ.campo = BQ.el = BQ.url = null; }
+      return;
+    }
+    if (!on) return;
+    var novo = !page.querySelector(':scope > #pf-busca');
+    if (novo) {
+      BQ.el = document.createElement('div');
+      BQ.el.id = 'pf-busca';
+      page.classList.add('pf-busca-pg');
+      page.prepend(BQ.el);
+    }
+    if (novo || BQ.url !== location.hash) {
+      BQ.q = r.q; BQ.f = r.f; BQ.url = location.hash;
+      BQ.campo.pintar();
+      if (!BQ.q) BQ.campo.querySelector('input').focus();
+      executarBusca();
+    }
+  }
+
+  function camposBusca(q) {
+    return Object.assign({ userId: window.ApiClient.getCurrentUserId(), Recursive: true, IncludeItemTypes: 'Movie,Series', Fields: CAMPOS_BIB,
+      EnableImageTypes: 'Primary,Backdrop,Thumb,Logo', ImageTypeLimit: 1 }, q);
+  }
+  function pedir(q, rota) { var A = window.ApiClient; return A.getJSON(A.getUrl(rota || 'Items', camposBusca(q))); }
+  function semErro(p) { return p.catch(function (e) { console.warn('[pobreflix] busca', e); return { Items: [] }; }); }
+
+  /* generos de filmes e series juntos, do que tem mais titulos para o que tem menos */
+  var genBusca = null;
+  async function generosBusca() {
+    var A = window.ApiClient, uid = A.getCurrentUserId();
+    if (genBusca && genBusca.uid === uid && Date.now() - genBusca.em < 10 * 60e3) return genBusca.l;
+    var r = await A.getJSON(A.getUrl('Genres', { userId: uid, IncludeItemTypes: 'Movie,Series', Recursive: true, Fields: 'ItemCounts' }));
+    var tem = {};
+    (r.Items || []).forEach(function (g) { tem[g.Name] = (g.MovieCount || 0) + (g.SeriesCount || 0); });
+    var l = Object.keys(tem).filter(function (n) {
+      return !Object.keys(PAR_GEN).some(function (p) { return PAR_GEN[p] === n && tem[p]; });
+    }).map(function (n) { return { nome: n, n: tem[n] }; }).sort(function (a, b) { return b.n - a.n; });
+    genBusca = { uid: uid, em: Date.now(), l: l };
+    return l;
+  }
+  function filtroGen(n) { return { Genres: n + (PAR_GEN[n] ? '|' + PAR_GEN[n] : '') }; }
+
+  /* recomendados: parecidos com os ultimos filmes vistos, misturados com titulos bem avaliados ainda nao vistos */
+  var recBusca = null;
+  async function recomendados() {
+    var A = window.ApiClient, uid = A.getCurrentUserId();
+    if (recBusca && recBusca.uid === uid && Date.now() - recBusca.em < 30 * 60e3) return recBusca.l;
+    var p = await buscarPerfil(uid).catch(function () { return { vistos: [] }; });
+    var rs = await Promise.all(p.vistos.slice(0, 3).map(function (v) { return semErro(pedir({ limit: 12 }, 'Items/' + v.Id + '/Similar')); })
+      .concat(semErro(pedir({ Filters: 'IsUnplayed', MinCommunityRating: 7, SortBy: 'Random', Limit: 40, EnableTotalRecordCount: false }))));
+    var listas = rs.map(function (r) { return (r.Items || []).filter(function (i) { return /^(Movie|Series)$/.test(i.Type) && !(i.UserData && i.UserData.Played); }); });
+    var l = [];
+    for (var i = 0; i < 40; i++) listas.forEach(function (x) { if (x[i]) l.push(x[i]); });
+    l = (await soNoAr(A, semRepetir(l).slice(0, 48))).slice(0, 30);
+    if (l.length) recBusca = { uid: uid, em: Date.now(), l: l };
+    return l;
+  }
+
+  /* ---- desenho ---- */
+  function htmlCartaoBusca(it) {
+    if (!emRetrato()) return htmlCartaoBib(it);
+    itensVistos[it.Id] = it;
+    var t = it.ImageTags && it.ImageTags.Primary;
+    return '<div class="card pf-bposter" data-pf="1" data-id="' + it.Id + '" data-type="' + it.Type + '" data-serverid="' + window.ApiClient.serverId() + '" data-isfolder="' + (it.IsFolder ? 'true' : 'false') + '" data-mediatype="' + (it.MediaType || '') + '">' +
+      '<div class="cardBox"><div class="cardScalable"><div class="cardPadder"></div><a class="cardImageContainer cardContent" href="' + detalhes(it.Id) + '" aria-label="' + esc(it.Name || '') + '"' +
+      (t ? ' data-pf-bg="' + esc(urlImagem(it.Id, 'Primary', t)) + '">' : '><span class="pf-ctit">' + esc(it.Name || '') + '</span>') + '</a></div></div></div>';
+  }
+  function htmlGrade(itens, titulo) {
+    return '<div class="homeSectionsContainer pf-bsbloco">' + (titulo ? '<h2>' + esc(titulo) + '</h2>' : '') + '<div class="pf-bsgrade">' + itens.map(htmlCartaoBusca).join('') + '</div></div>';
+  }
+  /* celular: recomendados em lista, com o botao de assistir */
+  function htmlLista(itens, titulo) {
+    var A = window.ApiClient;
+    return '<div class="pf-bsbloco pf-bslista"><h2>' + esc(titulo) + '</h2>' + itens.slice(0, 15).map(function (it) {
+      itensVistos[it.Id] = it;
+      var e = escolherImagem(it, false);
+      return '<div class="card pf-blinha" data-pf="1" data-id="' + it.Id + '" data-type="' + it.Type + '" data-serverid="' + A.serverId() + '"><div class="pf-blimg"' + (e.img ? ' data-pf-bg="' + esc(e.img) + '"' : '') + '></div>' +
+        '<a href="' + detalhes(it.Id) + '">' + esc(it.Name || '') + '</a><button type="button" class="pf-bltocar" aria-label="Assistir ' + esc(it.Name || '') + '">' + ICO_B.tocar + '</button></div>';
+    }).join('') + '</div>';
+  }
+  function htmlSugestoes(titulo, l) {
+    if (!l.length) return '';
+    return '<div class="pf-bssug"><p>' + titulo + '</p><div class="pf-bschips scrollX">' + l.map(function (s) {
+      return '<button type="button" class="pf-chip' + (s.f && s.f === BQ.f ? ' on' : '') + '" data-f="' + esc(s.f || '') + '" data-q="' + esc(s.q || s.n) + '">' + (s.col ? ICO_B.colecao : '') + '<span>' + esc(s.n) + '</span></button>';
+    }).join('') + '</div></div>';
+  }
+  function htmlNada(q) {
+    return '<div class="pf-bsnada"><p>Não encontramos resultados para "' + esc(q) + '".</p><p>Sugestões:</p><ul><li>Tente palavras-chave diferentes</li><li>Busque por filme, série, ator ou diretor</li><li>Busque um gênero, como comédia, romance ou ação</li></ul>' +
+      (PEDIDOS ? '<a class="pf-bspedir" href="' + esc(PEDIDOS.replace(/\/+$/, '') + '/search?query=' + encodeURIComponent(q)) + '" target="_blank" rel="noopener">Fazer um pedido</a>' : '') + '</div>';
+  }
+  function chipsGenero(l) { return l.slice(0, 14).map(function (g) { return { n: nomeGen(g.nome), f: 'g:' + g.nome }; }); }
+
+  function pintarBusca(html) {
+    var el = BQ.el, rol = el.querySelector('.pf-bschips'), px = rol && BQ.f ? rol.scrollLeft : 0;
+    el.innerHTML = html;
+    if (px && el.querySelector('.pf-bschips')) el.querySelector('.pf-bschips').scrollLeft = px;
+    el.querySelectorAll('.pf-chip').forEach(function (b) {
+      b.onclick = function () {
+        clearTimeout(BQ.timer);
+        BQ.q = b.getAttribute('data-q'); BQ.f = b.getAttribute('data-f');
+        BQ.campo.pintar();
+        window.scrollTo(0, 0);
+        executarBusca();
+      };
+    });
+    el.querySelectorAll('.pf-bltocar').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); tocar(itensVistos[b.closest('.card').getAttribute('data-id')]); };
+    });
+    el.querySelectorAll('.pf-bsgrade').forEach(arrumarCartoes);
+    observarImagens(el);
+  }
+
+  /* "Homem de Ferro 2" e "Homem de Ferro 3" viram a sugestao "Homem de Ferro" */
+  function familias(itens, nq, fora) {
+    var n = {}, nome = {};
+    itens.forEach(function (it) {
+      var b = (it.Name || '').replace(/\s*(:|\s[-\u2013])\s.*$/, '').replace(/\s+(\d{1,2}|[IVX]+)$/, '').trim(), k = semAcento(b);
+      if (b.length < 3 || k === nq || k.indexOf(nq) < 0) return;
+      n[k] = (n[k] || 0) + 1; nome[k] = nome[k] || b;
+    });
+    return Object.keys(n).filter(function (k) { return n[k] > 1 && !fora[k]; }).sort(function (a, b) { return n[b] - n[a]; }).slice(0, 3)
+      .map(function (k) { return { n: nome[k], q: nome[k] }; });
+  }
+
+  async function buscarTexto(q, vale) {
+    var A = window.ApiClient, nq = semAcento(q), uid = A.getCurrentUserId();
+    var r = await Promise.all([
+      pedir({ SearchTerm: q, Limit: 120 }),
+      semErro(pedir({ SearchTerm: q, IncludeItemTypes: 'BoxSet', Limit: 4 })),
+      nq.length < 2 ? { Items: [] } : semErro(A.getJSON(A.getUrl('Persons', { userId: uid, searchTerm: q, limit: 20, EnableImages: false }))),
+      generosBusca().catch(function () { return []; })
+    ]);
+    if (!vale()) return;
+    var itens = semRepetir(r[0].Items);
+    var pes = (r[2].Items || []).filter(function (p) { return (' ' + semAcento(p.Name)).indexOf(' ' + nq) >= 0; })
+      .sort(function (a, b) { return (semAcento(b.Name).indexOf(nq) === 0) - (semAcento(a.Name).indexOf(nq) === 0); });
+    var gens = nq.length < 3 ? [] : r[3].filter(function (g) { return semAcento(nomeGen(g.nome)).indexOf(nq) === 0; });
+
+    /* poucos titulos com esse nome: completa com os da pessoa ou do genero procurado */
+    var extra = [];
+    if (gens.length && semAcento(nomeGen(gens[0].nome)) === nq) extra.push(pedir(Object.assign({ SortBy: 'PremiereDate', SortOrder: 'Descending', Limit: 60 }, filtroGen(gens[0].nome))));
+    if (pes.length && (semAcento(pes[0].Name) === nq || itens.length < 6 && nq.length > 3))
+      extra.push(pedir({ PersonIds: pes[0].Id, SortBy: 'PremiereDate', SortOrder: 'Descending', Limit: 60 }));
+    if (extra.length) {
+      (await Promise.all(extra.map(semErro))).forEach(function (x) { itens = itens.concat(x.Items || []); });
+      if (!vale()) return;
+      itens = semRepetir(itens);
+    }
+
+    var usados = {};
+    var cols = (r[1].Items || []).map(function (c) {
+      var b = c.Name.replace(/\s*[:\-\u2013]?\s*(Coleção|Collection)\s*$/i, '');
+      usados[semAcento(b)] = 1;
+      return { n: 'Coleção ' + b, q: b, f: 'c:' + c.Id, col: 1 };
+    });
+    var sug = cols.concat(familias(itens, nq, usados), gens.slice(0, 3).map(function (g) { return { n: nomeGen(g.nome), f: 'g:' + g.nome }; }),
+      pes.slice(0, 4).map(function (p) { return { n: p.Name, f: 'p:' + p.Id }; }));
+
+    var html = htmlSugestoes('Mais títulos para explorar:', sug);
+    if (itens.length) {
+      var sim = [];
+      if (itens.length < 6) {
+        var ja = {}; itens.forEach(function (i) { ja[i.Id] = 1; });
+        sim = semRepetir((await semErro(pedir({ limit: 20 }, 'Items/' + itens[0].Id + '/Similar'))).Items).filter(function (i) { return /^(Movie|Series)$/.test(i.Type) && !ja[i.Id]; });
+        if (!vale()) return;
+      }
+      pintarBusca(html + htmlGrade(itens) + (sim.length > 3 ? htmlGrade(sim, 'Talvez você também goste') : ''));
+      return;
+    }
+    var rec = await recomendados().catch(function () { return []; });
+    if (vale()) pintarBusca(html + htmlNada(q) + (rec.length ? htmlGrade(rec.slice(0, 18), 'Talvez você goste') : ''));
+  }
+
+  async function buscarFiltro(q, f, vale) {
+    var tipo = f.charAt(0), id = f.slice(2), PAG = 48;
+    var qs = tipo === 'g' ? Object.assign({ SortBy: 'PremiereDate', SortOrder: 'Descending' }, filtroGen(id))
+      : tipo === 'p' ? { PersonIds: id, SortBy: 'PremiereDate', SortOrder: 'Descending' } : { ParentId: id, SortBy: 'PremiereDate', SortOrder: 'Ascending' };
+    var ja = {};
+    var pagina = async function (ini) {
+      var r = await pedir(Object.assign({ StartIndex: ini, Limit: PAG }, qs));
+      return { total: r.TotalRecordCount || 0, itens: (r.Items || []).filter(function (it) {
+        var k = semAcento(it.Name) + '|' + (it.ProductionYear || '');
+        return ja[k] ? false : (ja[k] = true);
+      }) };
+    };
+    var r = await Promise.all([pagina(0), tipo === 'g' ? generosBusca().catch(function () { return []; }) : []]);
+    if (!vale()) return;
+    var p = r[0];
+    pintarBusca((tipo === 'g' ? htmlSugestoes('Gêneros:', chipsGenero(r[1])) : '') + (p.itens.length ? htmlGrade(p.itens) : htmlNada(q)));
+    var resto = [];
+    for (var i = PAG; i < p.total; i += PAG) (function (i) { resto.push(async function () { return (await pagina(i)).itens.map(htmlCartaoBusca).join(''); }); })(i);
+    if (resto.length && BQ.el.querySelector('.pf-bsgrade')) aosPoucos(BQ.el.querySelector('.pf-bsgrade'), resto, 1);
+  }
+
+  async function executarBusca() {
+    var n = ++BQ.seq, el = BQ.el, q = BQ.q.trim(), f = BQ.f;
+    if (!el || !rotaBusca()) return;
+    var vale = function () { return n === BQ.seq && el === BQ.el && el.isConnected; };
+    gravarBusca();
+    el.classList.add('pf-bsespera');
+    try {
+      if (f) await buscarFiltro(q, f, vale);
+      else if (q) await buscarTexto(q, vale);
+      else {
+        var r = await Promise.all([generosBusca().catch(function () { return []; }), recomendados()]);
+        if (vale()) pintarBusca(htmlSugestoes('Buscar por gênero:', chipsGenero(r[0])) + (!r[1].length ? '' : emRetrato() ? htmlLista(r[1], 'Recomendados para você') : htmlGrade(r[1], 'Recomendados para você')));
+      }
+    } catch (e) {
+      console.warn('[pobreflix] busca', e);
+      if (vale()) el.innerHTML = '<div class="pf-bsnada"><p>Não foi possível buscar agora. Tente de novo.</p></div>';
+    } finally {
+      if (vale()) el.classList.remove('pf-bsespera');
+    }
+  }
+  /* virou o aparelho: cartazes em pe <-> deitados */
+  var retratoAntes = emRetrato();
+  window.addEventListener('resize', function () {
+    if (retratoAntes === emRetrato()) return;
+    retratoAntes = emRetrato();
+    if (BQ.el && BQ.el.isConnected && rotaBusca()) executarBusca();
+  });
+
   /* ---------- liga/desliga conforme o usuario ---------- */
   /* o player fica num arquivo separado: espera a tela inicial aparecer, ou o primeiro video */
   /* o app do Android abre os videos num player proprio, fora da pagina: pede que use o da pagina */
@@ -1007,7 +1320,7 @@
     if (uid !== ultimoUsuario) {
       /* trocou de conta: refaz o menu (cada usuario tem suas bibliotecas) e o destaque */
       ultimoUsuario = uid;
-      bibliotecas = null; escolha = null; top10 = null; perfil = null;
+      bibliotecas = null; escolha = null; top10 = null; perfil = null; recBusca = null; genBusca = null;
       ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-temas'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
     var admin = !!uid;
@@ -1030,6 +1343,7 @@
     montarOpcoes();
     try { montarBib(); } catch (e) { console.warn('[pobreflix] biblioteca', e); }
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
+    try { montarBusca(); } catch (e) { console.warn('[pobreflix] busca', e); }
     var naInicial = /^#\/home(\?|$)/.test(location.hash) && !/[?&]tab=[1-9]/.test(location.hash);
     if (!naInicial) return;
     var home = document.querySelector('.tabContent.is-active .homeSectionsContainer') || document.querySelector('.homeSectionsContainer');
