@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true };
+  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0;
 
@@ -952,6 +952,16 @@
   }
 
   /* ---------- liga/desliga conforme o usuario ---------- */
+  /* o player fica num arquivo separado: espera a tela inicial aparecer, ou o primeiro video */
+  var playerPedido = false, inicioEm = Date.now();
+  function carregarPlayer() {
+    if (playerPedido || !CFG.player || Date.now() - inicioEm < 4000 && !/^#\/video/.test(location.hash)) return;
+    playerPedido = true;
+    var s = document.createElement('script');
+    s.src = BASE + 'pobreflix-player.js?v=' + VER;
+    document.head.appendChild(s);
+  }
+
   function sincronizar() {
     try { if (CFG.login) montarLogin(); } catch (e) { console.warn('[pobreflix] login', e); }
     /* vale para qualquer usuario logado; na tela de login fica o visual padrao */
@@ -976,6 +986,7 @@
       escolha = null; bibliotecas = null;
       return;
     }
+    carregarPlayer();
     montarMenu();
     montarPedidos();
     montarOpcoes();
