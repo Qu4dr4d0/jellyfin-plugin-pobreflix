@@ -28,6 +28,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Controles do Pobreflix por cima do vídeo.</summary>
     public bool Player { get; set; } = true;
+
+    /// <summary>No app Android, abre os vídeos na página em vez do player do app.</summary>
+    public bool PlayerAndroid { get; set; } = true;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
