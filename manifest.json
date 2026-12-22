@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "O player do Pobreflix agora funciona também no app Android. Novo menu Ajustes (engrenagem): proporção da tela, velocidade, qualidade, repetição, deslocamento de legendas e dados de reprodução.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.2.0.0.zip",
+        "checksum": "bdd426ea2f65bae1077312123aaeaa13",
+        "timestamp": "2026-12-22T20:00:00Z"
+      },
+      {
         "version": "1.1.2.0",
         "changelog": "O destaque não sorteia mais títulos de uma pasta fora do ar (ex.: disco de rede desligado) e volta a mostrá-los quando ela retorna.",
         "targetAbi": "12.4.0.0",
