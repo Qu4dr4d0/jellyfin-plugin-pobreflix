@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true };
+  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0;
 
@@ -92,7 +92,7 @@
       var r = await A.getJSON(A.getUrl('Items', Object.assign({
         userId: A.getCurrentUserId(), Recursive: true, IncludeItemTypes: 'Movie,Series',
         SortBy: 'DateCreated', SortOrder: 'Descending', StartIndex: inicio, Limit: limite, ImageTypes: 'Backdrop,Logo',
-        Fields: 'Overview,Genres,ChildCount,ProductionYear,OfficialRating,DateCreated,CommunityRating'
+        Fields: 'Overview,Genres,ChildCount,ProductionYear,OfficialRating,DateCreated,DateLastMediaAdded,CommunityRating'
       }, filtro || {})));
       return { cheia: (r.Items || []).length === limite, itens: (r.Items || []).filter(function (i) {
         return i.Overview && i.BackdropImageTags && i.BackdropImageTags.length && i.ImageTags && i.ImageTags.Logo;
@@ -129,7 +129,8 @@
       if (it.ProductionYear) meta.push(it.ProductionYear);
       if (it.Type === 'Series' && it.ChildCount) meta.push(it.ChildCount + (it.ChildCount > 1 ? ' temporadas' : ' temporada'));
       if (it.Type === 'Movie' && it.RunTimeTicks) { var m = Math.round(it.RunTimeTicks / 6e8); meta.push(Math.floor(m / 60) + 'h ' + (m % 60) + 'min'); }
-      var novo = it.DateCreated && (Date.now() - new Date(it.DateCreated)) < 14 * 864e5;
+      var novo = await textoSelo(it).catch(function () { return ''; });
+      if (!home.isConnected || home.querySelector(':scope > #' + heroId)) return;
       var det = '#/details?id=' + it.Id + '&serverId=' + A.serverId();
       var iPlay = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16a1 1 0 0 0 1.5.86l13-8a1 1 0 0 0 0-1.72l-13-8A1 1 0 0 0 6 4z"/></svg>';
       var iInfo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>';
@@ -144,7 +145,7 @@
         '<p class="pf-syn">' + esc(it.Overview) + '</p>' +
         '<div class="pf-bts"><button type="button" class="pf-bt pf-play">' + iPlay + 'Assistir</button>' +
         '<a class="pf-bt pf-more" href="' + det + '">' + iInfo + 'Mais informações</a></div></div>' +
-        '<div class="pf-tags">' + (novo ? '<span class="pf-tag"><b>P</b>Novidade</span>' : '') +
+        '<div class="pf-tags">' + (novo ? '<span class="pf-tag"><b>P</b>' + novo + '</span>' : '') +
         (it.CommunityRating ? '<span class="pf-tag">\u2605 ' + it.CommunityRating.toFixed(1) + '</span>' : '') + '</div></div>';
       hero.querySelector('.pf-logo').onerror = function () { this.outerHTML = '<h1 class="pf-tit">' + esc(it.Name) + '</h1>'; };
       // Assistir: pede ao servidor para tocar nesta propria sessao (caminho do controle remoto do Jellyfin)
@@ -393,7 +394,7 @@
   var GEN_ANIME = 'Anime', TAG_ANIME = 'anime';
   /* para desligar num navegador: localStorage pf-bib = '0' */
   var BIB_LIGADO = function () { if (!CFG.bib) return false; try { return localStorage.getItem('pf-bib') !== '0'; } catch (e) { return true; } };
-  var CAMPOS_BIB = 'PrimaryImageAspectRatio,ParentId';
+  var CAMPOS_BIB = 'PrimaryImageAspectRatio,ParentId,DateCreated,DateLastMediaAdded';
   var generosBib = {};
 
   function paginaBib() {
@@ -728,6 +729,84 @@
     preencherMeu(el);
   }
 
+  /* ---------- selos "Novidade" e "Novos episódios" ----------
+     Em series vale a data dos episodios: a da pasta muda quando ela e movida ou recriada. */
+  var DIAS_SELO = 14, primeiroEp = {};
+  function recente(d, dias) { return !!d && Date.now() - new Date(d) < dias * 864e5; }
+
+  async function textoSelo(it) {
+    if (it.Type === 'Movie') return recente(it.DateCreated, DIAS_SELO) ? 'Novidade' : '';
+    if (it.Type !== 'Series' || !recente(it.DateLastMediaAdded, DIAS_SELO)) return '';
+    if (!recente(it.DateCreated, DIAS_SELO)) return 'Novos episódios';
+    /* pasta e episodio recentes: so e novidade se o episodio mais antigo tambem for */
+    if (!primeiroEp[it.Id]) {
+      var A = window.ApiClient;
+      primeiroEp[it.Id] = A.getJSON(A.getUrl('Items', { userId: A.getCurrentUserId(), parentId: it.Id, Recursive: true, IncludeItemTypes: 'Episode',
+        IsMissing: false, SortBy: 'DateCreated', SortOrder: 'Ascending', Limit: 1, Fields: 'DateCreated', EnableImages: false, EnableTotalRecordCount: false }))
+        .then(function (r) { return r.Items && r.Items[0] && r.Items[0].DateCreated; });
+      primeiroEp[it.Id].catch(function () { delete primeiroEp[it.Id]; });
+    }
+    return recente(await primeiroEp[it.Id], DIAS_SELO) ? 'Novidade' : 'Novos episódios';
+  }
+
+  function porSelos(raiz) {
+    raiz.querySelectorAll('.card[data-id]:not([data-selo])').forEach(function (c) {
+      var it = itensVistos[c.getAttribute('data-id')], top = c.classList.contains('pf-t10');
+      if (!it) return;
+      c.setAttribute('data-selo', '');
+      if (!CFG.novidades && !top) return;
+      textoSelo(it).then(function (t) {
+        var img = t && c.querySelector('.cardImageContainer');
+        if (!img || img.querySelector('.pf-selo,.pf-t10-selo')) return;
+        var s = document.createElement('span');
+        s.className = top ? 'pf-t10-selo' : 'pf-selo'; s.textContent = t;
+        img.appendChild(s);
+      }).catch(function (e) { console.warn('[pobreflix] selo', e); });
+    });
+  }
+
+  /* ---------- "Chegou esta semana" (tela inicial, no lugar de "Filmes recentes" e "Series recentes") ---------- */
+  var semana = null, semanaEm = 0, montandoSemana = false, SEMANA_MIN = 6;
+
+  async function buscarSemana() {
+    if (semana && Date.now() - semanaEm < 5 * 60e3) return semana;
+    var A = window.ApiClient;
+    var q = { userId: A.getCurrentUserId(), Recursive: true, SortOrder: 'Descending', Limit: 40, Fields: CAMPOS_BIB,
+      EnableImageTypes: 'Primary,Backdrop,Thumb,Logo', ImageTypeLimit: 1, EnableTotalRecordCount: false };
+    var r = await Promise.all([
+      A.getJSON(A.getUrl('Items', Object.assign({}, q, { IncludeItemTypes: 'Movie', SortBy: 'DateCreated' }))),
+      A.getJSON(A.getUrl('Items', Object.assign({}, q, { IncludeItemTypes: 'Series', SortBy: 'DateLastContentAdded' })))
+    ]);
+    var chegou = function (it) { return (it.Type === 'Series' ? it.DateLastMediaAdded : it.DateCreated) || ''; };
+    var todos = semRepetir((r[0].Items || []).concat(r[1].Items || []).filter(chegou)
+      .sort(function (x, y) { return new Date(chegou(y)) - new Date(chegou(x)); }));
+    var novos = todos.filter(function (it) { return recente(chegou(it), 7); });
+    /* semana fraca: completa com os ultimos que entraram e muda o titulo */
+    semana = novos.length >= SEMANA_MIN ? { t: 'Chegou esta semana', l: novos } : { t: 'Adicionados recentemente', l: todos.slice(0, 20) };
+    semanaEm = Date.now();
+    return semana;
+  }
+
+  async function montarSemana(home) {
+    if (montandoSemana || home.querySelector(':scope > #pf-semana')) return;
+    var deles = home.querySelector(':scope > div[class^="section"]:not(.verticalSection)');
+    var antes = deles || home.querySelector(':scope > #pf-top10-s, :scope > #pf-temas');
+    montandoSemana = true;
+    var el = document.createElement('div');
+    el.id = 'pf-semana';
+    home.insertBefore(el, antes);
+    home.classList.add('pf-tem-semana');   // esconde as duas fileiras do Jellyfin
+    try {
+      var s = await buscarSemana();
+      if (s.l.length) { el.innerHTML = htmlFileira(s.t, s.l); arrumarCartoes(home); montarSetas(home); }
+      else home.classList.remove('pf-tem-semana');
+    } catch (e) {
+      home.classList.remove('pf-tem-semana');
+      console.warn('[pobreflix] semana', e);
+    } finally {
+      montandoSemana = false;
+    }
+  }
   /* ---------- Top 10 (tela inicial, no lugar de "Minha midia") ----------
      O ranking soma todos os usuarios e vem pronto do servidor (Ranking.cs:
      so a ordem dos titulos, sem nomes de quem viu. */
@@ -754,8 +833,7 @@
 
   function htmlCartaoTop(it, i) {
     var n = i + 1, e = escolherImagem(it, false);
-    var recente = function (d) { return d && Date.now() - new Date(d) < 14 * 864e5; };
-    var selo = recente(it.DateCreated) ? 'Novidade' : it.Type === 'Series' && recente(it.DateLastMediaAdded) ? 'Novos episódios' : '';
+    itensVistos[it.Id] = Object.assign({}, itensVistos[it.Id], it);
     var g = 'pf-t10-' + it.Type + n;
     return '<div class="card pf-t10" data-pf="1" data-id="' + it.Id + '" data-type="' + it.Type + '" data-serverid="' + window.ApiClient.serverId() +
       '" data-isfolder="' + (it.IsFolder ? 'true' : 'false') + '" data-mediatype="' + (it.MediaType || '') + '"' +
@@ -765,7 +843,7 @@
       '<stop offset=".35" stop-color="#9a9a9a"/><stop offset="1" stop-color="#9a9a9a" stop-opacity=".2"/></linearGradient></defs>' +
       '<text x="' + (n === 10 ? 108 : 116) + '" y="140" text-anchor="end" stroke="url(#' + g + ')"' + (n === 10 ? ' textLength="112" lengthAdjust="spacingAndGlyphs"' : '') + '>' + n + '</text></svg>' +
       '<a class="cardImageContainer cardContent" href="' + detalhes(it.Id) + '" aria-label="' + n + 'º: ' + esc(it.Name || '') + '" data-pf-bg="' + esc(urlImagem(it.Id, 'Primary', it.ImageTags.Primary)) + '">' +
-      (selo ? '<span class="pf-t10-selo">' + selo + '</span>' : '') + '</a></div></div></div>';
+      '</a></div></div></div>';
   }
 
   var montandoTop = false;
@@ -1400,8 +1478,8 @@
     if (uid !== ultimoUsuario) {
       /* trocou de conta: refaz o menu (cada usuario tem suas bibliotecas) e o destaque */
       ultimoUsuario = uid;
-      bibliotecas = null; escolha = null; top10 = null; perfil = null; recBusca = null; genBusca = null;
-      ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-temas'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
+      bibliotecas = null; escolha = null; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null;
+      ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
     var admin = !!uid;
     if (admin && !tema) {
@@ -1429,7 +1507,7 @@
     if (!naInicial) return;
     var home = document.querySelector('.tabContent.is-active .homeSectionsContainer') || document.querySelector('.homeSectionsContainer');
     if (home && home.querySelector('.verticalSection') && !home.querySelector(':scope > #pf-hero')) montarDestaque(home);
-    if (home && home.querySelector('.verticalSection')) { if (CFG.top10) montarTop10(home); if (CFG.temas) montarTemas(home); }
+    if (home && home.querySelector('.verticalSection')) { if (CFG.top10) montarTop10(home); if (CFG.novidades) montarSemana(home); if (CFG.temas) montarTemas(home); }
     if (home) { arrumarCartoes(home); montarSetas(home); }
   }
 
@@ -1497,7 +1575,7 @@
       var it = itensVistos[c.getAttribute('data-id')];
       if (it) { c.setAttribute('data-pf', '1'); aplicarCartao(c, it); } else novos.push(c);
     });
-    observarImagens(home);
+    observarImagens(home); porSelos(home);
     if (arrumando || !novos.length) return;
     arrumando = true;
     novos = novos.slice(0, 60);
@@ -1506,11 +1584,11 @@
       var A = window.ApiClient;
       var ids = novos.map(function (c) { return c.getAttribute('data-id'); }).filter(function (v, i, a) { return a.indexOf(v) === i; });
       var r = await A.getJSON(A.getUrl('Items', {
-        userId: A.getCurrentUserId(), ids: ids.join(','), enableImageTypes: 'Primary,Backdrop,Thumb,Logo', fields: 'ParentId'
+        userId: A.getCurrentUserId(), ids: ids.join(','), enableImageTypes: 'Primary,Backdrop,Thumb,Logo', fields: 'ParentId,DateCreated,DateLastMediaAdded'
       }));
       (r.Items || []).forEach(function (it) { itensVistos[it.Id] = it; });
       novos.forEach(function (c) { aplicarCartao(c, itensVistos[c.getAttribute('data-id')]); });
-      observarImagens(home);
+      observarImagens(home); porSelos(home);
     } catch (err) {
       console.warn('[pobreflix] fileiras', err);
     } finally {

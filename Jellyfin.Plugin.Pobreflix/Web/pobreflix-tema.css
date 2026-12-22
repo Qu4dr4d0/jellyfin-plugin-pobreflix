@@ -712,9 +712,9 @@ header.MuiAppBar-root .MuiStack-root > a.pf-ped { order: 2; }
 .homeSectionsContainer { overflow-x: clip; }
 
 /* ===== fileiras tematicas na tela inicial ===== */
-#pf-temas .pf-rolar { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; scroll-behavior: smooth; touch-action: pan-x pan-y; overscroll-behavior-x: contain; white-space: normal; }
-#pf-temas .pf-rolar::-webkit-scrollbar { display: none; }
-#pf-temas .pf-rolar .itemsContainer { display: flex; flex-wrap: nowrap; }
+:is(#pf-temas, #pf-semana) .pf-rolar { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; scroll-behavior: smooth; touch-action: pan-x pan-y; overscroll-behavior-x: contain; white-space: normal; }
+:is(#pf-temas, #pf-semana) .pf-rolar::-webkit-scrollbar { display: none; }
+:is(#pf-temas, #pf-semana) .pf-rolar .itemsContainer { display: flex; flex-wrap: nowrap; }
 
 /* ===== carregar aos poucos ===== */
 .pf-sentinela { height: 1px; grid-column: 1 / -1; pointer-events: none; }
@@ -870,3 +870,10 @@ html.pf-info-abre :is(.dialogContainer, .dialogBackdrop) { opacity: 0 !important
 html.pf-info-abre .dialog { animation-duration: 1ms !important; }   /* nao pode ser 'none': o Jellyfin espera a animacao acabar para fechar */
 html:has(#pf-painel) :is(.dialogContainer, .dialogBackdrop) { z-index: 1310 !important; }
 .pf-info .mediaInfoContent { overflow-wrap: anywhere; }
+
+/* ===== Chegou esta semana e selos ===== */
+.homeSectionsContainer > #pf-semana:empty { display: none; }
+.pf-tem-semana > div[class^="section"]:not(.verticalSection) > .verticalSection:has(a[href*="collectionType=movies"], a[href*="collectionType=tvshows"]) { display: none !important; }
+.pf-selo { position: absolute; z-index: 2; left: 0; top: 10px; padding: 3px 8px; border-radius: 0 2px 2px 0; background: #e50914; color: #fff; font-size: 13px; font-weight: 700; line-height: 17px; white-space: nowrap; pointer-events: none; }
+:is(#pf-semana, .pf-cont) .pf-selo { display: none; }
+@media (max-width: 899.95px) { .pf-selo { top: 6px; padding: 2px 6px; font-size: 11px; line-height: 15px; } }
