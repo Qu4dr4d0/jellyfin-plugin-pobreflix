@@ -973,7 +973,10 @@
      da lugar a: sugestoes (colecoes, titulos parecidos, generos e pessoas) e uma grade com filmes e
      series. Vazio: generos e recomendados. O texto vai no endereco, para o Voltar funcionar.
      filtro: "g:genero", "p:id da pessoa" ou "c:id da colecao" */
-  var BQ = { q: '', f: '', seq: 0, url: null, campo: null, el: null, timer: null };
+  var BQ = { q: '', f: '', seq: 0, url: null, campo: null, el: null, timer: null, aberto: false, indo: false, daqui: false, limpou: false, partida: '', vigia: null };
+  /* no computador a lupa fica recolhida e o campo abre por cima do menu, sem trocar de pagina;
+     so ao digitar vai para a busca, e ao apagar tudo volta para onde estava */
+  function largo() { return window.innerWidth >= 900 && !document.documentElement.classList.contains('layout-tv'); }
   var ICO_B = {
     lupa: '<svg class="pf-cp-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5L22 22"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="rgba(128,128,128,.4)"/><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -991,15 +994,17 @@
     var m = location.hash.match(/^#\/search(?:\?(.*))?$/);
     if (!CFG.busca || !m || document.documentElement.classList.contains('layout-tv')) return null;
     var p = new URLSearchParams(m[1] || '');
-    return { q: p.get('query') || '', f: p.get('pff') || '' };
+    return { q: p.get('pfq') || p.get('query') || '', f: p.get('pff') || '' };
   }
 
   function gravarBusca() {
     var p = new URLSearchParams();
-    if (BQ.q) p.set('query', BQ.q);
+    if (BQ.q) p.set('pfq', BQ.q);        // nao 'query': a busca original, escondida, pesquisaria junto e pode travar a pagina
     if (BQ.f) p.set('pff', BQ.f);
     var s = p.toString();
-    try { history.replaceState(history.state, '', '#/search' + (s ? '?' + s : '')); } catch (e) { /* segue sem guardar */ }
+    var st = history.state;
+    if (BQ.daqui) { st = Object.assign({}, st, { pfv: 1 }); BQ.daqui = false; }   // a pagina de antes e a anterior no historico
+    try { history.replaceState(st, '', '#/search' + (s ? '?' + s : '')); } catch (e) { /* segue sem guardar */ }
     BQ.url = location.hash;
   }
 
@@ -1014,19 +1019,32 @@
     function digitou() {
       BQ.q = inp.value; BQ.f = ''; x.hidden = !inp.value;
       clearTimeout(BQ.timer);
-      BQ.timer = setTimeout(executarBusca, inp.value.trim() ? 250 : 0);
+      BQ.partida = location.hash;
+      BQ.timer = setTimeout(irBuscar, inp.value.trim() || largo() ? 250 : 0);
     }
     inp.addEventListener('input', digitou);
     f.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { if (inp.value) { inp.value = ''; digitou(); } else inp.blur(); }
+      if (e.key === 'Escape') {
+        if (largo()) { if (!inp.value) inp.blur(); }
+        else if (inp.value) { inp.value = ''; digitou(); } else inp.blur();
+      }
       if (e.target === inp && e.key !== 'Tab') e.stopPropagation();   // os atalhos do Jellyfin nao valem enquanto digita
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); clearTimeout(BQ.timer);
-      if (!BQ.f) executarBusca();
-      inp.blur();                                                     // fecha o teclado do celular
+      if (!BQ.f) { BQ.partida = location.hash; irBuscar(); }
+      if (!largo()) inp.blur();                                       // fecha o teclado do celular
     });
-    x.onclick = function () { inp.value = ''; digitou(); inp.focus(); };
+    /* vazio e sem foco: recolhe (trocar de janela nao conta) */
+    f.addEventListener('focusout', function (e) {
+      if (!largo() || inp.value || f.contains(e.relatedTarget) || !document.hasFocus() || rotaBusca()) return;
+      BQ.aberto = false; posCampo();
+    });
+    x.addEventListener('mousedown', function (e) { e.preventDefault(); });   // o foco continua no campo
+    x.onclick = function () {
+      inp.value = ''; digitou(); inp.focus();
+      if (largo()) { clearTimeout(BQ.timer); irBuscar(); }
+    };
     f.querySelector('.pf-cp-volta').onclick = function () {
       var st = history.state;
       if (st && st.idx > 0) history.back(); else location.hash = '#/home';
@@ -1042,28 +1060,87 @@
     if (!BQ.campo.isConnected) {
       var cx = lk; while (!cx.parentElement.classList.contains('MuiToolbar-root')) cx = cx.parentElement;
       cx.after(BQ.campo);
+      BQ.campo.pfLargo = largo();
     }
     return true;
   }
+  /* o campo termina onde a lupa termina, como na Netflix; os links que ficariam por baixo somem enquanto ele esta aberto */
+  function posCampo() {
+    var f = BQ.campo, tb = f && f.parentElement, lk = tb && tb.querySelector(':scope > div.MuiBox-root a[href*="search"]');
+    if (!lk) return;
+    var L = largo(), ab = L && BQ.aberto, a = lk.getBoundingClientRect(), t = tb.getBoundingClientRect(), esq = a.right - 400;
+    f.classList.toggle('pf-largo', L);
+    if (L && a.width) {
+      f.style.setProperty('--pf-dir', Math.round(t.right - a.right) + 'px');
+      f.style.setProperty('--pf-topo', Math.round(a.top + a.height / 2 - t.top - 28) + 'px');
+    }
+    f.classList.toggle('pf-aberto', ab);
+    tb.querySelectorAll('.MuiStack-root > a').forEach(function (l) { l.classList.toggle('pf-sob', ab && l.getBoundingClientRect().right > esq - 8); });
+  }
+  /* acompanha de perto a troca de pagina, em vez de esperar a proxima volta do relogio */
+  function seguirBusca() {
+    var fim = Date.now() + 2500;
+    clearInterval(BQ.vigia);
+    BQ.vigia = setInterval(function () {
+      try { montarBusca(); } catch (e) { console.warn('[pobreflix] busca', e); }
+      if (Date.now() > fim || (!BQ.indo && !BQ.limpou)) { clearInterval(BQ.vigia); document.documentElement.classList.remove('pf-busca-indo'); BQ.indo = BQ.limpou = false; }
+    }, 50);
+  }
+  function irBuscar() {
+    var tem = BQ.q.trim();
+    if (rotaBusca()) {
+      if (tem || !largo()) { executarBusca(); return; }
+      BQ.limpou = true; BQ.indo = false; BQ.seq++;
+      if (history.state && history.state.pfv) history.back(); else location.hash = '#/home';
+      seguirBusca();
+      return;
+    }
+    if (!tem || location.hash !== BQ.partida) return;
+    BQ.indo = BQ.daqui = true; BQ.limpou = false;
+    document.documentElement.classList.add('pf-busca-indo');
+    location.hash = '#/search?pfq=' + encodeURIComponent(tem);
+    seguirBusca();
+  }
+  window.addEventListener('hashchange', function () { if (CFG.busca && !BQ.indo && !BQ.limpou && BQ.campo) seguirBusca(); });
+  window.addEventListener('resize', function () { if (BQ.campo) posCampo(); });
   /* ja no toque da lupa: o iPhone so abre o teclado se o foco vier do proprio toque */
   document.addEventListener('click', function (e) {
     var lk = e.target.closest && e.target.closest('header.MuiAppBar-root a[href*="search"]');
     if (!lk || !CFG.busca || !document.getElementById('pf-tema') || e.ctrlKey || e.metaKey || e.shiftKey || document.documentElement.classList.contains('layout-tv')) return;
     BQ.q = ''; BQ.f = '';
-    if (porCampo()) { BQ.campo.pintar(); BQ.campo.querySelector('input').focus(); }
+    if (!porCampo()) return;
+    BQ.campo.pintar();
+    if (largo()) { e.preventDefault(); e.stopPropagation(); BQ.aberto = true; posCampo(); }
+    BQ.campo.querySelector('input').focus();
   }, true);
 
   function montarBusca() {
-    var r = rotaBusca();
+    var r = rotaBusca(), L = largo() && CFG.busca;
     var page = r && document.querySelector('#searchPage:not(.hide)');
+    if (L) porCampo();                                              // recolhido, pronto para abrir
     var on = !!(page && porCampo());
     document.documentElement.classList.toggle('pf-busca-on', on);
     if (!r) {
-      if (BQ.campo && BQ.url !== null) { clearTimeout(BQ.timer); BQ.seq++; BQ.campo.remove(); BQ.campo = BQ.el = BQ.url = null; }
+      if (BQ.url !== null) {
+        BQ.seq++; BQ.el = BQ.url = null;
+        if (BQ.limpou && L) {                                       // apagou tudo: volta com o campo ainda aberto
+          BQ.limpou = false;
+          BQ.campo.querySelector('input').focus();
+        } else {
+          clearTimeout(BQ.timer);
+          BQ.q = BQ.f = ''; BQ.aberto = false;
+          if (BQ.campo && L) BQ.campo.pintar();
+          else if (BQ.campo) { BQ.campo.remove(); BQ.campo = null; }
+        }
+      }
+      if (BQ.campo && !L && BQ.campo.pfLargo) { BQ.campo.remove(); BQ.campo = null; BQ.aberto = false; }
+      if (BQ.campo) posCampo();
       return;
     }
     if (!on) return;
-    var novo = !page.querySelector(':scope > #pf-busca');
+    BQ.aberto = true;
+    posCampo();
+    var novo = !page.querySelector(':scope > #pf-busca'), inp = BQ.campo.querySelector('input');
     if (novo) {
       BQ.el = document.createElement('div');
       BQ.el.id = 'pf-busca';
@@ -1071,13 +1148,16 @@
       page.prepend(BQ.el);
     }
     if (novo || BQ.url !== location.hash) {
-      BQ.q = r.q; BQ.f = r.f; BQ.url = location.hash;
+      if (BQ.limpou) return;
+      if (BQ.indo) { BQ.q = inp.value; BQ.f = ''; }                 // pode ter digitado mais enquanto a pagina abria
+      else { BQ.q = r.q; BQ.f = r.f; }
+      BQ.url = location.hash;
       BQ.campo.pintar();
-      if (!BQ.q) BQ.campo.querySelector('input').focus();
+      if (!BQ.q || BQ.indo) inp.focus();
+      BQ.indo = false;
       executarBusca();
     }
   }
-
   function camposBusca(q) {
     return Object.assign({ userId: window.ApiClient.getCurrentUserId(), Recursive: true, IncludeItemTypes: 'Movie,Series', Fields: CAMPOS_BIB,
       EnableImageTypes: 'Primary,Backdrop,Thumb,Logo', ImageTypeLimit: 1 }, q);

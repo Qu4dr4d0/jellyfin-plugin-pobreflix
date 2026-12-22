@@ -732,9 +732,8 @@ html.pf-bib-on header.MuiAppBar-root.MuiAppBar-colorDefault { background-color: 
    No celular o campo ganha uma barra propria, com voltar. */
 html.pf-busca-on .pf-busca-pg > :not(#pf-busca) { display: none !important; }
 html:not(.pf-busca-on) #pf-busca { display: none !important; }
-header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"] { display: none !important; }
-#pf-campo { box-sizing: border-box; position: relative; flex: 0 1 400px; min-width: 0; margin: 0 12px; font-family: inherit; color: #fff; animation: pf-campo .15s linear; }
-@keyframes pf-campo { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+html.pf-busca-indo #searchPage > :not(#pf-busca) { display: none !important; }
+#pf-campo { box-sizing: border-box; position: relative; flex: 0 1 400px; min-width: 0; margin: 0 12px; font-family: inherit; color: #fff; }
 #pf-campo .pf-cp-volta, #pf-campo strong { display: none; }
 #pf-campo .pf-cp-cx { box-sizing: border-box; position: relative; display: flex; height: 56px; border: 1px solid rgba(128,128,128,.7); border-radius: 28px; background: #161616; }
 #pf-campo .pf-cp-lupa { position: absolute; left: 15px; top: 50%; width: 24px; height: 24px; margin-top: -12px; pointer-events: none; }
@@ -744,20 +743,25 @@ header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"] { disp
 #pf-campo .pf-cp-x[hidden] { display: none; }
 #pf-campo .pf-cp-x svg, #pf-campo .pf-cp-volta svg { display: block; width: 24px; height: 24px; }
 #pf-campo button:focus-visible, #pf-busca button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+@media (max-width: 899.95px) { header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"] { display: none !important; } }
+/* computador: lupa recolhida num botao de 40px, antes dos outros icones; o campo abre por cima, da direita para a esquerda, em 150 ms */
 @media (min-width: 900px) {
-  html.pf-busca-on header.MuiAppBar-root .MuiToolbar-root { flex-wrap: nowrap !important; }
-  #pf-campo { margin-left: auto; }
-  html.pf-busca-on header.MuiAppBar-root .MuiStack-root { flex-shrink: 0 !important; flex-wrap: nowrap !important; }
-  html.pf-busca-on header.MuiAppBar-root .MuiStack-root > a { white-space: nowrap; flex-shrink: 0; }
+  html:not(.layout-tv) header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) { position: relative; }
+  html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo) > div.MuiBox-root a[href*="search"] { order: -1; box-sizing: border-box; flex: none; width: 40px !important; height: 40px !important; padding: 8px !important; border-radius: 50% !important; background-color: transparent; transition: background-color .25s cubic-bezier(.4, 0, .68, .06) !important; }
+  html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo) > div.MuiBox-root a[href*="search"] svg { display: none; }
+  html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo) > div.MuiBox-root a[href*="search"]::before { content: ""; display: block; width: 24px; height: 24px; background: #fff; -webkit-mask: var(--pf-lupa) center / 24px no-repeat; mask: var(--pf-lupa) center / 24px no-repeat; --pf-lupa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M15.5 15.5L22 22'/%3E%3C/svg%3E"); }
+  html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo.pf-aberto) > div.MuiBox-root a[href*="search"] { visibility: hidden !important; }
+  #pf-campo.pf-largo { position: absolute; z-index: 20; top: var(--pf-topo, 4px); right: var(--pf-dir, 72px); width: 400px; margin: 0; clip-path: inset(0 0 0 100%); visibility: hidden; transition: clip-path .15s linear, visibility 0s linear .15s; }
+  #pf-campo.pf-largo.pf-aberto { clip-path: inset(0); visibility: visible; transition: clip-path .15s linear, visibility 0s; }
+  header.MuiAppBar-root .MuiStack-root > a.pf-sob { visibility: hidden !important; }
 }
-/* sem espaco para tudo: enquanto busca, o campo fica no lugar de Grupos e Transmitir e, abaixo de 1200, dos links */
-@media (min-width: 900px) and (max-width: 1199.95px) {
-  html.pf-busca-on header.MuiAppBar-root .MuiStack-root > a:not(.MuiButton-sizeLarge) { display: none !important; }
+@media (min-width: 900px) and (hover: hover) {
+  html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo) > div.MuiBox-root a[href*="search"]:hover { background-color: rgba(128,128,128,.4) !important; }
+  #pf-campo .pf-cp-x:hover { background: rgba(128,128,128,.4); }
+  #pf-campo .pf-cp-x:hover circle { fill: #fff; }
+  #pf-campo .pf-cp-x:hover path { stroke: #000; }
 }
-@media (min-width: 900px) and (max-width: 1399.95px) {
-  header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root:has(+ #pf-campo) { display: none !important; }
-}
-
+@media (prefers-reduced-motion: reduce) { #pf-campo.pf-largo, #pf-campo.pf-largo.pf-aberto { transition: none; } }
 #pf-busca { --pf-pad: 72px; --pf-lin: 24px; display: flex; flex-direction: column; row-gap: 24px; padding: 32px 0 48px; color: #fff; transition: opacity .15s .25s; }
 #pf-busca.pf-bsespera { opacity: .6; }
 #pf-busca .homeSectionsContainer { --pf-n: 5; --pf-rad: 12px; --pf-pad: inherit; padding: 0 !important; margin: 0 !important; }
@@ -784,7 +788,7 @@ header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"] { disp
 @media (max-width: 959.95px) { #pf-busca { row-gap: 16px; padding-top: 24px; } #pf-busca .homeSectionsContainer { --pf-n: 3; } }
 @media (max-width: 899.95px) {
   /* a barra da busca cobre o menu do topo: voltar + campo numa linha */
-  #pf-campo { position: absolute; inset: 0 0 auto 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: 72px; margin: 0; padding: 0 24px 0 16px; background: #141414; animation: none; }
+  #pf-campo { position: absolute; inset: 0 0 auto 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: 72px; margin: 0; padding: 0 24px 0 16px; background: #141414; }
   #pf-campo .pf-cp-volta { display: block; flex: none; width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
   #pf-campo .pf-cp-cx { flex: 1 1 0; min-width: 0; height: 44px; border: 0; border-radius: 4px; background: #333; }
   #pf-campo .pf-cp-lupa { left: 12px; width: 20px; height: 20px; margin-top: -10px; color: #b3b3b3; }
