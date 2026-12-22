@@ -1252,8 +1252,9 @@
   /* toca neste aparelho pelo proprio Jellyfin: um cartao escondido com o botao "play"/"resume"
      dentro de uma fileira da tela inicial, que o Jellyfin trata como um clique normal */
   function tocarAqui(alvo, inicio) {
-    var cont = document.querySelector('.tabContent.is-active .homeSectionsContainer .itemsContainer') ||
-      document.querySelector('.homeSectionsContainer .itemsContainer');
+    /* so as fileiras do Jellyfin respondem ao clique; as nossas (Top 10, temas) nao */
+    var FIL = '.homeSectionsContainer .itemsContainer[is="emby-itemscontainer"]';
+    var cont = document.querySelector('.tabContent.is-active ' + FIL) || document.querySelector(FIL);
     if (!cont) return false;
     var c = document.createElement('div');
     c.className = 'card';

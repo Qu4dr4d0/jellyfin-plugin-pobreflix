@@ -150,9 +150,9 @@
   }
   function rotulos(lista) {
     var l = lista.map(function (s) {
-      var tit = s.Title || '', n = idioma(s.Language) || tit || s.DisplayTitle || 'Faixa ' + s.Index;
+      var tit = s.Title || '', n = idioma(s.Language) || tit || (s.Type === 'Audio' ? '\u00c1udio' : s.IsExternal ? 'Legenda externa' : 'Legenda');
       if (/bra[sz]il/i.test(tit) && !/brasil/i.test(n)) n += ' (Brasil)';
-      if (s.IsForced) n += ' (forçadas)';
+      if (s.IsForced && s.Type === 'Subtitle') n += ' (forçadas)';
       if (s.IsHearingImpaired) n += ' (CC)';
       if (/coment|comment/i.test(tit) && n !== tit) n += ' - Comentários';
       if (/descri/i.test(tit) && n !== tit) n += ' - Audiodescrição';
@@ -166,6 +166,10 @@
       var s = x.s, d = s.Type === 'Audio' ? [String(s.Codec || '').toUpperCase(), s.ChannelLayout].filter(Boolean).join(' ') : (s.Title || String(s.Codec || '').toUpperCase());
       if (d && d !== x.n) x.n += ' · ' + d;
     });
+    /* ainda iguais: numera */
+    var vez = {}, tot = {};
+    l.forEach(function (x) { tot[x.n] = (tot[x.n] || 0) + 1; });
+    l.forEach(function (x) { var k = x.n; if (tot[k] > 1) { vez[k] = (vez[k] || 0) + 1; x.n = k + ' ' + vez[k]; } });
     return l;
   }
 
