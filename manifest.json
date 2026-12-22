@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.6.0.0",
+        "changelog": "Títulos cujo servidor está fora do ar aparecem como 'Indisponível no momento' e voltam sozinhos; quando há outra cópia que toca, ela é usada. Nas fileiras de gênero e de tema, os disponíveis vêm primeiro. Informações de mídia em cada episódio, só para administradores.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.6.0.0.zip",
+        "checksum": "b36cd2aa11a77e8aa705d925e24dc779",
+        "timestamp": "2026-12-22T20:07:09Z"
+      },
+      {
         "version": "1.5.0.0",
         "changelog": "Fileira Chegou esta semana no início e selos Novidade e Novos episódios nos cartões. Corrige o selo Novidade que aparecia em séries antigas.",
         "targetAbi": "12.4.0.0",
