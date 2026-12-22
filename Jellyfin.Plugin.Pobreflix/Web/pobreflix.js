@@ -150,11 +150,11 @@
       e.classList.toggle('pf-off', f);
       e.setAttribute('aria-disabled', f ? 'true' : 'false');
       e.innerHTML = f ? ICO_SINAL + '<span>Indisponível<em> no momento</em></span>' : ICO.play + '<span>' + (e.getAttribute('data-rotulo') || 'Assistir') + '</span>';
-      var n = ov.querySelector('.pf-pn-nota');
+      var n = ov.querySelector('.pf-pn-foraviso');
       if (n) n.remove();
       if (!f) return;
       n = document.createElement('div');
-      n.className = 'pf-pn-nota';
+      n.className = 'pf-pn-foraviso';
       n.innerHTML = ICO_SINAL + '<span>O servidor deste título está fora do ar. Você pode guardá-lo em Minha lista e assistir quando voltar.</span>';
       ov.querySelector('.pf-pn-retomar').before(n);
     });
@@ -1465,8 +1465,8 @@
     if (itens.length) {
       var sim = [];
       if (itens.length < 6) {
-        var ja = {}; itens.forEach(function (i) { ja[i.Id] = 1; });
-        sim = semRepetir((await semErro(pedir({ limit: 20 }, 'Items/' + itens[0].Id + '/Similar'))).Items).filter(function (i) { return /^(Movie|Series)$/.test(i.Type) && !ja[i.Id]; });
+        var ja = {}, kja = function (i) { return (i.Name || '').toLowerCase() + '|' + (i.ProductionYear || ''); }; itens.forEach(function (i) { ja[i.Id] = ja[kja(i)] = 1; });
+        sim = semRepetir((await semErro(pedir({ limit: 20 }, 'Items/' + itens[0].Id + '/Similar'))).Items).filter(function (i) { return /^(Movie|Series)$/.test(i.Type) && !ja[i.Id] && !ja[kja(i)]; });
         if (!vale()) return;
       }
       pintarBusca(html + htmlGrade(itens) + (sim.length > 3 ? htmlGrade(sim, 'Talvez você também goste') : ''));
@@ -1929,6 +1929,116 @@
     bts.appendChild(b);
   }
 
+  /* ---------- versoes (copias do mesmo titulo, unidas pelo Jellyfin) ----------
+     Automatica: a melhor qualidade que estiver no ar. A escolha da pessoa fica guardada por titulo neste aparelho;
+     se a escolhida estiver fora do ar, vale a automatica. */
+  function qualidade(v) {
+    var w = v.Largura || 0, h = v.Altura || 0;
+    return w >= 3800 || h >= 2000 ? 2160 : w >= 2500 || h >= 1400 ? 1440 : w >= 1800 || h >= 1000 ? 1080 : w >= 1200 || h >= 700 ? 720 : w >= 1000 || h >= 560 ? 576 : w >= 640 || h >= 400 ? 480 : 360;
+  }
+  function rotuloVersao(v) { return v.Nome || (qualidade(v) === 2160 ? '4K' : qualidade(v) + 'p'); }
+  function lerEscolhas() { try { return JSON.parse(localStorage.getItem('pf-versoes') || '{}') || {}; } catch (e) { return {}; } }
+  function guardarEscolha(id, versao) {
+    var m = lerEscolhas();
+    delete m[id];
+    if (versao) m[id] = versao;
+    Object.keys(m).slice(0, -200).forEach(function (k) { delete m[k]; });
+    try { localStorage.setItem('pf-versoes', JSON.stringify(m)); } catch (e) { /* sem espaco: vale so agora */ }
+  }
+  async function buscarVersoes(id) {
+    var A = window.ApiClient;
+    var l = await Promise.race([A.getJSON(A.getUrl('Pobreflix/Versoes/' + id)), new Promise(function (r) { setTimeout(r, 4000); })]);
+    return (l || []).sort(function (a, b) { return b.Confere - a.Confere || qualidade(b) - qualidade(a) || b.Principal - a.Principal || b.Tamanho - a.Tamanho; });
+  }
+  /* o Jellyfin guarda o ponto na copia que tocou; para a pessoa vale o ultimo, seja qual for a copia */
+  function pontoDoTitulo(l) {
+    var u = l.filter(function (v) { return v.Confere; }).sort(function (a, b) { return (Date.parse(b.Quando) || 0) - (Date.parse(a.Quando) || 0) || b.Posicao - a.Posicao; })[0];
+    return u ? u.Posicao : 0;
+  }
+  function donoDe(l, id) { return (l.filter(function (v) { return v.Principal; })[0] || { Id: id }).Id; }
+  async function versaoAutomatica(l) {
+    /* so entre as que com certeza sao o mesmo titulo: arquivos na mesma pasta podem ser outros filmes */
+    var boas = l.filter(function (v) { return v.NoAr && v.Confere; });
+    if (!boas.length) return null;
+    /* 4K so em tela que mostra 4K: nas outras o servidor teria de converter o video a toa */
+    if (Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1) < 1600) {
+      var ate = boas.filter(function (v) { return qualidade(v) < 2160; });
+      if (ate.length) boas = ate;
+    }
+    /* idioma de audio preferido do usuario, quando so algumas copias tem */
+    try {
+      var eu = await window.ApiClient.getCurrentUser(), lg = (eu.Configuration || {}).AudioLanguagePreference;
+      var com = lg ? boas.filter(function (v) { return v.Audios.indexOf(lg) >= 0; }) : [];
+      if (com.length) boas = com;
+    } catch (e) { /* sem preferencia */ }
+    return boas[0];
+  }
+  async function versaoParaTocar(id) {
+    try {
+      var l = await buscarVersoes(id);
+      if (l.length < 2) return null;
+      /* "Continuar assistindo" pode trazer a copia em que a pessoa parou: a escolha vale para o titulo */
+      var dono = donoDe(l, id), escolhida = lerEscolhas()[dono];
+      var v = l.filter(function (x) { return x.Id === escolhida && x.NoAr; })[0] || await versaoAutomatica(l);
+      return v && { Id: v.Id, dono: dono, ponto: v.Confere ? pontoDoTitulo(l) : v.Posicao };
+    } catch (e) { console.warn('[pobreflix] versoes', e); return null; }
+  }
+  /* pede ao Jellyfin para tocar o titulo com aquela copia: o progresso continua sendo do titulo */
+  async function tocarVersao(alvo, versao, inicio) {
+    var A = window.ApiClient;
+    try {
+      var ss = await A.getJSON(A.getUrl('Sessions', { deviceId: A.deviceId() }));
+      if (!ss.length) throw 'sem sessao';
+      var q = { playCommand: 'PlayNow', itemIds: alvo.Id, mediaSourceId: versao };
+      if (inicio) q.startPositionTicks = inicio;
+      await A.ajax({ type: 'POST', url: A.getUrl('Sessions/' + ss[0].Id + '/Playing', q) });
+      if (await esperar(function () { return /^#\/video/.test(location.hash) || document.querySelector('.videoPlayerContainer'); }, 5000)) return true;
+    } catch (e) { console.warn('[pobreflix] versao', e); }
+    return tocarAqui(Object.assign({}, alvo, { Id: versao }), inicio);
+  }
+  var nomeLingua = null;
+  function linguas(l) {
+    try { nomeLingua = nomeLingua || new Intl.DisplayNames(['pt-BR'], { type: 'language' }); } catch (e) { return ''; }
+    return l.slice(0, 3).map(function (c) {
+      try { var n = nomeLingua.of(c); return n === c ? '' : n.charAt(0).toUpperCase() + n.slice(1); } catch (e) { return ''; }
+    }).filter(Boolean).join(', ');
+  }
+  async function porVersoes(ov, it, l) {
+    var auto = await versaoAutomatica(l), antes = ov.querySelector('.pf-pn-retomar');
+    if (l.length < 2 || !antes || ov.querySelector('.pf-ver')) return;
+    var box = document.createElement('div'), dono = donoDe(l, it.Id);
+    box.className = 'pf-ver';
+    function pintar() {
+      var esc1 = lerEscolhas()[dono], sel = l.filter(function (v) { return v.Id === esc1 && v.NoAr; })[0];
+      function linha(id, nome, sub, v) {
+        var on = sel ? sel.Id === id : !id, fora = v && !v.NoAr;
+        return '<button type="button" role="option" data-v="' + id + '" aria-selected="' + on + '"' + (on ? ' class="on"' : '') + (fora ? ' disabled' : '') + '>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">' + (on ? '<path d="M4 12.5l5.5 5.5L20 6.5"/>' : '') + '</svg>' +
+          '<span>' + esc(nome) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (fora ? '<em>Indisponível</em>' : '') + '</button>';
+      }
+      box.innerHTML = '<button type="button" class="pf-ver-bt" aria-haspopup="listbox" aria-expanded="false"><span>Versão: ' + esc(sel ? rotuloVersao(sel) : 'Automática') + '</span>' +
+        (!sel && auto ? '<small>' + rotuloVersao(auto) + '</small>' : '') + '<i></i></button><div class="pf-ver-menu" role="listbox">' +
+        linha('', 'Automática', 'A melhor qualidade que estiver no ar') +
+        l.map(function (v) {
+          var gb = v.Tamanho ? (v.Tamanho >= 1e9 ? (v.Tamanho / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.round(v.Tamanho / 1e6) + ' MB') : '';
+          return linha(v.Id, rotuloVersao(v), [v.Nome ? (qualidade(v) === 2160 ? '4K' : qualidade(v) + 'p') : '', gb, linguas(v.Audios)].filter(Boolean).join(' \u00b7 '), v);
+        }).join('') + '</div>';
+    }
+    function abrir(sim) { box.classList.toggle('aberto', sim); box.querySelector('.pf-ver-bt').setAttribute('aria-expanded', box.classList.contains('aberto')); if (box.classList.contains('aberto')) box.querySelector('.pf-ver-menu').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    pintar();
+    box.onclick = function (e) {
+      if (e.target.closest('.pf-ver-bt')) { abrir(); return; }
+      var o = e.target.closest('[data-v]');
+      if (!o || o.disabled) return;
+      guardarEscolha(dono, o.getAttribute('data-v'));
+      pintar();
+      abrir(false);
+      box.querySelector('.pf-ver-bt').focus({ preventScroll: true });
+    };
+    ov.addEventListener('click', function (e) { if (box.classList.contains('aberto') && !e.composedPath().includes(box)) abrir(false); });
+    antes.before(box);
+  }
+
   async function tocar(it) {
     var A = window.ApiClient, alvo = it, inicio = 0;
     try {
@@ -1946,6 +2056,12 @@
       await conferirIds([alvo.Id], 20e3);
       if (foraDoAr(alvo.Id)) { avisar('Indisponível no momento. O servidor deste título está fora do ar.'); return; }
       if (copiaQueToca(alvo.Id) !== alvo.Id) alvo = Object.assign({}, alvo, { Id: copiaQueToca(alvo.Id) });
+      if (alvo.Type === 'Movie' || alvo.Type === 'Episode') {
+        var ver = await versaoParaTocar(alvo.Id);
+        if (ver) inicio = ver.ponto;
+        if (ver && ver.dono !== alvo.Id) alvo = Object.assign({}, alvo, { Id: ver.dono });
+        if (ver && ver.Id !== alvo.Id && await tocarVersao(alvo, ver.Id, inicio)) return;
+      }
       if (tocarAqui(alvo, inicio)) return;
       /* sem fileira na tela: pede ao servidor para tocar nesta sessao */
       var ss = await A.getJSON(A.getUrl('Sessions', { deviceId: A.deviceId() }));
@@ -2264,7 +2380,7 @@
 
     /* Assistir: filme continua de onde parou; serie toca o proximo episodio */
     var play = ov.querySelector('.pf-pn-play');
-    var alvoPlay = it;
+    var alvoPlay = it, versoesDoFilme = it.Type === 'Movie' ? buscarVersoes(it.Id) : null;
     play.onclick = function () { if (!play.classList.contains('pf-off')) fecharPainel().then(function () { tocar(alvoPlay); }); };
     if (it.Type !== 'BoxSet') { play.setAttribute('data-disp-id', it.Id); pintarPainelFora(ov); }
     (async function () {
@@ -2287,6 +2403,12 @@
       porInfoMidia(ov, alvo);
       if (alvo && it.Type !== 'BoxSet') { play.setAttribute('data-disp-id', alvo.Id); conferirIds([alvo.Id]).then(function () { pintarPainelFora(ov); }); }
       var ud = alvo && alvo.UserData || {};
+      if (alvo && /^(Movie|Episode)$/.test(alvo.Type)) {
+        try {
+          var copias = await (alvo === it ? versoesDoFilme : buscarVersoes(alvo.Id));
+          if (copias.length > 1) ud = Object.assign({}, ud, { PlaybackPositionTicks: pontoDoTitulo(copias) });
+        } catch (e) { /* fica o ponto do proprio item */ }
+      }
       if (alvo && ud.PlaybackPositionTicks && alvo.RunTimeTicks) {
         play.setAttribute('data-rotulo', 'Continuar');
         if (!play.classList.contains('pf-off')) play.querySelector('span').textContent = 'Continuar';
@@ -2298,6 +2420,7 @@
       }
       if (serie) montarTemporadas(ov, it, foco);
     })();
+    if (it.Type === 'Movie') versoesDoFilme.then(function (l) { return porVersoes(ov, it, l); }).catch(function (e) { console.warn('[pobreflix] versoes', e); });
 
     montarSemelhantes(ov, it);
 
@@ -2594,6 +2717,12 @@
       var eu = r[0], chave = function (x) { return [x.Type, x.SeriesName || '', x.ParentIndexNumber || '', x.IndexNumber || '', (x.Name || '').toLowerCase(), x.ProductionYear || ''].join('|'); };
       var alvos = [eu].concat((r[1].Items || []).filter(function (x) { return x.Id !== eu.Id && chave(x) === chave(eu); }))
         .map(function (x) { return { id: x.Id, it: x, ticks: (x.UserData && x.UserData.PlaybackPositionTicks) || 0, prog: x.UserData && x.UserData.PlayedPercentage }; });
+      /* copias unidas: a lista so traz a ultima vista, mas o ponto antigo das outras faria o titulo voltar.
+         Vao na frente para que, no Desfazer, a ultima vista continue sendo a ultima gravada */
+      try {
+        alvos = (await buscarVersoes(eu.Id)).filter(function (v) { return v.Confere && v.Posicao && !alvos.some(function (a) { return a.id === v.Id; }); })
+          .map(function (v) { return { id: v.Id, it: Object.assign({}, eu, { Id: v.Id }), ticks: v.Posicao, copia: true }; }).concat(alvos);
+      } catch (e) { /* segue com o que ja tem */ }
       for (var i = 0; i < alvos.length; i++) { await gravarPonto(alvos[i].id, 0); feitos.push(alvos[i]); }
       alvos.forEach(function (a) {
         foraCont[a.id] = { em: Date.now(), secs: [].filter.call(document.querySelectorAll('.pf-cont'), function (s) { return s.querySelector('.card[data-id="' + a.id + '"]'); }) };
@@ -2603,7 +2732,7 @@
       avisar('"' + nomeCont(eu) + '" saiu de Continuar assistindo', async function () {
         try {
           for (var j = 0; j < alvos.length; j++) { if (alvos[j].ticks) await gravarPonto(alvos[j].id, alvos[j].ticks); alvos[j].it.UserData = Object.assign({}, alvos[j].it.UserData, { PlaybackPositionTicks: alvos[j].ticks, PlayedPercentage: alvos[j].prog }); }
-          voltarCartao(alvos.map(function (a) { return a.it; }));
+          voltarCartao(alvos.filter(function (a) { return !a.copia; }).map(function (a) { return a.it; }));
         } catch (e) { console.warn('[pobreflix] desfazer', e); avisar('Não foi possível desfazer. Tente de novo.'); }
       });
     } catch (e) {
