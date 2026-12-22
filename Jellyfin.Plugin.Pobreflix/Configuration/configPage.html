@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Pobreflix</title></head>
+<body>
+<div id="PobreflixConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+  <div data-role="content">
+    <div class="content-primary">
+      <h1>Pobreflix</h1>
+      <p>Depois de salvar, recarregue a página (no celular, feche e abra o app) para ver a mudança.</p>
+      <form id="PobreflixForm">
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Ativo"><span>Visual Pobreflix ligado</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Desmarque para voltar ao visual normal do Jellyfin sem desinstalar.</div>
+        </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="url" id="PedidosUrl" label="Endereço dos Pedidos (Seerr/Jellyseerr)">
+          <div class="fieldDescription">Exemplo: https://pedidos.exemplo.com. Mostra o botão Pedidos no menu e na tela de login. Deixe vazio para esconder.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Top10"><span>Fileiras do Top 10</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Os mais vistos somando todos os usuários. Ninguém vê quem assistiu a quê.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="FileirasTematicas"><span>Fileiras temáticas</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Filmes de fuga, Apocalipse zumbi, Clima de Natal... Usam as etiquetas do TMDB e os gêneros em português.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="PaginasBiblioteca"><span>Páginas de Filmes e Séries em fileiras</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Desmarque para usar a grade do Jellyfin nessas páginas.</div>
+        </div>
+        <div class="checkboxContainer">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="TelaLogin"><span>Tela de login do Pobreflix</span></label>
+        </div>
+        <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Salvar</span></button>
+      </form>
+    </div>
+  </div>
+  <script type="text/javascript">
+    (function () {
+      var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
+      var CAIXAS = ['Ativo', 'Top10', 'FileirasTematicas', 'PaginasBiblioteca', 'TelaLogin'];
+      var pg = document.querySelector('#PobreflixConfigPage');
+      pg.addEventListener('pageshow', function () {
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(ID).then(function (c) {
+          CAIXAS.forEach(function (k) { pg.querySelector('#' + k).checked = !!c[k]; });
+          pg.querySelector('#PedidosUrl').value = c.PedidosUrl || '';
+          Dashboard.hideLoadingMsg();
+        });
+      });
+      pg.querySelector('#PobreflixForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(ID).then(function (c) {
+          CAIXAS.forEach(function (k) { c[k] = pg.querySelector('#' + k).checked; });
+          c.PedidosUrl = pg.querySelector('#PedidosUrl').value.trim();
+          ApiClient.updatePluginConfiguration(ID, c).then(Dashboard.processPluginConfigurationUpdateResult);
+        });
+        return false;
+      });
+    })();
+  </script>
+</div>
+</body>
+</html>
