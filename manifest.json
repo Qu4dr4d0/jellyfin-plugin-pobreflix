@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.1.2.0",
+        "changelog": "O destaque não sorteia mais títulos de uma pasta fora do ar (ex.: disco de rede desligado) e volta a mostrá-los quando ela retorna.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.1.2.0.zip",
+        "checksum": "009578ee2a63ec31a8c29a415a5388da",
+        "timestamp": "2026-12-22T19:00:00Z"
+      },
+      {
         "version": "1.1.1.0",
         "changelog": "Corrige os botões Assistir e Continuar, que não abriam o vídeo quando o Top 10 aparecia primeiro. Nomes mais claros de áudio e legenda.",
         "targetAbi": "12.4.0.0",
