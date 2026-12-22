@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4",
+    "name": "Pobreflix",
+    "overview": "Visual de streaming para o Jellyfin, em português",
+    "description": "Destaque na tela inicial, fileiras temáticas, Top 10, painel de detalhes, páginas de Filmes e Séries e tela de login. Vale para o navegador e para os apps que abrem o site do servidor.",
+    "owner": "Qu4dr4d0",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "Primeira versão.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/main/pacote/pobreflix_1.0.0.0.zip",
+        "checksum": "71e073a93084c5e872206f84d5d42d42",
+        "timestamp": "2026-12-22T00:00:00Z"
+      }
+    ]
+  }
+]

@@ -1,0 +1,38 @@
+# Pobreflix para Jellyfin
+
+Plugin que dá ao Jellyfin um visual de streaming, em português.
+
+## O que muda
+
+- Destaque grande na tela inicial, prévia ao passar o mouse e painel de detalhes
+- Top 10 de filmes e séries, somando todos os usuários (ninguém vê quem assistiu a quê)
+- Fileiras temáticas que mudam todo dia: Filmes de fuga, Apocalipse zumbi, Clima de Natal...
+- Páginas de Filmes e Séries em fileiras, com menu de gêneros
+- Meu Pobreflix: Continuar assistindo, Minha lista, Assistir novamente e o que você curtiu
+- Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
+
+Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela própria (Android TV, Roku, Swiftfin) não mudam.
+
+## Requisitos
+
+- Jellyfin 12.4 ou mais novo
+- Bibliotecas com metadados em **português (Brasil)**: os temas usam os gêneros em português e as etiquetas do TMDB
+
+## Instalação
+
+1. Em *Painel › Plugins › Repositórios*, adicione este endereço:
+   `https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/main/manifest.json`
+2. Instale **Pobreflix** pelo catálogo e reinicie o Jellyfin.
+3. Em *Plugins › Pobreflix*, ajuste as opções e recarregue a página.
+
+O plugin não altera nenhum arquivo do Jellyfin. Desligar ou desinstalar devolve o visual original.
+
+## Dados
+
+O Top 10 guarda, na pasta de dados do Jellyfin (`data/pobreflix/reproducoes.jsonl`), o código do usuário, o título, os segundos vistos e a data. Nada sai do servidor. Se o plugin Playback Reporting já existir, o histórico dele é aproveitado na primeira vez.
+
+## Compilar
+
+```
+dotnet publish Jellyfin.Plugin.Pobreflix -c Release
+```
