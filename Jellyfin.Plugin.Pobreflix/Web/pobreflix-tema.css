@@ -864,3 +864,9 @@ html.pf-busca-indo #searchPage > :not(#pf-busca) { display: none !important; }
 #pf-aviso button:hover { background: rgba(0,0,0,.14); }
 html.pf-pl-on #pf-aviso { display: none; }
 @media (max-width: 599.95px) { #pf-aviso { width: calc(100vw - 32px); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); gap: 12px; padding: 12px 12px 12px 16px; font-size: 14px; line-height: 18px; } }
+
+/* ===== Informacoes da midia (janela do Jellyfin aberta pelo painel) ===== */
+html.pf-info-abre :is(.dialogContainer, .dialogBackdrop) { opacity: 0 !important; pointer-events: none !important; }
+html.pf-info-abre .dialog { animation-duration: 1ms !important; }   /* nao pode ser 'none': o Jellyfin espera a animacao acabar para fechar */
+html:has(#pf-painel) :is(.dialogContainer, .dialogBackdrop) { z-index: 1310 !important; }
+.pf-info .mediaInfoContent { overflow-wrap: anywhere; }

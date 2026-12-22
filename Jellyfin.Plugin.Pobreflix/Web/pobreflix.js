@@ -1701,6 +1701,66 @@
     return true;
   }
 
+  /* "Informacoes da midia": a janela e do proprio Jellyfin (menu do cartao > Informacoes da midia).
+     Pede esse menu escondido e escolhe a opcao, para nao refazer nada. So administradores veem o botao. */
+  var ICO_PONTOS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  function esperar(fn, ms) {
+    return new Promise(function (ok) {
+      var fim = Date.now() + ms;
+      (function ver() { var r = fn(); if (r || Date.now() > fim) ok(r); else setTimeout(ver, 25); })();
+    });
+  }
+  var abrindoInfo = false;
+  async function abrirInfoMidia(it) {
+    if (abrindoInfo) return;
+    abrindoInfo = true;
+    var h = document.documentElement, cont = document.createElement('div');
+    cont.style.display = 'none';
+    cont.innerHTML = '<div is="emby-itemscontainer" class="itemsContainer"><div class="card"><button type="button" class="itemAction" data-action="menu"></button></div></div>';
+    var c = cont.querySelector('.card');
+    var at = { id: it.Id, serverid: window.ApiClient.serverId(), type: it.Type, mediatype: it.MediaType || 'Video', isfolder: 'false' };
+    Object.keys(at).forEach(function (k) { c.setAttribute('data-' + k, at[k]); });
+    h.classList.add('pf-info-abre');
+    document.body.appendChild(cont);
+    try {
+      /* o Jellyfin liga os cliques da fileira; sem passar pela tela inicial ele ainda nao carregou essa peca,
+         mas as paginas de filmes e series tem uma fileira dele que serve */
+      if (!await esperar(function () { return cont.firstChild.refreshItems; }, 400)) {
+        var deles = [].filter.call(document.querySelectorAll('.itemsContainer'), function (x) { return !x.closest('[id^="pf-"]') && !cont.contains(x); })[0];
+        if (!deles) { fecharPainel().then(function () { location.hash = detalhes(it.Id); }); return; }
+        c.style.display = 'none';
+        deles.appendChild(c);
+      }
+      c.querySelector('button').click();
+      var op = await esperar(function () { return document.querySelector('.actionSheet [data-id="moremediainfo"]'); }, 5000);
+      if (!op) throw 'sem a opcao';
+      op.click();
+      var jan = await esperar(function () { var m = document.querySelector('.mediaInfoContent'); return m && m.firstChild && m.closest('.dialog'); }, 5000);
+      if (!jan) throw 'sem a janela';
+      jan.classList.add('pf-info');
+      if (it.Type === 'Episode') jan.querySelector('.formDialogHeaderTitle').textContent += ' \u2013 T' + (it.ParentIndexNumber || 1) + ':E' + (it.IndexNumber || 1);
+    } catch (e) {
+      console.warn('[pobreflix] informacoes', e);
+      var as = document.querySelector('.actionSheet');
+      if (as) history.back();
+      avisar('Não foi possível abrir as informações. Tente de novo.');
+    } finally {
+      c.remove(); cont.remove(); h.classList.remove('pf-info-abre'); abrindoInfo = false;
+    }
+  }
+  /* poe o botao no fim da linha; em serie, vale o episodio que o Assistir toca */
+  async function porInfoMidia(ov, it) {
+    var A = window.ApiClient, bts = ov.querySelector('.pf-pn-bts');
+    if (!it || !/^(Movie|Episode|Video|MusicVideo)$/.test(it.Type)) return;
+    try { var eu = await A.getCurrentUser(); if (!eu || !eu.Policy || !eu.Policy.IsAdministrator) return; } catch (e) { return; }
+    if (!bts.isConnected || bts.querySelector('.pf-pn-info')) return;
+    var b = document.createElement('button'), dica = 'Informações de mídia' + (it.Type === 'Episode' ? ' (T' + (it.ParentIndexNumber || 1) + ':E' + (it.IndexNumber || 1) + ')' : '');
+    b.type = 'button'; b.className = 'pf-pv-bt pf-pn-info'; b.innerHTML = ICO_PONTOS;
+    b.setAttribute('aria-label', dica); b.setAttribute('data-dica', dica);
+    b.onclick = function (e) { e.stopPropagation(); abrirInfoMidia(it); };
+    bts.appendChild(b);
+  }
+
   async function tocar(it) {
     var A = window.ApiClient, alvo = it, inicio = 0;
     try {
@@ -1903,7 +1963,10 @@
   window.addEventListener('popstate', function (e) {
     if (esperandoPop) { var r = esperandoPop; esperandoPop = null; e.stopImmediatePropagation(); r(); return; }
     if (menuHist && document.getElementById('pf-menuct')) { e.stopImmediatePropagation(); fecharMenuCont('voltou'); return; }
-    if (painelHist && document.getElementById('pf-painel')) { e.stopImmediatePropagation(); fecharPainel('voltou'); }
+    if (painelHist && document.getElementById('pf-painel')) {
+      if (e.state && e.state.pfPainel) return;   // so fechou uma janela do Jellyfin que estava por cima do painel
+      e.stopImmediatePropagation(); fecharPainel('voltou');
+    }
   }, true);
 
   function fecharPainel(modo) {
@@ -2033,7 +2096,11 @@
         } catch (e) { alvo = null; }
         if (alvo && !foco.temporada) { foco.temporada = alvo.SeasonId; foco.episodio = alvo.Id; }
         if (alvo) alvoPlay = alvo;
+        else {
+          try { var pe = await A.getJSON(A.getUrl('Shows/' + it.Id + '/Episodes', { userId: uid, limit: 1 })); porInfoMidia(ov, pe.Items && pe.Items[0]); } catch (e) { /* sem episodios */ }
+        }
       }
+      porInfoMidia(ov, alvo);
       var ud = alvo && alvo.UserData || {};
       if (alvo && ud.PlaybackPositionTicks && alvo.RunTimeTicks) {
         play.querySelector('span').textContent = 'Continuar';
@@ -2056,7 +2123,7 @@
       ov.getBoundingClientRect();
       ov.classList.add('on');
       if (!painelHist) {
-        try { history.pushState(history.state, '', location.href); painelHist = true; } catch (e) {}
+        try { history.pushState(Object.assign({}, history.state, { pfPainel: 1 }), '', location.href); painelHist = true; } catch (e) {}
       }
     } else {
       ov.scrollTop = 0;
@@ -2447,8 +2514,10 @@
     abrirPainel(id);
   }, true);
   document.addEventListener('keydown', function (e) {
+    var info = e.key === 'Escape' && document.querySelector('.pf-info .btnCancel');
+    if (info) { e.stopPropagation(); info.click(); return; }
     if (e.key === 'Escape' && document.getElementById('pf-menuct')) { e.stopPropagation(); fecharMenuCont(); return; }
-    if (e.key === 'Escape' && document.getElementById('pf-painel')) { e.stopPropagation(); fecharPainel(); }
+    if (e.key === 'Escape' && document.getElementById('pf-painel') && !document.querySelector('.dialogContainer .dialog')) { e.stopPropagation(); fecharPainel(); }
   }, true);
 
   setInterval(function () { if (!document.hidden) sincronizar(); }, 500);
