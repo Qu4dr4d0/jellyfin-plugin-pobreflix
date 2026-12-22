@@ -179,4 +179,19 @@ public class PobreflixController(Ranking ranking, Disponibilidade disponibilidad
     [Authorize]
     public async Task<ActionResult<IReadOnlyList<string>>> ForaDoAr([FromBody] Guid[] ids) =>
         ids.Length > 500 ? BadRequest() : Ok(await disponibilidade.ForaDoAr(ids).ConfigureAwait(false));
+
+    /// <summary>Dos títulos enviados, quais não tocam agora e quais tocam por outra cópia. Exige login.</summary>
+    [HttpPost("Disponibilidade")]
+    [Authorize]
+    public async Task<ActionResult<Situacao>> Conferir([FromBody] Guid[] ids)
+    {
+        if (ids.Length > 500)
+        {
+            return BadRequest();
+        }
+
+        return Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid)
+            ? Ok(await disponibilidade.Conferir(ids, uid).ConfigureAwait(false))
+            : Unauthorized();
+    }
 }
