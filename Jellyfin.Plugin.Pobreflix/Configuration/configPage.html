@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head><meta charset="utf-8"><title>Pobreflix</title></head>
 <body>
-<div id="PobreflixConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+<div id="PobreflixConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea">
   <div data-role="content">
     <div class="content-primary">
       <h1>Pobreflix</h1>
@@ -44,6 +44,15 @@
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Busca"><span>Busca no estilo Pobreflix</span></label>
           <div class="fieldDescription checkboxFieldDescription">Desmarque para voltar à busca padrão do Jellyfin.</div>
         </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="UnirVersoes"><span>Juntar títulos repetidos</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Quando a biblioteca tem mais de uma cópia do mesmo filme ou episódio, mostra um cartão só, com a escolha da versão. Nenhum arquivo é alterado.</div>
+        </div>
+        <div class="inputContainer">
+          <label class="textareaLabel" for="PastasPorUltimo">Pastas que ficam por último</label>
+          <textarea is="emby-textarea" id="PastasPorUltimo" class="emby-textarea" rows="3" style="display:block;box-sizing:border-box;width:100%;margin:.3em 0;padding:.5em;font-size:inherit;font-family:inherit"></textarea>
+          <div class="fieldDescription">Uma por linha, como aparecem na biblioteca. Exemplo: /mnt/outro-servidor. As cópias dessas pastas nunca são a principal quando existe outra.</div>
+        </div>
         <div class="checkboxContainer">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="TelaLogin"><span>Tela de login do Pobreflix</span></label>
         </div>
@@ -54,13 +63,14 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'Busca', 'TelaLogin'];
+      var CAIXAS = ['Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'Busca', 'UnirVersoes', 'TelaLogin'];
       var pg = document.querySelector('#PobreflixConfigPage');
       pg.addEventListener('pageshow', function () {
         Dashboard.showLoadingMsg();
         ApiClient.getPluginConfiguration(ID).then(function (c) {
           CAIXAS.forEach(function (k) { pg.querySelector('#' + k).checked = !!c[k]; });
           pg.querySelector('#PedidosUrl').value = c.PedidosUrl || '';
+          pg.querySelector('#PastasPorUltimo').value = c.PastasPorUltimo || '';
           Dashboard.hideLoadingMsg();
         });
       });
@@ -70,6 +80,7 @@
         ApiClient.getPluginConfiguration(ID).then(function (c) {
           CAIXAS.forEach(function (k) { c[k] = pg.querySelector('#' + k).checked; });
           c.PedidosUrl = pg.querySelector('#PedidosUrl').value.trim();
+          c.PastasPorUltimo = pg.querySelector('#PastasPorUltimo').value.trim();
           ApiClient.updatePluginConfiguration(ID, c).then(Dashboard.processPluginConfigurationUpdateResult);
         });
         return false;
