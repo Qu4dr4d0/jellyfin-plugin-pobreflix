@@ -71,18 +71,94 @@
 
   /* op.filtro: limita o sorteio (ex.: so filmes de uma biblioteca); cada filtro guarda a sua escolha */
   var escolhasBib = {};
-  /* tira os titulos cuja pasta esta fora do ar (ex.: disco de rede desligado); na duvida, mantem */
+  /* ---------- titulos fora do ar ----------
+     O servidor diz quais nao tocam agora (ex.: disco de rede desligado) e, quando ha outra copia que toca, qual e.
+     Vale por 60 s; na duvida (erro), considera que toca. */
+  var DISP = {}, DISP_VALE = 60e3;
+  function foraDoAr(id) { return !!(DISP[id] && DISP[id].fora); }
+  function copiaQueToca(id) { return DISP[id] && DISP[id].troca || id; }
+  async function conferirIds(ids, idade) {
+    var A = window.ApiClient, agora = Date.now(), faltam = [];
+    ids.forEach(function (id) {
+      var d = DISP[id];
+      if (id && (!d || agora - d.em > (idade == null ? DISP_VALE : idade)) && faltam.indexOf(id) < 0) faltam.push(id);
+    });
+    for (var i = 0; i < faltam.length; i += 400) {
+      var parte = faltam.slice(i, i + 400);
+      try {
+        var r = await A.ajax({ type: 'POST', url: A.getUrl('Pobreflix/Disponibilidade'), contentType: 'application/json', dataType: 'json', data: JSON.stringify(parte) });
+        var fora = r.Fora || r.fora || [], troca = r.Troca || r.troca || {};
+        parte.forEach(function (id) { DISP[id] = { em: Date.now(), fora: fora.indexOf(id) >= 0, troca: troca[id] }; });
+      } catch (e) {
+        console.warn('[pobreflix] fora do ar', e);
+        parte.forEach(function (id) { DISP[id] = { em: Date.now(), fora: false }; });
+      }
+    }
+  }
+  function idsDe(itens) { return itens.map(function (i) { return i.Id; }); }
   async function soNoAr(A, itens) {
-    if (!itens.length) return itens;
-    try {
-      var fora = await A.ajax({
-        type: 'POST', url: A.getUrl('Pobreflix/ForaDoAr'), contentType: 'application/json', dataType: 'json',
-        data: JSON.stringify(itens.map(function (i) { return i.Id; }))
-      });
-      return itens.filter(function (i) { return fora.indexOf(i.Id) < 0; });
-    } catch (e) { console.warn('[pobreflix] fora do ar', e); return itens; }
+    await conferirIds(idsDe(itens));
+    return itens.filter(function (i) { return !foraDoAr(i.Id); });
+  }
+  /* os que tocam primeiro; os outros no fim, sem mudar a ordem de cada grupo */
+  function noArPrimeiro(itens) {
+    return itens.filter(function (i) { return !foraDoAr(i.Id); }).concat(itens.filter(function (i) { return foraDoAr(i.Id); }));
   }
 
+  var ICO_SINAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 10.7 5"/><circle cx="12" cy="20" r=".6"/></svg>';
+  var CARTOES_DISP = '.homeSectionsContainer .card[data-id], #pf-busca .card[data-id]';
+
+  function pintarCartaoFora(c) {
+    var f = foraDoAr(c.getAttribute('data-id')), l = c.querySelector('.pf-indisp');
+    c.classList.toggle('pf-semsinal', f);
+    if (!f) { if (l) l.remove(); return; }
+    var base = c.querySelector('.cardScalable');
+    if (l || !base) return;
+    l = document.createElement('span');
+    l.className = 'pf-indisp'; l.textContent = c.classList.contains('pf-t10') ? 'Indisponível' : 'Indisponível no momento';
+    base.appendChild(l);
+  }
+  var confEm = 0, confIndo = false;
+  /* cartoes novos: na hora; os que ja estao na tela: de novo a cada minuto, para apagar ou acender sozinhos */
+  async function marcarForaDoAr() {
+    if (confIndo) return;
+    var A = window.ApiClient; if (!A) return;
+    var todos = [].slice.call(document.querySelectorAll(CARTOES_DISP)), refaz = Date.now() - confEm > DISP_VALE;
+    var alvo = refaz ? todos : todos.filter(function (c) { return !c.hasAttribute('data-disp'); });
+    alvo = alvo.filter(function (c) { return !/^(CollectionFolder|UserView|BoxSet|Person)$/.test(c.getAttribute('data-type') || ''); });
+    var pn = document.getElementById('pf-painel');
+    if (refaz) confEm = Date.now();
+    if (!alvo.length && !(refaz && pn)) return;
+    confIndo = true;
+    try {
+      /* o que ja se sabe aparece antes de perguntar */
+      alvo.forEach(function (c) { c.setAttribute('data-disp', ''); pintarCartaoFora(c); });
+      var ids = alvo.map(function (c) { return c.getAttribute('data-id'); });
+      if (refaz && pn) ids = ids.concat([].map.call(pn.querySelectorAll('[data-disp-id]'), function (e) { return e.getAttribute('data-disp-id'); }));
+      await conferirIds(ids, refaz ? 20e3 : null);
+      alvo.forEach(pintarCartaoFora);
+      if (pn) pintarPainelFora(pn);
+    } finally { confIndo = false; }
+  }
+
+  /* painel aberto: botao, aviso, episodios e semelhantes (cada um com data-disp-id) */
+  function pintarPainelFora(ov) {
+    ov.querySelectorAll('[data-disp-id]').forEach(function (e) {
+      var f = foraDoAr(e.getAttribute('data-disp-id'));
+      if (!e.classList.contains('pf-pn-play')) { e.classList.toggle('pf-semsinal', f); return; }
+      if (f === e.classList.contains('pf-off')) return;
+      e.classList.toggle('pf-off', f);
+      e.setAttribute('aria-disabled', f ? 'true' : 'false');
+      e.innerHTML = f ? ICO_SINAL + '<span>Indisponível<em> no momento</em></span>' : ICO.play + '<span>' + (e.getAttribute('data-rotulo') || 'Assistir') + '</span>';
+      var n = ov.querySelector('.pf-pn-nota');
+      if (n) n.remove();
+      if (!f) return;
+      n = document.createElement('div');
+      n.className = 'pf-pn-nota';
+      n.innerHTML = ICO_SINAL + '<span>O servidor deste título está fora do ar. Você pode guardá-lo em Minha lista e assistir quando voltar.</span>';
+      ov.querySelector('.pf-pn-retomar').before(n);
+    });
+  }
   async function escolher(A, filtro) {
     var chave = filtro ? JSON.stringify(filtro) : '';
     var g = chave ? escolhasBib[chave] : { it: escolha, em: escolhaEm };
@@ -543,6 +619,14 @@
     return (tipo === 'Movie' ? 'Filmes de ' : 'Séries de ') + nomeGen(g).toLowerCase();
   }
 
+  /* fileiras sem ordem propria: os que tocam vem primeiro (por data ou continuar, a ordem fica) */
+  async function filaNoAr(p, itens) {
+    if (p.u || /^Date/.test(p.q.SortBy || '')) return htmlFileira(p.t, itens);
+    itens = semRepetir(itens);
+    await conferirIds(idsDe(itens));
+    return htmlFileira(p.t, noArPrimeiro(itens).slice(0, 20));
+  }
+
   async function preencherBib(el, b) {
     var A = window.ApiClient, uid = A.getCurrentUserId();
     var nomeBib = b.tipo === 'Movie' ? 'Filmes' : 'Séries';
@@ -564,13 +648,13 @@
           { t: 'Novidades', q: Object.assign({}, bg, { SortBy: b.tipo === 'Series' ? 'DateLastContentAdded' : 'DateCreated', SortOrder: 'Descending', Limit: 20 }) },
           { t: 'Mais bem avaliados', q: Object.assign({}, bg, { SortBy: 'CommunityRating', SortOrder: 'Descending', Limit: 20 }) },
           { t: 'Lançamentos dos últimos anos', q: Object.assign({}, bg, { MinPremiereDate: (ano - 3) + '-01-01T00:00:00Z', SortBy: 'PremiereDate', SortOrder: 'Descending', Limit: 20 }) },
-          { t: 'Clássicos', q: Object.assign({}, bg, { MaxPremiereDate: '1999-12-31T23:59:59Z', SortBy: 'Random', Limit: 20 }) },
-          { t: 'Escolhidos para você', q: Object.assign({}, bg, { SortBy: 'Random', Limit: 20 }) }
+          { t: 'Clássicos', q: Object.assign({}, bg, { MaxPremiereDate: '1999-12-31T23:59:59Z', SortBy: 'Random', Limit: 40 }) },
+          { t: 'Escolhidos para você', q: Object.assign({}, bg, { SortBy: 'Random', Limit: 40 }) }
         ];
         var etapas = ped.map(function (p) {
           return async function () {
             var r = await A.getJSON(A.getUrl('Items', p.q));
-            return r.Items && r.Items.length >= 4 ? htmlFileira(p.t, r.Items) : '';
+            return r.Items && r.Items.length >= 4 ? filaNoAr(p, r.Items) : '';
           };
         });
         /* a grade com todos os titulos tambem vem em paginas */
@@ -629,15 +713,15 @@
           { t: 'Continuar assistindo', u: 'Users/' + uid + '/Items/Resume', q: { userId: uid, parentId: b.pid, MediaTypes: 'Video', Limit: 20, Fields: CAMPOS_BIB, EnableImageTypes: 'Primary,Backdrop,Thumb,Logo' } },
           { t: 'Adicionados recentemente', q: Object.assign({}, base, { SortBy: b.tipo === 'Series' ? 'DateLastContentAdded' : 'DateCreated', SortOrder: 'Descending', Limit: 20 }) }
         ];
-        if (lista.some(function (g) { return g.anime; })) pedidos.push({ t: GEN_ANIME, q: Object.assign({}, base, filtroGenero(GEN_ANIME), { SortBy: 'Random', Limit: 20 }) });
-        top.forEach(function (g) { pedidos.push({ t: nomeGen(g.nome), q: Object.assign({}, base, filtroGenero(g.nome), { SortBy: 'Random', Limit: 20 }) }); });
+        if (lista.some(function (g) { return g.anime; })) pedidos.push({ t: GEN_ANIME, q: Object.assign({}, base, filtroGenero(GEN_ANIME), { SortBy: 'Random', Limit: 40 }) });
+        top.forEach(function (g) { pedidos.push({ t: nomeGen(g.nome), q: Object.assign({}, base, filtroGenero(g.nome), { SortBy: 'Random', Limit: 40 }) }); });
         var temas = CFG.temas && b.tipo === 'Movie' ? await prepararTemas('filmes', b.pid) : null;
         if (!el.isConnected) return;
         var fixas = pedidos.length - top.length, nt = 0, etapas = [];
         pedidos.forEach(function (p, i) {
           etapas.push(async function () {
             var r = await A.getJSON(A.getUrl(p.u || 'Items', p.q));
-            return r.Items && r.Items.length ? htmlFileira(p.t, r.Items) : '';
+            return r.Items && r.Items.length ? filaNoAr(p, r.Items) : '';
           });
           /* em Filmes, os temas entram alternados com os generos */
           if (temas && i >= fixas - 1 && nt < 10) { nt++; etapas.push(temas); }
@@ -1002,7 +1086,7 @@
     var vistos = {};
     function fileira(titulo, itens) {
       var novos = itens.filter(function (it) { return !vistos[it.Id]; }), rep = itens.filter(function (it) { return vistos[it.Id]; });
-      itens = novos.concat(rep).slice(0, 20);
+      itens = noArPrimeiro(novos.concat(rep)).slice(0, 20);
       itens.slice(0, 8).forEach(function (it) { vistos[it.Id] = 1; });
       return htmlFileira(titulo, itens);
     }
@@ -1011,7 +1095,7 @@
       while (i < ordem.length) {
         var m = ordem[i++].m;
         var itens = await carregar(m).catch(function () { return []; });
-        if (itens.length >= TEMA_MIN) return fileira(m.t, itens);
+        if (itens.length >= TEMA_MIN) { await conferirIds(idsDe(itens)); return fileira(m.t, itens); }
       }
       return '';
     }
@@ -1023,7 +1107,9 @@
         var s = await A.getJSON(A.getUrl('Items/' + v.Id + '/Similar', Object.assign({ userId: uid, limit: 24 }, img)));
         return semRepetir(s.Items).filter(function (it) { return it.Type === 'Movie' && (it.Name || '').toLowerCase() !== nomeV; });
       });
-      return sim.length >= TEMA_MIN ? fileira('Porque você assistiu a ' + v.Name, sim) : '';
+      if (sim.length < TEMA_MIN) return '';
+      await conferirIds(idsDe(sim));
+      return fileira('Porque você assistiu a ' + v.Name, sim);
     };
     return proximo;
   }
@@ -1478,10 +1564,11 @@
     if (uid !== ultimoUsuario) {
       /* trocou de conta: refaz o menu (cada usuario tem suas bibliotecas) e o destaque */
       ultimoUsuario = uid;
-      bibliotecas = null; escolha = null; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null;
+      bibliotecas = null; escolha = null; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null;
       ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
     var admin = !!uid;
+    if (admin) marcarForaDoAr().catch(function (e) { console.warn('[pobreflix] fora do ar', e); });
     if (admin && !tema) {
       tema = document.createElement('link');
       tema.rel = 'stylesheet'; tema.id = 'pf-tema'; tema.href = BASE + 'pobreflix-tema.css?v=' + VER;
@@ -1826,11 +1913,14 @@
       c.remove(); cont.remove(); h.classList.remove('pf-info-abre'); abrindoInfo = false;
     }
   }
+  async function ehAdmin() {
+    try { var eu = await window.ApiClient.getCurrentUser(); return !!(eu && eu.Policy && eu.Policy.IsAdministrator); } catch (e) { return false; }
+  }
   /* poe o botao no fim da linha; em serie, vale o episodio que o Assistir toca */
   async function porInfoMidia(ov, it) {
     var A = window.ApiClient, bts = ov.querySelector('.pf-pn-bts');
     if (!it || !/^(Movie|Episode|Video|MusicVideo)$/.test(it.Type)) return;
-    try { var eu = await A.getCurrentUser(); if (!eu || !eu.Policy || !eu.Policy.IsAdministrator) return; } catch (e) { return; }
+    if (!await ehAdmin()) return;
     if (!bts.isConnected || bts.querySelector('.pf-pn-info')) return;
     var b = document.createElement('button'), dica = 'Informações de mídia' + (it.Type === 'Episode' ? ' (T' + (it.ParentIndexNumber || 1) + ':E' + (it.IndexNumber || 1) + ')' : '');
     b.type = 'button'; b.className = 'pf-pv-bt pf-pn-info'; b.innerHTML = ICO_PONTOS;
@@ -1853,6 +1943,9 @@
         }
       }
       if (alvo.UserData && alvo.UserData.PlaybackPositionTicks) inicio = alvo.UserData.PlaybackPositionTicks;
+      await conferirIds([alvo.Id], 20e3);
+      if (foraDoAr(alvo.Id)) { avisar('Indisponível no momento. O servidor deste título está fora do ar.'); return; }
+      if (copiaQueToca(alvo.Id) !== alvo.Id) alvo = Object.assign({}, alvo, { Id: copiaQueToca(alvo.Id) });
       if (tocarAqui(alvo, inicio)) return;
       /* sem fileira na tela: pede ao servidor para tocar nesta sessao */
       var ss = await A.getJSON(A.getUrl('Sessions', { deviceId: A.deviceId() }));
@@ -1964,13 +2057,22 @@
     el.getBoundingClientRect();
     el.classList.add('on');
 
-    el.querySelector('.pf-pv-play').onclick = function () { fecharPrevia(true); tocar(it); };
+    el.querySelector('.pf-pv-play').onclick = function () { if (el.classList.contains('pf-semsinal')) return; fecharPrevia(true); tocar(it); };
     var tirar = el.querySelector('.pf-pv-tirar');
     if (tirar) tirar.onclick = function () { semPreviaAte = Date.now() + 1500; fecharPrevia(true); removerDeContinuar(it); };
     ligarAcoes(el, it, el);
     ligarDicas(el);
     el.addEventListener('click', function (e) { if (e.target.closest('a')) fecharPrevia(true); });
     el.addEventListener('mouseleave', function () { fecharPrevia(); });
+    /* fora do ar: o botao de tocar da previa fica apagado */
+    var apagar = function () {
+      if (!foraDoAr(it.Id)) return;
+      var b = el.querySelector('.pf-pv-play');
+      el.classList.add('pf-semsinal'); b.innerHTML = ICO_SINAL;
+      b.setAttribute('aria-label', 'Indisponível no momento'); b.setAttribute('data-dica', 'Indisponível no momento');
+    };
+    apagar();
+    conferirIds([it.Id]).then(apagar);
     prevEl = el;
   }
 
@@ -2077,6 +2179,9 @@
     fecharPrevia(true);
     var A = window.ApiClient, uid = A.getCurrentUserId(), seq = ++painelSeq, foco = {};
     try {
+      /* repetido em dois servidores: abre a copia que toca */
+      await conferirIds([id]);
+      id = copiaQueToca(id);
       var it = await A.getJSON(A.getUrl('Users/' + uid + '/Items/' + id, { fields: CAMPOS_PN }));
       if ((it.Type === 'Episode' || it.Type === 'Season') && it.SeriesId) {
         foco = { temporada: it.Type === 'Season' ? it.Id : it.SeasonId, episodio: it.Type === 'Episode' ? it.Id : null };
@@ -2160,7 +2265,8 @@
     /* Assistir: filme continua de onde parou; serie toca o proximo episodio */
     var play = ov.querySelector('.pf-pn-play');
     var alvoPlay = it;
-    play.onclick = function () { fecharPainel().then(function () { tocar(alvoPlay); }); };
+    play.onclick = function () { if (!play.classList.contains('pf-off')) fecharPainel().then(function () { tocar(alvoPlay); }); };
+    if (it.Type !== 'BoxSet') { play.setAttribute('data-disp-id', it.Id); pintarPainelFora(ov); }
     (async function () {
       var alvo = it;
       if (serie) {
@@ -2179,9 +2285,11 @@
         }
       }
       porInfoMidia(ov, alvo);
+      if (alvo && it.Type !== 'BoxSet') { play.setAttribute('data-disp-id', alvo.Id); conferirIds([alvo.Id]).then(function () { pintarPainelFora(ov); }); }
       var ud = alvo && alvo.UserData || {};
       if (alvo && ud.PlaybackPositionTicks && alvo.RunTimeTicks) {
-        play.querySelector('span').textContent = 'Continuar';
+        play.setAttribute('data-rotulo', 'Continuar');
+        if (!play.classList.contains('pf-off')) play.querySelector('span').textContent = 'Continuar';
         var pct = Math.min(100, ud.PlaybackPositionTicks / alvo.RunTimeTicks * 100);
         ov.querySelector('.pf-pn-retomar').innerHTML =
           (alvo.Type === 'Episode' ? '<div class="pf-pn-epatual"><b>T' + (alvo.ParentIndexNumber || 1) + ':E' + (alvo.IndexNumber || 1) + '</b> \u201c' + esc(alvo.Name || '') + '\u201d</div>' : '') +
@@ -2252,28 +2360,32 @@
     lista.innerHTML = '<div class="pf-pn-carreg"></div>';
     try {
       var r = await A.getJSON(A.getUrl('Shows/' + serie.Id + '/Episodes', { userId: uid, seasonId: temporada.Id, fields: 'Overview' }));
-      var eps = r.Items || [];
+      var eps = r.Items || [], admin = await ehAdmin();
       var reserva = serie.BackdropImageTags && serie.BackdropImageTags.length ? img(serie.Id, 'Backdrop', 400, 0) : '';
       lista.innerHTML = eps.map(function (e) {
         var ud = e.UserData || {};
         var pic = e.ImageTags && e.ImageTags.Primary ? img(e.Id, 'Primary', 400) : reserva;
         var pct = ud.Played ? 100 : (ud.PlaybackPositionTicks && e.RunTimeTicks ? Math.min(100, ud.PlaybackPositionTicks / e.RunTimeTicks * 100) : 0);
-        return '<div class="pf-ep' + (e.Id === focoEp ? ' atual' : '') + '" data-id="' + e.Id + '" role="button" tabindex="0">' +
+        return '<div class="pf-ep' + (e.Id === focoEp ? ' atual' : '') + '" data-id="' + e.Id + '" data-disp-id="' + e.Id + '" role="button" tabindex="0">' +
           '<div class="pf-ep-n">' + (e.IndexNumber != null ? e.IndexNumber : '') + '</div>' +
           '<div class="pf-ep-img"' + (pic ? ' style="background-image:url(&quot;' + esc(pic) + '&quot;)"' : '') + '>' +
           '<span class="pf-play-circ">' + ICO.play + '</span>' +
           (pct ? '<div class="pf-ep-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '</div>' +
           '<div class="pf-ep-txt"><div class="pf-ep-top"><b>' + esc(e.Name || '') + '</b>' +
-          (e.RunTimeTicks ? '<span>' + duracao(e.RunTimeTicks) + '</span>' : '') + '</div>' +
+          '<div class="pf-ep-dir">' + (e.RunTimeTicks ? '<span>' + duracao(e.RunTimeTicks) + '</span>' : '') +
+          (admin ? '<button type="button" class="pf-ep-info" aria-label="Informações de mídia do episódio ' + (e.IndexNumber != null ? e.IndexNumber : '') + '" data-dica="Informações de mídia">' + ICO_PONTOS + '</button>' : '') + '</div></div>' +
           (e.Overview ? '<p>' + esc(e.Overview) + '</p>' : '') + '</div></div>';
       }).join('') || '<p class="pf-pn-vazio">Nenhum episódio nesta temporada.</p>';
       lista.querySelectorAll('.pf-ep').forEach(function (el) {
-        el.onclick = function () {
+        el.onclick = function (ev) {
           var e = eps.filter(function (x) { return x.Id === el.getAttribute('data-id'); })[0];
+          if (ev.target.closest('.pf-ep-info')) { abrirInfoMidia(e); return; }
+          if (el.classList.contains('pf-semsinal')) { avisar('Indisponível no momento. O servidor deste título está fora do ar.'); return; }
           fecharPainel().then(function () { tocar(e); });
         };
-        el.onkeydown = function (ev) { if (ev.key === 'Enter') el.click(); };
+        el.onkeydown = function (ev) { if (ev.key === 'Enter' && ev.target === el) el.click(); };
       });
+      conferirIds(idsDe(eps)).then(function () { pintarPainelFora(ov); });
       expandirEpisodios(ov, lista, focoEp);
     } catch (e) {
       console.warn('[pobreflix] episodios', e);
@@ -2346,11 +2458,11 @@
       grade.innerHTML = itens.map(function (x, i) {
         var e = escolherImagem(x, false);
         var dur = x.Type === 'Series' && x.ChildCount ? x.ChildCount + (x.ChildCount > 1 ? ' temporadas' : ' temporada') : x.RunTimeTicks ? duracao(x.RunTimeTicks) : '';
-        return '<div class="pf-sc' + (i >= MOSTRAR_SEM ? ' extra' : '') + '" data-i="' + i + '">' +
+        return '<div class="pf-sc' + (i >= MOSTRAR_SEM ? ' extra' : '') + '" data-i="' + i + '"' + (x.Type === 'BoxSet' ? '' : ' data-disp-id="' + x.Id + '"') + '>' +
           '<div class="pf-sc-img"' + (e.img ? ' style="background-image:url(&quot;' + esc(e.img) + '&quot;)"' : '') + '>' +
           (e.logo ? '<img class="pf-sc-logo" alt="" loading="lazy" src="' + esc(e.logo) + '">' : (e.tit || !e.img) ? '<span class="pf-sc-tit">' + esc(x.Name || '') + '</span>' : '') +
           (dur ? '<span class="pf-sc-dur">' + dur + '</span>' : '') +
-          '<span class="pf-play-circ">' + ICO.play + '</span></div>' +
+          '<span class="pf-play-circ">' + ICO.play + '</span><span class="pf-indisp">Indisponível no momento</span></div>' +
           '<div class="pf-sc-info"><div class="pf-sc-lin"><div class="pf-sc-meta">' + seloIdade(x.OfficialRating) + seloHD(x) +
           (x.ProductionYear ? '<span>' + x.ProductionYear + '</span>' : '') + '</div>' + htmlFav(x) + '</div>' +
           (x.Overview ? '<p class="pf-sc-sin">' + esc(x.Overview) + '</p>' : '') + '</div></div>';
@@ -2358,11 +2470,12 @@
       grade.querySelectorAll('.pf-sc').forEach(function (c) {
         var x = itens[+c.getAttribute('data-i')];
         ligarFav(c.querySelector('.pf-pv-fav'), x, ov.querySelector('.pf-pn'));
-        c.querySelector('.pf-sc-img').onclick = function (ev) { ev.stopPropagation(); fecharPainel().then(function () { tocar(x); }); };
+        c.querySelector('.pf-sc-img').onclick = function (ev) { ev.stopPropagation(); if (c.classList.contains('pf-semsinal')) { abrirPainel(x.Id); return; } fecharPainel().then(function () { tocar(x); }); };
         c.querySelector('.pf-sc-info').onclick = function (ev) { if (!ev.target.closest('button')) abrirPainel(x.Id); };
         var lg = c.querySelector('.pf-sc-logo');
         if (lg) lg.onerror = function () { lg.outerHTML = '<span class="pf-sc-tit">' + esc(x.Name || '') + '</span>'; };
       });
+      conferirIds(idsDe(itens)).then(function () { pintarPainelFora(ov); });
       if (itens.length > MOSTRAR_SEM) {
         var div = document.createElement('div');
         div.className = 'pf-pn-divisor';
@@ -2397,7 +2510,7 @@
 
   /* o Jellyfin guarda a fileira por 60 s no navegador: quem recarrega logo depois de remover
      veria o titulo de novo. Lembra os removidos por esse tempo. */
-  var FORA_CH = 'pf-fora-continuar', foraDe = null;
+  var FORA_CH = 'pf-semsinal-continuar', foraDe = null;
   function lerFora() {
     var uid = usuario();
     if (foraDe === uid) return;
@@ -2547,13 +2660,14 @@
     var it;
     delete dados[id];
     try { it = (await buscarDados(id)).it; } catch (e) { avisar('Não foi possível abrir. Tente de novo.'); return; }
+    await conferirIds([it.Id]);
     if (document.getElementById('pf-menuct')) return;
-    var m = document.createElement('div');
+    var m = document.createElement('div'), semTocar = foraDoAr(it.Id);
     m.id = 'pf-menuct'; m.className = 'pf-menuct';
     m.innerHTML = '<div class="pf-mc" role="dialog" aria-modal="true" aria-label="' + esc(nomeCont(it)) + '">' +
       '<div class="pf-mc-topo"><div><strong>' + esc(it.SeriesName || it.Name || '') + '</strong>' + (it.Type === 'Episode' ? '<small>' + rotuloEp(it) + ' \u201c' + esc(it.Name || '') + '\u201d</small>' : '') + '</div>' +
       '<button type="button" class="pf-mc-x" aria-label="Fechar">' + ICO_X + '</button></div>' +
-      '<button type="button" data-a="tocar">' + ICO.play + 'Continuar de onde parou</button>' +
+      '<button type="button" data-a="tocar"' + (semTocar ? ' disabled' : '') + '>' + (semTocar ? ICO_SINAL + 'Indisponível no momento' : ICO.play + 'Continuar de onde parou') + '</button>' +
       '<button type="button" data-a="info">' + ICO_MENU.info + (it.Type === 'Episode' ? 'Episódios e informações' : 'Mais informações') + '</button>' +
       '<button type="button" data-a="tirar">' + ICO_MENU.tirar + 'Remover de Continuar assistindo</button></div>';
     m.addEventListener('click', function (e) {

@@ -877,3 +877,41 @@ html:has(#pf-painel) :is(.dialogContainer, .dialogBackdrop) { z-index: 1310 !imp
 .pf-selo { position: absolute; z-index: 2; left: 0; top: 10px; padding: 3px 8px; border-radius: 0 2px 2px 0; background: #e50914; color: #fff; font-size: 13px; font-weight: 700; line-height: 17px; white-space: nowrap; pointer-events: none; }
 :is(#pf-semana, .pf-cont) .pf-selo { display: none; }
 @media (max-width: 899.95px) { .pf-selo { top: 6px; padding: 2px 6px; font-size: 11px; line-height: 15px; } }
+
+/* ===== Fora do ar ===== */
+.card.pf-semsinal .cardImageContainer, #pf-busca .card.pf-semsinal .pf-blimg, #pf-previa.pf-semsinal .pf-pv-img, .pf-ep.pf-semsinal .pf-ep-img { filter: grayscale(.85) brightness(.5); }
+.card.pf-t10.pf-semsinal .pf-t10-n { opacity: .5; }
+.card.pf-semsinal :is(.pf-selo, .pf-t10-selo) { display: none !important; }
+.pf-indisp { position: absolute; z-index: 3; left: 0; top: 10px; padding: 3px 8px; border-radius: 0 2px 2px 0; background: #4a4a4a; color: #fff; font-size: 13px; font-weight: 700; line-height: 17px; white-space: nowrap; pointer-events: none; }
+.pf-t10 .pf-indisp { left: 75%; top: auto; bottom: 0; transform: translateX(-50%); border-radius: 2px 2px 0 0; }
+.pf-pn-play.pf-off, .pf-pn-play.pf-off:hover { background: rgba(110,110,110,.55); color: rgba(255,255,255,.85); cursor: default; }
+.pf-pn-play.pf-off svg { width: 20px; height: 20px; }
+.pf-pn-play em { font-style: normal; }
+#pf-previa.pf-semsinal .pf-pv-play, #pf-previa.pf-semsinal .pf-pv-play:hover { background: rgba(110,110,110,.55); color: #fff; cursor: default; }
+#pf-previa.pf-semsinal .pf-pv-play svg { margin: 0; }
+.pf-pn-nota { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; padding: 12px 14px; border-radius: 6px; background: rgba(255,255,255,.08); color: #e5e5e5; font-size: 14px; line-height: 20px; }
+.pf-pn-nota svg { flex: none; width: 20px; height: 20px; }
+.pf-ep.pf-semsinal { cursor: default; }
+.pf-ep.pf-semsinal :is(.pf-ep-n, b, span, p) { color: #7a7a7a; }
+.pf-ep.pf-semsinal .pf-play-circ, .pf-sc.pf-semsinal .pf-play-circ { display: none; }
+.pf-sc .pf-indisp { display: none; }
+.pf-sc.pf-semsinal .pf-indisp { display: block; }
+.pf-sc.pf-semsinal .pf-sc-img { background-blend-mode: luminosity; background-color: #222; }
+.pf-sc.pf-semsinal .pf-sc-img::after { background: rgba(0,0,0,.5); }
+.pf-sc.pf-semsinal .pf-sc-dur { display: none; }
+#pf-busca .card.pf-semsinal .pf-bltocar { opacity: .3; }
+.pf-menuct button[data-a]:disabled { opacity: .55; cursor: default; }
+/* ===== tres pontinhos em cada episodio (administradores) ===== */
+.pf-ep { position: relative; }
+.pf-ep-dir { display: flex; flex: none; align-items: center; gap: 10px; }
+.pf-ep-info { box-sizing: border-box; display: flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -6px -8px -6px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; transition: background .15s; }
+.pf-ep-info:hover, .pf-ep-info:focus-visible { background: rgba(255,255,255,.16); outline: none; }
+.pf-ep-info svg { width: 20px; height: 20px; }
+@media (max-width: 899.95px) {
+  .pf-indisp { top: 6px; padding: 2px 6px; font-size: 11px; line-height: 15px; }
+  .pf-pn-play em { display: none; }
+  .pf-ep-dir { display: block; }
+  .pf-ep-info { position: absolute; right: -8px; top: 8px; width: 40px; height: 40px; margin: 0; }
+  .pf-ep-top:has(.pf-ep-info) { padding-right: 34px; }
+}
+@media (max-width: 359.95px) { .pf-pn-bts { gap: 8px; } .pf-pn-play.pf-off { gap: 6px; padding: 0 8px; } .pf-pn-play.pf-off svg { margin: 0; } }
