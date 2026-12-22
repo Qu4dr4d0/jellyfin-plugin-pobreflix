@@ -21,6 +21,10 @@
           <div class="fieldDescription checkboxFieldDescription">Os mais vistos somando todos os usuários. Ninguém vê quem assistiu a quê.</div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Novidades"><span>Chegou esta semana e selos</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Fileira com o que entrou nos últimos 7 dias, no lugar de Filmes recentes e Séries recentes, e os selos Novidade e Novos episódios.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="FileirasTematicas"><span>Fileiras temáticas</span></label>
           <div class="fieldDescription checkboxFieldDescription">Filmes de fuga, Apocalipse zumbi, Clima de Natal... Usam as etiquetas do TMDB e os gêneros em português.</div>
         </div>
@@ -50,7 +54,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['Ativo', 'Top10', 'FileirasTematicas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'Busca', 'TelaLogin'];
+      var CAIXAS = ['Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'Busca', 'TelaLogin'];
       var pg = document.querySelector('#PobreflixConfigPage');
       pg.addEventListener('pageshow', function () {
         Dashboard.showLoadingMsg();
