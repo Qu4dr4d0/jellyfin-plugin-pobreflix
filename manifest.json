@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.7.2.0",
+        "changelog": "Corrige a tela preta ao sair de um vídeo depois de alguns minutos (visto no iPhone): se o pedido ao servidor falha ou trava, a tela inicial agora se recupera sozinha e mostra que está carregando. Também deixa de repetir o mesmo pedido quando não há título para o destaque.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.7.2.0.zip",
+        "checksum": "fcea9f6137a102fae4d1c5d6073063de",
+        "timestamp": "2026-12-22T22:32:05Z"
+      },
+      {
         "version": "1.7.1.0",
         "changelog": "Player: os botões de voltar e avançar, as setas do teclado e o toque duplo no celular seguem os tempos escolhidos em Configurações > Reprodução. O toque duplo soma os toques seguidos e pula uma vez só.",
         "targetAbi": "12.4.0.0",
