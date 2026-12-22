@@ -11,7 +11,7 @@
         "version": "1.0.0.0",
         "changelog": "Primeira versão.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/main/pacote/pobreflix_1.0.0.0.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.0.0.0.zip",
         "checksum": "71e073a93084c5e872206f84d5d42d42",
         "timestamp": "2026-12-22T00:00:00Z"
       }

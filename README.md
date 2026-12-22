@@ -21,7 +21,7 @@ Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela
 ## Instalação
 
 1. Em *Painel › Plugins › Repositórios*, adicione este endereço:
-   `https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/main/manifest.json`
+   `https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/manifest.json`
 2. Instale **Pobreflix** pelo catálogo e reinicie o Jellyfin.
 3. Em *Plugins › Pobreflix*, ajuste as opções e recarregue a página.
 
