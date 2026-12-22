@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.4.1.0",
+        "changelog": "Busca no computador igual à Netflix: a lupa fica recolhida, o campo abre ao clicar e fecha ao sair. Corrige um erro que podia travar a página de busca.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.4.1.0.zip",
+        "checksum": "e1f590bf59414b45294bd79b2235c982",
+        "timestamp": "2026-12-22T19:03:00Z"
+      },
+      {
         "version": "1.4.0.0",
         "changelog": "Remover de Continuar assistindo: botão X na prévia do computador e menu de três pontos no celular, com Desfazer.",
         "targetAbi": "12.4.0.0",
