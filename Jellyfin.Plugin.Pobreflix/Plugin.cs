@@ -25,6 +25,9 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool Top10 { get; set; } = true;
 
     public bool FileirasTematicas { get; set; } = true;
+
+    /// <summary>Controles do Pobreflix por cima do vídeo.</summary>
+    public bool Player { get; set; } = true;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages

@@ -33,6 +33,7 @@ public static class Arquivos
         foreach (var (nome, tipo) in new[]
         {
             ("pobreflix.js", "text/javascript; charset=utf-8"),
+            ("pobreflix-player.js", "text/javascript; charset=utf-8"),
             ("pobreflix-tema.css", "text/css; charset=utf-8"),
             ("pobreflix-logo.svg", "image/svg+xml")
         })
@@ -82,7 +83,8 @@ public class PaginaInicialFilter(ILogger<PaginaInicialFilter> logger) : IStartup
             login = cfg.TelaLogin,
             bib = cfg.PaginasBiblioteca,
             top10 = cfg.Top10,
-            temas = cfg.FileirasTematicas
+            temas = cfg.FileirasTematicas,
+            player = cfg.Player
         });
         /* endereço relativo a /web/: funciona também quando o Jellyfin usa URL base */
         return $"<script defer src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>";
