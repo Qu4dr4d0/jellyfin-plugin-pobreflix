@@ -70,8 +70,8 @@ public class Ranking(ILibraryManager biblioteca, IUserManager usuarios, IUserDat
         BaseItemKind[] tipos = [BaseItemKind.Movie, BaseItemKind.Episode];
         foreach (var u in existentes)
         {
-            var vistos = biblioteca.GetItemList(new InternalItemsQuery(u) { IncludeItemTypes = tipos, Recursive = true, IsPlayed = true });
-            var parados = biblioteca.GetItemList(new InternalItemsQuery(u) { IncludeItemTypes = tipos, Recursive = true, IsResumable = true });
+            var vistos = biblioteca.GetItemList(new InternalItemsQuery(u) { IncludeItemTypes = tipos, Recursive = true, IsPlayed = true, IncludeAlternateVersions = true, GroupByPresentationUniqueKey = false });
+            var parados = biblioteca.GetItemList(new InternalItemsQuery(u) { IncludeItemTypes = tipos, Recursive = true, IsResumable = true, IncludeAlternateVersions = true, GroupByPresentationUniqueKey = false });
             foreach (var i in vistos.Concat(parados))
             {
                 var d = dadosUsuario.GetUserData(u, i);
@@ -103,6 +103,12 @@ public class Ranking(ILibraryManager biblioteca, IUserManager usuarios, IUserDat
             }
 
             var i = Item(k.I);
+            /* cópias unidas (Merge Versions): conta para o título principal, que é o que aparece no site */
+            if (i is Video { PrimaryVersionId: { } pv } && Item(pv) is { } principal)
+            {
+                i = principal;
+            }
+
             var alvo = i is Episode ep ? Item(ep.SeriesId) : i as Movie;
             if (alvo is null)
             {
