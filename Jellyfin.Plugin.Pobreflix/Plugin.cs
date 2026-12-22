@@ -34,6 +34,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Busca no estilo Netflix, com o campo no menu do topo.</summary>
     public bool Busca { get; set; } = true;
+
+    /// <summary>Fileira "Chegou esta semana" e selos nos cartões.</summary>
+    public bool Novidades { get; set; } = true;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
