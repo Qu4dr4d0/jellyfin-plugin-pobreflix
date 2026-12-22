@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.4.2.0",
+        "changelog": "Botão de três pontos no painel, só para administradores, que abre as informações de mídia do Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.4.2.0.zip",
+        "checksum": "d2441f0bdc0bc72521064af8c1ef0837",
+        "timestamp": "2026-12-22T19:19:53Z"
+      },
+      {
         "version": "1.4.1.0",
         "changelog": "Busca no computador igual à Netflix: a lupa fica recolhida, o campo abre ao clicar e fecha ao sair. Corrige um erro que podia travar a página de busca.",
         "targetAbi": "12.4.0.0",
