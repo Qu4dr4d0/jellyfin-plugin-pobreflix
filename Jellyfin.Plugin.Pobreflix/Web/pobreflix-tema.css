@@ -822,3 +822,41 @@ header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"] { disp
 #pf-busca .pf-bltocar { flex: none; width: 56px; height: 76px; padding: 0 12px; border: 0; background: transparent; color: #fff; cursor: pointer; }
 #pf-busca .pf-bltocar svg { display: block; width: 32px; height: 32px; }
 @media (max-width: 350px) { #pf-busca .pf-blinha .pf-blimg { flex-basis: 108px; } }
+
+/* ===== Tirar de "Continuar assistindo" ===== */
+.homeSectionsContainer .card.pf-saiu, .homeSectionsContainer .pf-cont-vazia { display: none !important; }
+.homeSectionsContainer .card.pf-sembarra .innerCardFooter { display: none !important; }
+/* tres pontos: so onde nao existe a previa do mouse (mesma condicao de podePrevia) */
+.pf-pts { box-sizing: border-box; position: absolute; z-index: 5; top: 6px; right: 6px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pf-pts::before { content: ""; position: absolute; inset: -6px -6px -10px -10px; }
+.pf-pts svg { width: 18px; height: 18px; pointer-events: none; }
+.pf-pts:active { background: rgba(80,80,80,.9); }
+.layout-tv .pf-pts { display: none; }
+@media (hover: hover) and (min-width: 900px) { .pf-pts { display: none; } }
+
+.pf-menuct { position: fixed; inset: 0; z-index: 1400; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); opacity: 0; transition: opacity .18s; touch-action: none; font-family: inherit; color: #fff; }
+.pf-menuct.on { opacity: 1; }
+.pf-menuct .pf-mc { box-sizing: border-box; width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; touch-action: pan-y; padding: 16px 0 calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 14px 14px 0 0; background: #262626; transform: translateY(100%); transition: transform .2s cubic-bezier(.2,.7,.3,1); }
+.pf-menuct.on .pf-mc { transform: none; }
+.pf-menuct .pf-mc-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px 8px; }
+.pf-menuct .pf-mc-topo > div { min-width: 0; overflow-wrap: anywhere; }
+.pf-menuct strong { display: block; font-size: 18px; font-weight: 700; line-height: 24px; }
+.pf-menuct small { display: block; margin-top: 2px; font-size: 14px; line-height: 18px; color: #bcbcbc; }
+.pf-menuct button { box-sizing: border-box; margin: 0; border: 0; background: transparent; color: #fff; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pf-menuct button[data-a] { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 54px; padding: 8px 20px; font-size: 16px; line-height: 20px; text-align: left; }
+.pf-menuct button[data-a] svg { flex: none; width: 24px; height: 24px; }
+.pf-menuct button[data-a]:active { background: rgba(255,255,255,.1); }
+.pf-menuct .pf-mc-x { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: #444; }
+.pf-menuct .pf-mc-x svg { width: 18px; height: 18px; }
+.pf-menuct button:focus { outline: 0; }
+.pf-menuct button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+@media (hover: hover) { .pf-menuct button[data-a]:hover { background: rgba(255,255,255,.08); } }
+@media (max-height: 420px) { .pf-menuct .pf-mc { padding-top: 10px; } .pf-menuct button[data-a] { min-height: 46px; } }
+
+#pf-aviso { box-sizing: border-box; position: fixed; z-index: 1350; left: 50%; bottom: calc(32px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 24px; width: max-content; max-width: min(640px, calc(100vw - 32px)); min-height: 60px; padding: 12px 14px 12px 20px; border-radius: 8px; background: #fff; color: #141414; box-shadow: 0 8px 28px rgba(0,0,0,.6); font-family: inherit; font-size: 16px; line-height: 20px; transform: translateX(-50%); animation: pf-aviso .2s ease-out; }
+@keyframes pf-aviso { from { opacity: 0; transform: translate(-50%, 16px); } }
+#pf-aviso span { min-width: 0; overflow-wrap: anywhere; }
+#pf-aviso button { flex: none; margin: 0; padding: 9px 14px; border: 0; border-radius: 6px; background: rgba(0,0,0,.08); color: #141414; font-family: inherit; font-size: inherit; font-weight: 600; line-height: 20px; cursor: pointer; }
+#pf-aviso button:hover { background: rgba(0,0,0,.14); }
+html.pf-pl-on #pf-aviso { display: none; }
+@media (max-width: 599.95px) { #pf-aviso { width: calc(100vw - 32px); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); gap: 12px; padding: 12px 12px 12px 16px; font-size: 14px; line-height: 18px; } }

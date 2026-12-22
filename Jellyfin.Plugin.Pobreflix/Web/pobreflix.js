@@ -1343,6 +1343,7 @@
     montarOpcoes();
     try { montarBib(); } catch (e) { console.warn('[pobreflix] biblioteca', e); }
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
+    try { marcarContinuar(); } catch (e) { console.warn('[pobreflix] continuar', e); }
     try { montarBusca(); } catch (e) { console.warn('[pobreflix] busca', e); }
     var naInicial = /^#\/home(\?|$)/.test(location.hash) && !/[?&]tab=[1-9]/.test(location.hash);
     if (!naInicial) return;
@@ -1717,6 +1718,7 @@
       '<div class="pf-pv-bts">' +
       '<button type="button" class="pf-pv-bt pf-pv-play" aria-label="Assistir">' + ICO.play + '</button>' +
       htmlAcoes(it) +
+      (ud.PlaybackPositionTicks ? '<button type="button" class="pf-pv-bt pf-pv-tirar" aria-label="Remover de Continuar assistindo" data-dica="Remover de Continuar assistindo">' + ICO_X + '</button>' : '') +
       '<a class="pf-pv-bt pf-pv-abrir" aria-label="' + dicaAbrir + '" data-dica="' + dicaAbrir + '" href="' + detalhes(it.Id) + '">' + ICO.abrir + '</a>' +
       '</div>' + ep + prog +
       '<div class="pf-pv-meta">' + meta.join('') + '</div>' +
@@ -1745,6 +1747,8 @@
     el.classList.add('on');
 
     el.querySelector('.pf-pv-play').onclick = function () { fecharPrevia(true); tocar(it); };
+    var tirar = el.querySelector('.pf-pv-tirar');
+    if (tirar) tirar.onclick = function () { semPreviaAte = Date.now() + 1500; fecharPrevia(true); removerDeContinuar(it); };
     ligarAcoes(el, it, el);
     ligarDicas(el);
     el.addEventListener('click', function (e) { if (e.target.closest('a')) fecharPrevia(true); });
@@ -1757,7 +1761,7 @@
   }
 
   document.addEventListener('mouseover', function (e) {
-    if (!podePrevia() || (prevEl && prevEl.contains(e.target))) return;
+    if (!podePrevia() || Date.now() < semPreviaAte || (prevEl && prevEl.contains(e.target))) return;
     var card = e.target.closest && e.target.closest('.homeSectionsContainer .card[data-id]');
     if (!card || card === prevCartao) return;
     var tipo = card.getAttribute('data-type');
@@ -1818,6 +1822,7 @@
   var painelHist = false, esperandoPop = null;
   window.addEventListener('popstate', function (e) {
     if (esperandoPop) { var r = esperandoPop; esperandoPop = null; e.stopImmediatePropagation(); r(); return; }
+    if (menuHist && document.getElementById('pf-menuct')) { e.stopImmediatePropagation(); fecharMenuCont('voltou'); return; }
     if (painelHist && document.getElementById('pf-painel')) { e.stopImmediatePropagation(); fecharPainel('voltou'); }
   }, true);
 
@@ -2153,6 +2158,193 @@
     }
   }
 
+  /* ---------- tirar de "Continuar assistindo" ----------
+     O Jellyfin monta a fileira com o que tem ponto salvo; remover e apagar esse ponto (so do
+     usuario logado) e "Desfazer" grava o mesmo ponto de volta. No PC o X fica na previa; nas telas
+     de toque, cada cartao da fileira tem um botao de tres pontos que abre um menu embaixo. */
+  var ICO_PTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+  var ICO_MENU = {
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.4"/></svg>',
+    tirar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
+  };
+  var semPreviaAte = 0;   // o cartao que desliza para baixo do mouse nao abre a previa na hora
+  var foraCont = {}, menuHist = false, avisoTimer = null, removendo = false;
+
+  /* o Jellyfin guarda a fileira por 60 s no navegador: quem recarrega logo depois de remover
+     veria o titulo de novo. Lembra os removidos por esse tempo. */
+  var FORA_CH = 'pf-fora-continuar', foraDe = null;
+  function lerFora() {
+    var uid = usuario();
+    if (foraDe === uid) return;
+    foraDe = uid; foraCont = {};
+    try {
+      var g = JSON.parse(localStorage.getItem(FORA_CH) || 'null');
+      if (g && g.u === uid) Object.keys(g.i).forEach(function (id) { if (Date.now() - g.i[id] < 75e3) foraCont[id] = { em: g.i[id], secs: [] }; });
+    } catch (e) { /* sem armazenamento */ }
+    reverContinuar();
+  }
+  function guardarFora() {
+    var i = {};
+    Object.keys(foraCont).forEach(function (id) { if (Date.now() - foraCont[id].em < 75e3) i[id] = foraCont[id].em; });
+    try {
+      if (Object.keys(i).length) localStorage.setItem(FORA_CH, JSON.stringify({ u: usuario(), i: i })); else localStorage.removeItem(FORA_CH);
+    } catch (e) { /* sem armazenamento */ }
+  }
+
+  function rotuloEp(it) { return it.Type === 'Episode' ? 'T' + (it.ParentIndexNumber || 1) + ':E' + (it.IndexNumber || 1) : ''; }
+  function nomeCont(it) { return it.Type === 'Episode' && it.SeriesName ? it.SeriesName + ' ' + rotuloEp(it) : it.Name || ''; }
+
+  /* acha as fileiras (as do Jellyfin e as nossas), poe o botao nos cartoes e esconde os removidos */
+  function marcarContinuar() {
+    lerFora();
+    document.querySelectorAll('.homeSectionsContainer .verticalSection').forEach(function (sec) {
+      if (!sec.classList.contains('pf-cont')) {
+        var h = sec.querySelector('.sectionTitle');
+        if (!h || !/^(continuar assistindo|continue watching)$/i.test(h.textContent.trim())) return;
+        sec.classList.add('pf-cont');
+      }
+      var cs = sec.querySelectorAll('.card[data-id]'), tem = 0;
+      cs.forEach(function (c) {
+        var fora = !!foraCont[c.getAttribute('data-id')];
+        c.classList.toggle('pf-saiu', fora);
+        if (!fora) tem++;
+        var cx = c.querySelector('.cardScalable');
+        if (!cx || cx.querySelector('.pf-pts')) return;
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pf-pts'; b.innerHTML = ICO_PTS;
+        b.setAttribute('aria-label', 'Mais opções');
+        b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); abrirMenuCont(c.getAttribute('data-id')); };
+        cx.appendChild(b);
+      });
+      sec.classList.toggle('pf-cont-vazia', cs.length > 0 && !tem);
+    });
+    /* o mesmo titulo em outras fileiras: some so a barrinha */
+    document.querySelectorAll('.homeSectionsContainer .card.pf-sembarra').forEach(function (c) { if (!foraCont[c.getAttribute('data-id')]) c.classList.remove('pf-sembarra'); });
+    Object.keys(foraCont).forEach(function (id) {
+      document.querySelectorAll('.homeSectionsContainer .card[data-id="' + id + '"]').forEach(function (c) { c.classList.add('pf-sembarra'); });
+    });
+  }
+
+  /* voltou do player: se a pessoa assistiu de novo a um titulo removido, ele volta para a fileira */
+  function reverContinuar() {
+    var A = window.ApiClient, ids = Object.keys(foraCont);
+    if (!ids.length || !usuario()) return;
+    A.getJSON(A.getUrl('Items', { userId: A.getCurrentUserId(), ids: ids.join(',') })).then(function (r) {
+      var volta = (r.Items || []).filter(function (it) { return it.UserData && it.UserData.PlaybackPositionTicks; });
+      if (volta.length) voltarCartao(volta);
+    }).catch(function (e) { console.warn('[pobreflix] continuar', e); });
+  }
+
+  function gravarPonto(id, ticks) {
+    var A = window.ApiClient;
+    delete dados[id];
+    if (itensVistos[id] && itensVistos[id].UserData) itensVistos[id].UserData.PlaybackPositionTicks = ticks;
+    return A.ajax({ type: 'POST', url: A.getUrl('UserItems/' + id + '/UserData', { userId: A.getCurrentUserId() }),
+      data: JSON.stringify({ PlaybackPositionTicks: ticks }), contentType: 'application/json' });
+  }
+
+  async function removerDeContinuar(it) {
+    if (removendo) return;
+    removendo = true;
+    var A = window.ApiClient, uid = A.getCurrentUserId(), feitos = [];
+    try {
+      /* ponto atual (pode ter mudado em outro aparelho) e copias do mesmo titulo, ex.: filmes e filmes4k */
+      var r = await Promise.all([
+        A.getJSON(A.getUrl('Users/' + uid + '/Items/' + it.Id)),
+        A.getJSON(A.getUrl('Users/' + uid + '/Items/Resume', { userId: uid, MediaTypes: 'Video', Limit: 100 }))
+      ]);
+      var eu = r[0], chave = function (x) { return [x.Type, x.SeriesName || '', x.ParentIndexNumber || '', x.IndexNumber || '', (x.Name || '').toLowerCase(), x.ProductionYear || ''].join('|'); };
+      var alvos = [eu].concat((r[1].Items || []).filter(function (x) { return x.Id !== eu.Id && chave(x) === chave(eu); }))
+        .map(function (x) { return { id: x.Id, it: x, ticks: (x.UserData && x.UserData.PlaybackPositionTicks) || 0, prog: x.UserData && x.UserData.PlayedPercentage }; });
+      for (var i = 0; i < alvos.length; i++) { await gravarPonto(alvos[i].id, 0); feitos.push(alvos[i]); }
+      alvos.forEach(function (a) {
+        foraCont[a.id] = { em: Date.now(), secs: [].filter.call(document.querySelectorAll('.pf-cont'), function (s) { return s.querySelector('.card[data-id="' + a.id + '"]'); }) };
+      });
+      guardarFora();
+      marcarContinuar();
+      avisar('"' + nomeCont(eu) + '" saiu de Continuar assistindo', async function () {
+        try {
+          for (var j = 0; j < alvos.length; j++) { if (alvos[j].ticks) await gravarPonto(alvos[j].id, alvos[j].ticks); alvos[j].it.UserData = Object.assign({}, alvos[j].it.UserData, { PlaybackPositionTicks: alvos[j].ticks, PlayedPercentage: alvos[j].prog }); }
+          voltarCartao(alvos.map(function (a) { return a.it; }));
+        } catch (e) { console.warn('[pobreflix] desfazer', e); avisar('Não foi possível desfazer. Tente de novo.'); }
+      });
+    } catch (e) {
+      console.warn('[pobreflix] remover', e);
+      for (var k = 0; k < feitos.length; k++) { try { await gravarPonto(feitos[k].id, feitos[k].ticks); } catch (er) { /* segue */ } }
+      avisar('Não foi possível remover. Tente de novo.');
+    } finally { removendo = false; }
+  }
+
+  /* se o Jellyfin refez a fileira nesse meio tempo, o cartao nao esta mais la: poe um nosso no comeco */
+  function voltarCartao(itens) {
+    var onde = {};
+    itens.forEach(function (it) { onde[it.Id] = (foraCont[it.Id] || { secs: [] }).secs; delete foraCont[it.Id]; });
+    guardarFora();
+    itens.slice(0, 1).forEach(function (it) {
+      onde[it.Id].forEach(function (sec) {
+        var ic = sec.querySelector('.itemsContainer');
+        if (!sec.isConnected || !ic || itens.some(function (x) { return sec.querySelector('.card[data-id="' + x.Id + '"]'); })) return;
+        ic.insertAdjacentHTML('afterbegin', htmlCartaoBib(it));
+        sec.classList.remove('hide');
+      });
+    });
+    marcarContinuar();
+  }
+
+  function avisar(texto, desfazer) {
+    clearTimeout(avisoTimer);
+    var v = document.getElementById('pf-aviso'); if (v) v.remove();
+    var el = document.createElement('div');
+    el.id = 'pf-aviso'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span>' + esc(texto) + '</span>' + (desfazer ? '<button type="button">Desfazer</button>' : '');
+    if (desfazer) el.querySelector('button').onclick = function () { clearTimeout(avisoTimer); el.remove(); desfazer(); };
+    document.body.appendChild(el);
+    avisoTimer = setTimeout(function () { el.remove(); }, desfazer ? 8000 : 4000);
+  }
+
+  /* o Voltar do celular fecha o menu, como no painel */
+  function fecharMenuCont(modo) {
+    var m = document.getElementById('pf-menuct'), espera = Promise.resolve();
+    if (menuHist) {
+      menuHist = false;
+      if (!modo) espera = new Promise(function (res) {
+        esperandoPop = res;
+        history.back();
+        setTimeout(function () { if (esperandoPop === res) { esperandoPop = null; res(); } }, 800);
+      });
+    }
+    if (m) { m.id = ''; m.classList.remove('on'); setTimeout(function () { m.remove(); }, 200); }
+    return espera;
+  }
+
+  async function abrirMenuCont(id) {
+    if (document.getElementById('pf-menuct')) return;
+    var it;
+    delete dados[id];
+    try { it = (await buscarDados(id)).it; } catch (e) { avisar('Não foi possível abrir. Tente de novo.'); return; }
+    if (document.getElementById('pf-menuct')) return;
+    var m = document.createElement('div');
+    m.id = 'pf-menuct'; m.className = 'pf-menuct';
+    m.innerHTML = '<div class="pf-mc" role="dialog" aria-modal="true" aria-label="' + esc(nomeCont(it)) + '">' +
+      '<div class="pf-mc-topo"><div><strong>' + esc(it.SeriesName || it.Name || '') + '</strong>' + (it.Type === 'Episode' ? '<small>' + rotuloEp(it) + ' \u201c' + esc(it.Name || '') + '\u201d</small>' : '') + '</div>' +
+      '<button type="button" class="pf-mc-x" aria-label="Fechar">' + ICO_X + '</button></div>' +
+      '<button type="button" data-a="tocar">' + ICO.play + 'Continuar de onde parou</button>' +
+      '<button type="button" data-a="info">' + ICO_MENU.info + (it.Type === 'Episode' ? 'Episódios e informações' : 'Mais informações') + '</button>' +
+      '<button type="button" data-a="tirar">' + ICO_MENU.tirar + 'Remover de Continuar assistindo</button></div>';
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('button'), a = b && b.getAttribute('data-a');
+      if (!b && e.target.closest('.pf-mc')) return;
+      fecharMenuCont().then(function () {
+        if (a === 'tocar') tocar(it); else if (a === 'info') abrirPainel(id); else if (a === 'tirar') removerDeContinuar(it);
+      });
+    });
+    document.body.appendChild(m);
+    m.getBoundingClientRect();
+    m.classList.add('on');
+    try { history.pushState(history.state, '', location.href); menuHist = true; } catch (e) { /* sem passo no historico */ }
+    m.querySelector('[data-a="tocar"]').focus({ preventScroll: true });
+  }
+
   /* cliques que abrem o painel: cartoes da tela inicial, das bibliotecas (Filmes, Series, Animes,
      Colecoes), de Favoritos e da busca, o "Mais informacoes" do destaque e a previa.
      Ficam com o Jellyfin: os botoes do cartao, a selecao de varios itens, a pagina de detalhes
@@ -2175,14 +2367,17 @@
     abrirPainel(id);
   }, true);
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('pf-menuct')) { e.stopPropagation(); fecharMenuCont(); return; }
     if (e.key === 'Escape' && document.getElementById('pf-painel')) { e.stopPropagation(); fecharPainel(); }
   }, true);
 
   setInterval(function () { if (!document.hidden) sincronizar(); }, 500);
-  window.addEventListener('hashchange', function () {
+  window.addEventListener('hashchange', function (e) {
+    if (/#\/video/.test(e.oldURL || '')) setTimeout(reverContinuar, 1500);
     var box = document.getElementById('pf-mob'); if (box) box.classList.remove('open');
     fecharPrevia(true);
     fecharPainel('navegou');
+    fecharMenuCont('navegou');
     sincronizar();
   });
 })();
