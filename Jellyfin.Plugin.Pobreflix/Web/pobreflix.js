@@ -11,7 +11,7 @@
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
   var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
-  var tema = null, montando = false, escolha = null, escolhaEm = 0;
+  var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
 
   function usuario() {
     var A = window.ApiClient;
@@ -188,7 +188,7 @@
   async function montarDestaque(home, op) {
     op = op || {};
     var heroId = op.id || 'pf-hero';
-    if (!op.id && montando) return;
+    if (!op.id && (montando || Date.now() < heroEspera)) return;
     if (!op.id) montando = true;
     try {
       var A = window.ApiClient;
@@ -197,6 +197,7 @@
         st.textContent = CSS_HERO.replace(/#pf-hero/g, ':is(#pf-hero,#pf-hero-bib)'); document.head.appendChild(st);
       }
       var it = await escolher(A, op.filtro);
+      if (!it && !op.id) heroEspera = Date.now() + 60e3;   // nada para destacar: nao fica perguntando sem parar
       if (!it || !home.isConnected || home.querySelector(':scope > #' + heroId)) return;
       var bg = A.getUrl('Items/' + it.Id + '/Images/Backdrop/0', { maxWidth: larguraFundo(), quality: 90 });
       var logo = A.getUrl('Items/' + it.Id + '/Images/Logo', { maxWidth: larguraFundo() > 1280 ? 900 : 600 });
@@ -229,6 +230,7 @@
 
       home.prepend(hero);
     } catch (e) {
+      if (!op.id) heroEspera = Date.now() + 5e3;
       console.warn('[pobreflix] destaque', e);
     } finally {
       if (!op.id) montando = false;
@@ -1557,6 +1559,41 @@
     document.head.appendChild(s);
   }
 
+  /* ---------- inicial vazia ----------
+     Ao sair do video o Jellyfin monta a inicial de novo e pede as bibliotecas ao servidor. Se
+     esse pedido falha ou nunca responde (comum no iPhone depois de minutos de video, com a
+     conexao antiga ja morta), ele nao tenta outra vez e a tela fica preta. Aqui: pede para
+     remontar aos 2,5 s e aos 6 s; se nao adiantar e o servidor responder, recarrega a pagina. */
+  var inicialVazia = { sec: null, em: 0, n: 0, prox: 0, vendo: false };
+  function vigiarInicial(naInicial) {
+    var v = inicialVazia, agora = Date.now();
+    var sec = naInicial ? document.querySelector('.homePage:not(.hide) .tabContent[data-index="0"] .sections') : null;
+    if (!naInicial || (sec && sec.childElementCount)) { v.em = 0; return; }
+    if (!v.em || v.sec !== sec) { v.sec = sec; v.em = agora; v.n = 0; v.prox = agora + 2500; return; }
+    if (agora < v.prox || v.vendo) return;
+    v.n++;
+    if (v.n <= 2) {
+      v.prox = agora + (v.n === 1 ? 3500 : 2000);
+      if (sec) sec.dispatchEvent(new CustomEvent('settingschange'));
+      return;
+    }
+    v.prox = agora + 5000;
+    var ultima = 0;
+    try { ultima = +sessionStorage.getItem('pf-recarga') || 0; } catch (e) { return; }
+    if (agora - ultima < 120e3) {   // nunca recarrega em repeticao: so segue pedindo para remontar
+      if (sec) sec.dispatchEvent(new CustomEvent('settingschange'));
+      return;
+    }
+    v.vendo = true;
+    var corta = window.AbortController ? new AbortController() : null;
+    var tp = setTimeout(function () { v.vendo = false; if (corta) corta.abort(); }, 5000);
+    fetch(window.ApiClient.getUrl('System/Info/Public'), { cache: 'no-store', signal: corta ? corta.signal : undefined }).then(function (r) {
+      if (!r.ok || !v.em || !v.vendo) return;   // fora do ar, ou a tela ja apareceu
+      try { sessionStorage.setItem('pf-recarga', String(Date.now())); } catch (e) { return; }
+      location.reload();
+    }).catch(function () { /* sem conexao: tenta de novo daqui a pouco */ }).then(function () { clearTimeout(tp); v.vendo = false; });
+  }
+
   function sincronizar() {
     try { if (CFG.login) montarLogin(); } catch (e) { console.warn('[pobreflix] login', e); }
     /* vale para qualquer usuario logado; na tela de login fica o visual padrao */
@@ -1564,7 +1601,7 @@
     if (uid !== ultimoUsuario) {
       /* trocou de conta: refaz o menu (cada usuario tem suas bibliotecas) e o destaque */
       ultimoUsuario = uid;
-      bibliotecas = null; escolha = null; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null;
+      bibliotecas = null; escolha = null; heroEspera = 0; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null;
       ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
     var admin = !!uid;
@@ -1591,6 +1628,7 @@
     try { marcarContinuar(); } catch (e) { console.warn('[pobreflix] continuar', e); }
     try { montarBusca(); } catch (e) { console.warn('[pobreflix] busca', e); }
     var naInicial = /^#\/home(\?|$)/.test(location.hash) && !/[?&]tab=[1-9]/.test(location.hash);
+    try { vigiarInicial(naInicial); } catch (e) { console.warn('[pobreflix] inicial', e); }
     if (!naInicial) return;
     var home = document.querySelector('.tabContent.is-active .homeSectionsContainer') || document.querySelector('.homeSectionsContainer');
     if (home && home.querySelector('.verticalSection') && !home.querySelector(':scope > #pf-hero')) montarDestaque(home);
