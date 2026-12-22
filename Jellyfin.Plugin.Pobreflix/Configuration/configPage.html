@@ -28,6 +28,10 @@
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="PaginasBiblioteca"><span>Páginas de Filmes e Séries em fileiras</span></label>
           <div class="fieldDescription checkboxFieldDescription">Desmarque para usar a grade do Jellyfin nessas páginas.</div>
         </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Player"><span>Player do Pobreflix</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Controles, episódios, pular abertura e próximo episódio por cima do vídeo. Desmarque para usar os controles do Jellyfin.</div>
+        </div>
         <div class="checkboxContainer">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="TelaLogin"><span>Tela de login do Pobreflix</span></label>
         </div>
@@ -38,7 +42,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['Ativo', 'Top10', 'FileirasTematicas', 'PaginasBiblioteca', 'TelaLogin'];
+      var CAIXAS = ['Ativo', 'Top10', 'FileirasTematicas', 'PaginasBiblioteca', 'Player', 'TelaLogin'];
       var pg = document.querySelector('#PobreflixConfigPage');
       pg.addEventListener('pageshow', function () {
         Dashboard.showLoadingMsg();
