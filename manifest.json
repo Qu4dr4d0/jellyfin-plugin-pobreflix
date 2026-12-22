@@ -6,7 +6,16 @@
     "description": "Destaque na tela inicial, fileiras temáticas, Top 10, painel de detalhes, páginas de Filmes e Séries e tela de login. Vale para o navegador e para os apps que abrem o site do servidor.",
     "owner": "Qu4dr4d0",
     "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
+      {
+        "version": "1.0.1.0",
+        "changelog": "Top 10: conta também os títulos com cópias unidas (Merge Versions).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.0.1.0.zip",
+        "checksum": "c71b7d9e25e7a3017fee13dae2fa40a8",
+        "timestamp": "2026-12-22T15:00:00Z"
+      },
       {
         "version": "1.0.0.0",
         "changelog": "Primeira versão.",
