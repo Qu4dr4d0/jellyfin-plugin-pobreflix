@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.7.0.0",
+        "changelog": "Filmes e episódios repetidos viram um título só, com escolha da versão no painel dos filmes (automática: a melhor qualidade que estiver no ar). O ponto em que a pessoa parou vale para todas as cópias. Corrige a nota com fundo cinza, que sumia nos títulos indisponíveis.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.7.0.0.zip",
+        "checksum": "3711f6cb78cf687d596a476d4951c9e3",
+        "timestamp": "2026-12-22T21:37:53Z"
+      },
+      {
         "version": "1.6.0.0",
         "changelog": "Títulos cujo servidor está fora do ar aparecem como 'Indisponível no momento' e voltam sozinhos; quando há outra cópia que toca, ela é usada. Nas fileiras de gênero e de tema, os disponíveis vêm primeiro. Informações de mídia em cada episódio, só para administradores.",
         "targetAbi": "12.4.0.0",

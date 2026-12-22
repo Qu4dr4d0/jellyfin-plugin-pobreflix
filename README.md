@@ -8,6 +8,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Top 10 de filmes e séries, somando todos os usuários (ninguém vê quem assistiu a quê)
 - Chegou esta semana: o que entrou nos últimos 7 dias, e selos Novidade e Novos episódios nos cartões
 - Aviso Indisponível no momento quando a pasta do título está fora do ar; com outra cópia no servidor, toca por ela
+- Títulos repetidos num cartão só, com escolha da versão dos filmes (não altera arquivos; substitui o Merge Versions)
 - Informações de mídia do título e de cada episódio (só administradores)
 - Fileiras temáticas que mudam todo dia: Filmes de fuga, Apocalipse zumbi, Clima de Natal...
 - Páginas de Filmes e Séries em fileiras, com menu de gêneros
