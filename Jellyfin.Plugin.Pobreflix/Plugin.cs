@@ -31,6 +31,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>No app Android, abre os vídeos na página em vez do player do app.</summary>
     public bool PlayerAndroid { get; set; } = true;
+
+    /// <summary>Busca no estilo Netflix, com o campo no menu do topo.</summary>
+    public bool Busca { get; set; } = true;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages

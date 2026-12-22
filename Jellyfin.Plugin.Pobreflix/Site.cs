@@ -85,7 +85,8 @@ public class PaginaInicialFilter(ILogger<PaginaInicialFilter> logger) : IStartup
             top10 = cfg.Top10,
             temas = cfg.FileirasTematicas,
             player = cfg.Player,
-            android = cfg.PlayerAndroid
+            android = cfg.PlayerAndroid,
+            busca = cfg.Busca
         });
         /* endereço relativo a /web/: funciona também quando o Jellyfin usa URL base */
         return $"<script defer src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>";
