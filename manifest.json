@@ -9,14 +9,6 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
-        "version": "1.9.5.0",
-        "changelog": "Miniaturas na barra do vídeo: ao arrastar, aparece a imagem daquele ponto. Nova opção para criá-las toda madrugada, pulando as pastas que ficam por último (desligada de fábrica). Em internet lenta o player baixa só a imagem do ponto onde a pessoa parou, e nada no modo de economia de dados.",
-        "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.9.5.0.zip",
-        "checksum": "0c79b3084e89cd638e4f0bd0c92eb336",
-        "timestamp": "2026-12-23T12:19:02Z"
-      },
-      {
         "version": "1.9.4.0",
         "changelog": "Logo depois de ligar o Jellyfin, uma pasta de rede que demora a responder não aparece mais como Indisponível por engano: o plugin tenta de novo antes de avisar.",
         "targetAbi": "12.4.0.0",
