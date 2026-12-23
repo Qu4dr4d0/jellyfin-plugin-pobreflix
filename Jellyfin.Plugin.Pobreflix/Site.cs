@@ -117,6 +117,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             servidor = marca.NomeServidor,
             proprio = !string.IsNullOrWhiteSpace(cfg.Nome),
             meu = marca.NomePagina,
+            pagina = cfg.PaginaPessoal,
             marca = marca.Versao,
             logo = marca.ProporcaoLogo,
             icone = marca.TemIcone,

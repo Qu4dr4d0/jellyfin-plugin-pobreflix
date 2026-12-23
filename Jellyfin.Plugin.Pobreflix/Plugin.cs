@@ -21,6 +21,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Nome da página com Continuar assistindo, Minha lista e curtidos. Vazio usa "Meu" e o nome acima.</summary>
     public string NomePagina { get; set; } = string.Empty;
 
+    /// <summary>Mostra a página pessoal (Continuar assistindo, Minha lista e curtidos) no menu.</summary>
+    public bool PaginaPessoal { get; set; } = true;
+
     /// <summary>Mostra uma vez, em cada aparelho, o aviso para instalar o site como aplicativo.</summary>
     public bool SugerirApp { get; set; } = true;
 
