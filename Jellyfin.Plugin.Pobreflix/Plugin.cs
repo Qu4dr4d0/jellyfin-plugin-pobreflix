@@ -38,6 +38,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Fileira "Chegou esta semana" e selos nos cartões.</summary>
     public bool Novidades { get; set; } = true;
 
+    /// <summary>Fileira "Sagas para maratonar" e, no painel de cada filme, os outros da coleção.</summary>
+    public bool Sagas { get; set; } = true;
+
+    /// <summary>Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta.</summary>
+    public bool AindaAssistindo { get; set; } = true;
+
     /// <summary>Junta as cópias do mesmo filme ou episódio num título só.</summary>
     public bool UnirVersoes { get; set; } = true;
 
@@ -76,6 +82,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Ranking>();
         serviceCollection.AddSingleton<Disponibilidade>();
         serviceCollection.AddSingleton<Versoes>();
+        serviceCollection.AddSingleton<Sagas>();
         serviceCollection.AddHostedService<Observador>();
         serviceCollection.AddHostedService<UniaoAutomatica>();
     }

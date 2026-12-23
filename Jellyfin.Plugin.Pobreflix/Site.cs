@@ -87,7 +87,9 @@ public class PaginaInicialFilter(ILogger<PaginaInicialFilter> logger) : IStartup
             player = cfg.Player,
             android = cfg.PlayerAndroid,
             busca = cfg.Busca,
-            novidades = cfg.Novidades
+            novidades = cfg.Novidades,
+            sagas = cfg.Sagas,
+            ainda = cfg.AindaAssistindo
         });
         /* endereço relativo a /web/: funciona também quando o Jellyfin usa URL base */
         return $"<script defer src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>";
@@ -153,7 +155,7 @@ public class PaginaInicialFilter(ILogger<PaginaInicialFilter> logger) : IStartup
 
 [ApiController]
 [Route("Pobreflix")]
-public class PobreflixController(Ranking ranking, Disponibilidade disponibilidade, Versoes versoes) : ControllerBase
+public class PobreflixController(Ranking ranking, Disponibilidade disponibilidade, Versoes versoes, Sagas sagas) : ControllerBase
 {
     /// <summary>Arquivos do visual. Públicos porque a tela de login também usa.</summary>
     [HttpGet("web/{nome}")]
@@ -202,4 +204,10 @@ public class PobreflixController(Ranking ranking, Disponibilidade disponibilidad
         Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid)
             ? Ok(await versoes.Listar(id, uid).ConfigureAwait(false))
             : Unauthorized();
+
+    /// <summary>Coleções com dois filmes ou mais que este usuário pode ver. Exige login.</summary>
+    [HttpGet("Sagas")]
+    [Authorize]
+    public ActionResult<IReadOnlyList<Saga>> ListarSagas() =>
+        Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid) ? Ok(sagas.Listar(uid)) : Unauthorized();
 }
