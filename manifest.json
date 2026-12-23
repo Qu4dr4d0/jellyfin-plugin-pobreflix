@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.10.1.0",
+        "changelog": "Tela de login mais limpa: Pedir acesso fica logo abaixo de Esqueci a senha, e o endereço dos Pedidos aparece só no menu, para quem já entrou. O Pobreflix fica fixo no menu da esquerda do painel.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.10.1.0.zip",
+        "checksum": "5b1c23831ef00c001fad4e8ca17007ca",
+        "timestamp": "2026-12-23T15:14:59Z"
+      },
+      {
         "version": "1.10.0.0",
         "changelog": "Pedir acesso na tela de login (opcional, vem desligado): a pessoa escolhe usuário e senha, e a conta só é criada quando um administrador aprova em Painel > Pedidos de acesso, com as permissões escolhidas ali. Botão Baixar nos filmes e em cada episódio, para quem tem a permissão no Jellyfin.",
         "targetAbi": "12.4.0.0",
