@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.8.0.0",
+        "changelog": "Sagas: a fileira Sagas para maratonar na tela inicial e, no painel de cada filme, os outros da mesma coleção em ordem de lançamento. Assistir na coleção começa do filme em que a pessoa parou e segue para o próximo. As coleções voltam a aparecer na busca e em Minha lista. Player: depois de 3 episódios seguidos sem ninguém mexer, pausa e pergunta se continua. Os dois recursos têm opção para desligar.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.8.0.0.zip",
+        "checksum": "6ebff719693adc41e3a1d191d8d56e78",
+        "timestamp": "2026-12-23T02:30:00Z"
+      },
+      {
         "version": "1.7.2.0",
         "changelog": "Corrige a tela preta ao sair de um vídeo depois de alguns minutos (visto no iPhone): se o pedido ao servidor falha ou trava, a tela inicial agora se recupera sozinha e mostra que está carregando. Também deixa de repetir o mesmo pedido quando não há título para o destaque.",
         "targetAbi": "12.4.0.0",
