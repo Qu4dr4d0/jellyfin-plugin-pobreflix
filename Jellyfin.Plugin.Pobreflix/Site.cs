@@ -123,6 +123,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             app = cfg.SugerirApp,
             pedidos = valido ? uri!.AbsoluteUri.TrimEnd('/') : string.Empty,
             login = cfg.TelaLogin,
+            acesso = Acesso.Aberto,
             bib = cfg.PaginasBiblioteca,
             top10 = cfg.Top10,
             temas = cfg.FileirasTematicas,

@@ -58,6 +58,18 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Uma pasta por linha: cópias dentro delas nunca são a principal se houver outra.</summary>
     public string PastasPorUltimo { get; set; } = string.Empty;
+
+    /// <summary>Mostra "Pedir acesso" na tela de login. Só vale com alguma biblioteca escolhida abaixo.</summary>
+    public bool PedirAcesso { get; set; }
+
+    /// <summary>Códigos das bibliotecas que quem for aprovado vê, separados por vírgula.</summary>
+    public string AcessoBibliotecas { get; set; } = string.Empty;
+
+    public bool AcessoBaixar { get; set; }
+
+    public bool AcessoConverter { get; set; } = true;
+
+    public bool AcessoGrupo { get; set; } = true;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
@@ -78,7 +90,8 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public IEnumerable<PluginPageInfo> GetPages() =>
     [
-        new PluginPageInfo { Name = Name, EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.configPage.html" }
+        new PluginPageInfo { Name = Name, EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.configPage.html" },
+        new PluginPageInfo { Name = "PobreflixAcesso", DisplayName = "Pedidos de acesso", EnableInMainMenu = true, MenuIcon = "person_add", EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.acessoPage.html" }
     ];
 }
 
@@ -93,6 +106,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Versoes>();
         serviceCollection.AddSingleton<Sagas>();
         serviceCollection.AddSingleton<Marca>();
+        serviceCollection.AddSingleton<Acesso>();
         serviceCollection.AddHostedService<Observador>();
         serviceCollection.AddHostedService<UniaoAutomatica>();
     }
