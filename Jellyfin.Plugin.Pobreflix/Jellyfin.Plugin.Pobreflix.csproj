@@ -3,9 +3,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.10.1.0</Version>
-    <AssemblyVersion>1.10.1.0</AssemblyVersion>
-    <FileVersion>1.10.1.0</FileVersion>
+    <Version>1.10.2.0</Version>
+    <AssemblyVersion>1.10.2.0</AssemblyVersion>
+    <FileVersion>1.10.2.0</FileVersion>
     <!-- nao grava caminhos do computador de quem compila -->
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
