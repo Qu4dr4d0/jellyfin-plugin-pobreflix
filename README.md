@@ -43,12 +43,12 @@ O Top 10 guarda, na pasta de dados do Jellyfin (`data/pobreflix/reproducoes.json
 
 ## Sua marca
 
-O plugin não traz logo: ele entrega o visual, e a marca é sua. Em *Painel › Plugins › Pobreflix › Sua marca* dá para escolher:
+O plugin não traz logo: ele entrega o visual, e a marca é sua. Em *Painel › Plugins › Pobreflix* dá para escolher:
 
 - **Nome**: aparece no menu, no login, no Top 10, na aba do navegador e no aplicativo. Vazio usa o nome do servidor
 - **Logo**: PNG, SVG, WebP ou JPG, de preferência com fundo transparente. Sem logo, aparece o nome
 - **Ícone**: imagem quadrada para a aba do navegador e para o aplicativo. Sem ícone, fica o do Jellyfin
-- **Nome da página pessoal**: por exemplo, Meu Cinema
+- **Página pessoal no menu**: ligada ou desligada, com o nome que você quiser (por exemplo, Meu Cinema)
 
 As imagens ficam na pasta de dados do Jellyfin (`data/pobreflix/marca`) e continuam lá quando o plugin é atualizado.
 
