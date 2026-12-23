@@ -52,10 +52,13 @@
     '#pf-hero .pf-amb::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,20,20,0) 55%,#141414 100%)}',
     '#pf-hero .pf-card{position:relative;border-radius:24px;overflow:hidden;height:min(calc((100vw - 106px) * 1119 / 2440),calc(100vh - 152px));min-height:420px;background:#000 var(--pf-img) center 20%/cover no-repeat;box-shadow:0 20px 60px rgba(0,0,0,.45)}',
     '#pf-hero .pf-card::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 32%,rgba(0,0,0,0) 62%),linear-gradient(0deg,rgba(0,0,0,.65) 0%,rgba(0,0,0,0) 45%)}',
-    '#pf-hero .pf-in{position:absolute;left:48px;right:48px;bottom:48px;display:flex;flex-direction:column;align-items:flex-start}',
-    '#pf-hero .pf-logo{max-width:33%;max-height:260px;object-fit:contain;object-position:left bottom;margin-bottom:22px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}',
+    /* se faltar altura (janela baixa, logo muito alto), so o logo encolhe */
+    '#pf-hero .pf-in{position:absolute;left:48px;right:48px;bottom:48px;max-height:calc(100% - 60px);display:flex;flex-direction:column;align-items:flex-start}',
+    '#pf-hero .pf-in>*{flex-shrink:0}',
+    '#pf-hero .pf-logo{max-width:33%;max-height:260px;min-height:0;flex-shrink:1;object-fit:contain;object-position:left bottom;margin-bottom:22px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}',
     '#pf-hero .pf-tit{font-size:56px;font-weight:800;line-height:1.05;max-width:40%;margin:0 0 20px;text-shadow:0 3px 14px rgba(0,0,0,.7)}',
     '#pf-hero .pf-meta{display:flex;align-items:center;flex-wrap:wrap;font-size:16px;color:#fff;margin-bottom:14px}',
+    '#pf-hero .pf-meta .s{display:flex;align-items:center;white-space:nowrap}',
     '#pf-hero .pf-meta .s+.s::before{content:"\\2022";margin:0 8px;color:rgba(255,255,255,.7)}',
     '#pf-hero .pf-cls{margin-left:10px;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:1px 6px;font-size:13px;font-weight:600}',
     '#pf-hero .pf-syn{font-size:24px;line-height:30px;max-width:878px;width:36%;min-width:420px;margin:0 0 26px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 8px rgba(0,0,0,.6)}',
@@ -76,11 +79,13 @@
     '#pf-hero{margin-top:-72px;padding:82px 24px 0}',
     '#pf-hero .pf-card{height:auto;aspect-ratio:2/3;min-height:0;border-radius:16px;background-position:center top}',
     '#pf-hero .pf-card::before{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 30%,rgba(0,0,0,0) 62%)}',
-    '#pf-hero .pf-in{left:16px;right:16px;bottom:16px}',
+    '#pf-hero .pf-in{left:16px;right:16px;bottom:16px;max-height:calc(100% - 28px)}',
     '#pf-hero .pf-logo{max-width:100%;max-height:150px;margin-bottom:16px}',
     '#pf-hero .pf-tit{font-size:36px;max-width:100%}',
-    '#pf-hero .pf-meta{font-size:14px;font-weight:600;flex-wrap:nowrap;white-space:nowrap;margin-bottom:12px}',
-    '#pf-hero .pf-meta .s+.s::before{margin:0 7px}',
+    /* o que nao couber passa para a linha de baixo; cada item comeca com 19px de ponto, e o ponto que cair no
+       inicio de uma linha some no recorte da esquerda (13px: esconde o ponto e deixa 6px para a sombra da letra) */
+    '#pf-hero .pf-meta{font-size:14px;font-weight:600;row-gap:3px;margin:0 0 12px -19px;clip-path:inset(-12px -12px -12px 13px);text-shadow:0 1px 6px rgba(0,0,0,.75)}',
+    '#pf-hero .pf-meta .s::before,#pf-hero .pf-meta .s+.s::before{content:"\\2022";width:19px;margin:0;text-align:center;color:rgba(255,255,255,.7)}',
     '#pf-hero .pf-cls{margin-left:7px;font-size:11px;padding:0 4px}',
     '#pf-hero .pf-syn{font-size:15px;line-height:26px;width:100%;min-width:0;max-width:none;margin:0 0 16px}',
     '#pf-hero .pf-bts{flex-direction:column;align-self:stretch;gap:8px}',
@@ -243,8 +248,10 @@
       hero.innerHTML =
         '<div class="pf-amb"></div><div class="pf-card"><div class="pf-in">' +
         '<img class="pf-logo" alt="' + esc(it.Name) + '" src="' + logo + '">' +
-        '<div class="pf-meta">' + meta.map(function (x) { return '<span class="s">' + esc(x) + '</span>'; }).join('') +
-        (it.OfficialRating ? '<span class="pf-cls">' + esc(it.OfficialRating) + '</span>' : '') + '</div>' +
+        /* a classificacao vai dentro do ultimo item: nunca fica sozinha numa linha */
+        '<div class="pf-meta">' + meta.map(function (x, n) {
+          return '<span class="s">' + esc(x) + (n === meta.length - 1 && it.OfficialRating ? '<span class="pf-cls">' + esc(it.OfficialRating) + '</span>' : '') + '</span>';
+        }).join('') + '</div>' +
         '<p class="pf-syn">' + esc(it.Overview) + '</p>' +
         '<div class="pf-bts"><button type="button" class="pf-bt pf-play">' + iPlay + 'Assistir</button>' +
         '<a class="pf-bt pf-more" href="' + det + '">' + iInfo + 'Mais informações</a></div></div>' +
