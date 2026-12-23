@@ -10,7 +10,8 @@
   var ESPERA_CONTROLES = 3000, ESPERA_PAUSA = 8000, CONTAGEM = 10, SKIP_VISIVEL = 8;
   var VELS = [0.5, 0.75, 1, 1.25, 1.5];
   var P = null; /* player ativo */
-
+  /* "ainda esta assistindo?": 3 episodios seguidos sem ninguem mexer; no seguinte, aos 2 minutos, pausa e pergunta */
+  var SEGUIDOS = 3, AINDA_EM = 120, AINDA = !document.currentScript || document.currentScript.getAttribute('data-ainda') !== '0';
   function svg(d, extra) { return '<svg viewBox="0 0 40 40" aria-hidden="true"' + (extra || '') + '>' + d + '</svg>'; }
   var DEZ = '<text x="20" y="26" text-anchor="middle">10</text>';
   var I = {
@@ -29,7 +30,11 @@
     cheia: svg('<path d="M3 14V6h9M28 6h9v8M37 26v8h-9M12 34H3v-8"/>'),
     sair: svg('<path d="M12 5v9H3M37 14h-9V5M28 35v-9h9M3 26h9v9"/>'),
     cast: svg('<path d="M4 13V7h32v26H23M4 19a14 14 0 0 1 14 14M4 26a7 7 0 0 1 7 7"/>'),
-    x: svg('<path d="M9 9l22 22M31 9 9 31"/>')
+    x: svg('<path d="M9 9l22 22M31 9 9 31"/>'),
+    /* os tres do aviso: tocar, do inicio e sair */
+    aPlay: svg('<path class="ch" d="M9 4.600v30.800a1.500 1.500 0 0 0 2.200 1.300L39 21.300a1.500 1.500 0 0 0 0-2.600L11.200 3.300A1.500 1.500 0 0 0 9 4.600z"/>'),
+    aIni: svg('<path d="M5 5v30M34.500 6.600v26.800a.800.800 0 0 1-1.200.700L13 21a1.200 1.200 0 0 1 0-2L33.300 5.900a.800.800 0 0 1 1.200.700z"/>'),
+    aSair: svg('<path d="M5 5l30 30M35 5 5 35"/>')
   };
 
   var CSS = [
@@ -129,7 +134,15 @@
     /* carregando e toque duplo */
     '#pf-pl .gira{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e50914;animation:pfpl-g .9s linear infinite;pointer-events:none}@keyframes pfpl-g{to{transform:rotate(360deg)}}#pf-pl.m.carr .centro .pp{visibility:hidden}',
     '#pf-pl .eco{position:absolute;top:0;bottom:0;width:38%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6);background:rgba(255,255,255,.14);pointer-events:none;transition:opacity .25s}#pf-pl .eco.vai{opacity:0}#pf-pl .eco.e{left:0;border-radius:0 50% 50% 0/0 100% 100% 0}#pf-pl .eco.d{right:0;border-radius:50% 0 0 50%/100% 0 0 100%}',
-    '#pf-pl .eco div{display:flex;gap:3px}#pf-pl .eco.e div{transform:scaleX(-1)}#pf-pl .eco i{border-left:13px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;opacity:.25;animation:pfpl-e .6s infinite}#pf-pl .eco i:nth-child(2){animation-delay:.12s}#pf-pl .eco i:nth-child(3){animation-delay:.24s}@keyframes pfpl-e{0%,70%,100%{opacity:.25}25%{opacity:1}}@media(prefers-reduced-motion:reduce){#pf-pl .eco i{animation:none;opacity:1}}'
+    '#pf-pl .eco div{display:flex;gap:3px}#pf-pl .eco.e div{transform:scaleX(-1)}#pf-pl .eco i{border-left:13px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;opacity:.25;animation:pfpl-e .6s infinite}#pf-pl .eco i:nth-child(2){animation-delay:.12s}#pf-pl .eco i:nth-child(3){animation-delay:.24s}@keyframes pfpl-e{0%,70%,100%{opacity:.25}25%{opacity:1}}@media(prefers-reduced-motion:reduce){#pf-pl .eco i{animation:none;opacity:1}}',
+    /* ainda esta assistindo? */
+    '#pf-pl .ainda{--r:10px;position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:calc(16px + var(--st)) calc(24px + var(--sd)) calc(16px + var(--sb)) calc(24px + var(--se));background:rgba(0,0,0,.8);overflow-y:auto;cursor:default;outline:none}@media(max-width:1280px),(max-height:720px){#pf-pl:not(.m) .ainda{--r:9px}}',
+    '#pf-pl .ainda>div{display:flex;gap:calc(1.8*var(--r));margin:auto}#pf-pl .ainda button{position:relative;display:flex;align-items:center;justify-content:center;gap:calc(.72*var(--r));padding:calc(.6*var(--r)) calc(1.8*var(--r));border-radius:calc(.3*var(--r));background:rgba(133,133,133,.6);color:#fff;font-size:calc(1.6*var(--r));font-weight:500;line-height:calc(2.4*var(--r));white-space:nowrap;transition:background-color 125ms linear}',
+    '#pf-pl .ainda button:active{background:rgba(133,133,133,.45)}@media(hover:hover){#pf-pl .ainda button:hover{background:rgba(75,75,75,.6)}}#pf-pl .ainda button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:calc(.6*var(--r))}#pf-pl .ainda svg{flex:none;width:calc(2.4*var(--r));height:calc(2.4*var(--r));stroke-width:3.3;stroke-linecap:butt;stroke-linejoin:miter}',
+    '#pf-pl.perg{cursor:default}#pf-pl.perg>:not(.ainda):not(.toque){display:none!important}',
+    /* dedo: botoes de 44 px; sem largura para os tres lado a lado, ficam um embaixo do outro */
+    '#pf-pl.m .ainda{padding-left:calc(16px + var(--se));padding-right:calc(16px + var(--sd));container-type:inline-size}#pf-pl.m .ainda>div{gap:12px}#pf-pl.m .ainda button{min-height:44px;padding-left:14px;padding-right:14px}',
+    '@media(max-width:719.95px){#pf-pl .ainda>div{flex-direction:column;width:min(320px,100%)}}@container(max-width:670px){#pf-pl .ainda>div{flex-direction:column;width:min(320px,100%)}}'
   ].join('\n');
 
   var PULO = { tras: 10, frente: 30 };
@@ -198,7 +211,31 @@
     return pmgr;
   }
 
-  /* ---------- montagem ---------- */  function html() {
+  /* ---------- quantos titulos vieram sozinhos, sem ninguem mexer ---------- */
+  var vigia = { n: 0, id: null, auto: false, x: null, y: null };
+  function mexeu() { vigia.n = 0; vigia.auto = false; }
+  function novoTitulo(id) {
+    if (vigia.id === id) return;
+    vigia.n = vigia.auto ? vigia.n + 1 : 0; vigia.auto = false; vigia.id = id;
+  }
+  ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { window.addEventListener(t, mexeu, { capture: true, passive: true }); });
+  window.addEventListener('pointermove', function (e) {
+    /* o navegador inventa movimentos quando a tela muda embaixo do mouse parado: so conta se saiu do lugar */
+    if (e.pointerType !== 'mouse') return;
+    if (vigia.x !== null && Math.abs(e.clientX - vigia.x) + Math.abs(e.clientY - vigia.y) > 6) mexeu();
+    else if (vigia.x !== null) return;
+    vigia.x = e.clientX; vigia.y = e.clientY;
+  }, { capture: true, passive: true });
+  /* quem ligou a pergunta do proprio Jellyfin neste aparelho fica so com a dele; e em grupo (SyncPlay) um nao pausa os outros */
+  function podePerguntar() {
+    if (!AINDA) return false;
+    var g = gerente(), j = null;
+    try { j = localStorage.getItem(api().getCurrentUserId() + '-stillWatchingPrompt'); } catch (e) { /* sem armazenamento */ }
+    return !(j && j !== 'disabled') && !(g && g.syncPlayEnabled);
+  }
+
+  /* ---------- montagem ---------- */
+  function html() {
     function b(cls, ico, rot, extra) { return '<button type="button" class="bt ' + cls + '" aria-label="' + rot + '" title="' + rot + '"' + (extra || '') + '>' + ico + '</button>'; }
     function r(a, ico, rot) { return '<button type="button" data-a="' + a + '" hidden>' + ico + '<span>' + rot + '</span></button>'; }
     return '<div class="fundo some"></div><div class="toque"></div>' +
@@ -290,12 +327,35 @@
       $('.resta').textContent = d ? hora(d - p) : '';
       barra.setAttribute('aria-valuenow', Math.round(w)); barra.setAttribute('aria-valuetext', hora(p));
       if (!S.menu) acoes(p, d);
+      if (vigia.n >= SEGUIDOS && !S.ainda && S.item && vigia.id === S.item.Id && d && p >= Math.min(AINDA_EM, d / 2) && !video.paused && !video.seeking && podePerguntar()) perguntar();
+    }
+
+    /* ---------- ainda esta assistindo? ---------- */
+    function perguntar() {
+      var a = S.ainda = document.createElement('div');
+      a.className = 'ainda'; a.tabIndex = -1;
+      a.setAttribute('role', 'dialog'); a.setAttribute('aria-modal', 'true'); a.setAttribute('aria-label', 'Você ainda está assistindo?');
+      a.innerHTML = '<div><button type="button" data-a="aContinuar">' + I.aPlay + '<span>Continuar assistindo</span></button>' +
+        '<button type="button" data-a="aInicio">' + I.aIni + '<span>Assistir desde o início</span></button>' +
+        '<button type="button" data-a="aSair">' + I.aSair + '<span>Voltar à navegação</span></button></div>';
+      fecharMenu(); esconder(true);
+      el.appendChild(a); el.classList.add('perg');
+      video.pause();
+      a.focus({ preventScroll: true });
+    }
+    function responder(tocar) {
+      if (!S.ainda) return;
+      S.ainda.remove(); S.ainda = null; el.classList.remove('perg');
+      mexeu();
+      if (tocar && video.paused) FAZ.pp();
+      mostrar();
     }
     function parado(v) { el.classList.toggle('parado', v); document.documentElement.classList.toggle('pf-pl-parado', v); }
     function pintarPausa() {
       var pa = video.paused && !video.ended;
       $$('.pp').forEach(function (b) { if (b._p === pa) return; b._p = pa; b.innerHTML = pa ? I.play : I.pausa; b.title = pa ? 'Assistir' : 'Pausar'; b.setAttribute('aria-label', b.title); });
       clearTimeout(tPausa);
+      if (S.ainda) { parado(false); return; }
       if (pa) tPausa = setTimeout(function () { if (video.paused && !S.menu && !arrasta && S.item) { esconder(true); parado(true); } }, ESPERA_PAUSA);
       else parado(false);
     }
@@ -338,6 +398,7 @@
 
     /* ---------- mostrar e esconder ---------- */
     function mostrar() {
+      if (S.ainda) return;
       el.classList.add('ctl'); parado(false);
       document.documentElement.classList.add('pf-pl-ctl');
       clearTimeout(tCtl);
@@ -370,7 +431,7 @@
               var it = await A.getItem(uid, np.Id);
               if (seq !== seqItem || !S.vivo) return;
               var ps = s.PlayState || {};
-              S.item = it;
+              S.item = it; novoTitulo(it.Id);
               S.fonte = (it.MediaSources || []).find(function (m) { return m.Id === ps.MediaSourceId; }) || (it.MediaSources || [])[0] || null;
               S.audio = ps.AudioStreamIndex != null ? ps.AudioStreamIndex : S.fonte && S.fonte.DefaultAudioStreamIndex;
               S.leg = ps.SubtitleStreamIndex != null ? ps.SubtitleStreamIndex : -1;
@@ -456,7 +517,7 @@
         if (S.auto && !video.paused && !video.seeking) S.conta += Math.min(1, (agora - (S.contaEm || agora)) / 1000);
         S.contaEm = agora;
         acao.querySelector('.ir i').style.width = S.auto ? pct(S.conta / CONTAGEM * 100) : '0';
-        if (S.auto && S.conta >= CONTAGEM) { S.creditos = true; proximo(); }
+        if (S.auto && S.conta >= CONTAGEM) { S.creditos = true; vigia.auto = true; proximo(); }
         return;
       }
       if (seg && !(seg.t === 'Outro' && (noFim || seg.b > d - 5))) {
@@ -660,6 +721,7 @@
       eps: menuEpisodios, leg: menuLegendas, vel: menuVelocidade, cfg: menuAjustes, ajv: function () { ajustes(S.menu, ''); }, dadosx: fecharDados,
       cheia: function () { N('.btnFullscreen').click(); },
       fechar: fecharMenu,
+      aContinuar: function () { responder(true); }, aInicio: function () { responder(true); irPara(0); }, aSair: function () { FAZ.voltar(); },
       temps: function () { listarTemporadas(S.menu); },
       creditos: function () { S.creditos = true; acao.hidden = true; acao._k = ''; },
       pular: function () { if (S.segVisto) irPara(S.segVisto.b); acao.hidden = true; }
@@ -694,7 +756,7 @@
         }
         return;
       }
-      if (!e.target.closest('.toque,.fundo')) return;
+      if (S.ainda || !e.target.closest('.toque,.fundo')) return;
       if (S.menu) { fecharMenu(); return; }
       if (toque === 'mouse') { mostrar(); FAZ.pp(); return; }
       /* dedo: um toque mostra ou esconde; dois toques no lado pulam */
@@ -798,6 +860,17 @@
       if (fo) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); return; } /* o menu do Jellyfin ocupa uma posicao no historico */
       if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('.dialogContainer .dialog.opened') || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return;
       var k = e.key;
+      if (S.ainda) {
+        var bs = [].slice.call(S.ainda.querySelectorAll('button')), at = bs.indexOf(document.activeElement);
+        e.stopImmediatePropagation();
+        if (/^F\d+$/.test(k)) return;
+        e.preventDefault();
+        if (k === 'Enter' || k === ' ') { if (!e.repeat) (bs[at] || bs[0]).click(); }
+        else if (k === 'Escape' || k === 'Backspace') bs[2].click();
+        else if (/^(Arrow(Right|Down)|Tab)$/.test(k) && !e.shiftKey) bs[(at + 1) % 3].focus();
+        else if (/^(Arrow(Left|Up)|Tab)$/.test(k)) bs[at < 1 ? 2 : at - 1].focus();
+        return;
+      }
       if (k === 'Escape' && S.menu) { e.preventDefault(); e.stopImmediatePropagation(); fecharMenu(); return; }
       if (!S.menu && !e.shiftKey && /^(ArrowLeft|ArrowRight|j|J|l|L)$/.test(k)) {
         e.preventDefault(); e.stopImmediatePropagation(); mostrar();
@@ -811,7 +884,13 @@
     /* ---------- video ---------- */
     function carregando(v) { $('.gira').hidden = !v; el.classList.toggle('carr', !!v); }
     var ouve = {
-      play: function () { pintarPausa(); mostrar(); }, pause: function () { pintarPausa(); mostrar(); },
+      play: function () {
+        if (S.ainda) responder(false); /* tocou pelo fone ou pela tela de bloqueio: tem gente */
+        else if (S.pausaEm && Date.now() - S.pausaEm > 1500) mexeu();
+        S.pausaEm = 0; pintarPausa(); mostrar();
+      },
+      pause: function () { S.pausaEm = video.ended || S.troca ? 0 : Date.now(); pintarPausa(); mostrar(); },
+      ended: function () { vigia.auto = true; },
       waiting: function () { carregando(true); }, seeking: function () { carregando(true); },
       playing: function () { carregando(false); pintarPausa(); }, seeked: function () { carregando(false); pintar(); }, canplay: function () { carregando(false); },
       volumechange: function () { setTimeout(pintarVolume, 30); }, timeupdate: pintar, progress: pintar,

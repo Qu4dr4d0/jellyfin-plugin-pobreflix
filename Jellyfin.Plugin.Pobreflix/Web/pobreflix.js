@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true };
+  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
 
@@ -558,6 +558,7 @@
       '<div class="cardBox"><div class="cardScalable"><div class="cardPadder"></div>' +
       '<a class="cardImageContainer cardContent coveredImage" href="' + detalhes(it.Id) + '" aria-label="' + esc(it.SeriesName || it.Name || '') + '"' +
       (bg ? ' data-pf-bg="' + esc(bg) + '"' : '') + '>' +
+      (it.pfSaga ? '<span class="pf-nsaga">' + it.pfSaga.filmes.length + ' filmes</span>' : '') +
       (pct ? '<div class="innerCardFooter fullInnerCardFooter innerCardFooterClear"><div class="itemProgressBar"><div class="itemProgressBarForeground" style="width:' + pct.toFixed(1) + '%"></div></div></div>' : '') +
       '</a></div></div></div>';
   }
@@ -766,11 +767,19 @@
     try {
       var r = await Promise.all([
         A.getJSON(A.getUrl('Users/' + uid + '/Items/Resume', Object.assign({ userId: uid, MediaTypes: 'Video', Limit: 30 }, img))),
-        A.getJSON(A.getUrl('Items', Object.assign({ userId: uid, Recursive: true, Filters: 'IsFavorite', IncludeItemTypes: 'Movie,Series,BoxSet', SortBy: 'SortName', Limit: 60 }, img))),
+        A.getJSON(A.getUrl('Items', Object.assign({ userId: uid, Recursive: true, Filters: 'IsFavorite', IncludeItemTypes: 'Movie,Series,BoxSet', SortBy: 'SortName', Limit: 60 }, img, { Fields: CAMPOS_BIB + ',SortName' }))),
         A.getJSON(A.getUrl('Items', Object.assign({ userId: uid, Recursive: true, Filters: 'IsPlayed', IncludeItemTypes: 'Movie', SortBy: 'DatePlayed', SortOrder: 'Descending', Limit: 40 }, img))),
         A.getJSON(A.getUrl('Items', { userId: uid, Recursive: true, Filters: 'IsPlayed', IncludeItemTypes: 'Episode', SortBy: 'DatePlayed', SortOrder: 'Descending', Limit: 200, Fields: 'SeriesId' })),
-        A.getJSON(A.getUrl('Items', Object.assign({ userId: uid, Recursive: true, Filters: 'Likes', IncludeItemTypes: 'Movie,Series', SortBy: 'SortName', Limit: 60 }, img)))
+        A.getJSON(A.getUrl('Items', Object.assign({ userId: uid, Recursive: true, Filters: 'Likes', IncludeItemTypes: 'Movie,Series', SortBy: 'SortName', Limit: 60 }, img))),
+        buscarSagas(true).catch(function () { return []; })
       ]);
+      var lista = r[1].Items || [], cols = r[5].filter(function (s) { return s.fav && !lista.some(function (i) { return i.Id === s.id; }); });
+      if (cols.length) {
+        var nome = function (i) { return i.Type === 'BoxSet' ? nomeSaga(i.Name) : i.SortName || i.Name || ''; };
+        lista = lista.concat(await itensPorId(cols.map(function (s) { return s.id; }), CAMPOS_BIB).catch(function () { return []; }))
+          .sort(function (a, b) { return nome(a).localeCompare(nome(b), 'pt', { numeric: true }); });
+      }
+      lista.forEach(function (i) { i.pfSaga = i.Type === 'BoxSet' && r[5].filter(function (s) { return s.id === i.Id; })[0] || undefined; });
       /* series: a data de quando foi visto o ultimo episodio */
       var quando = {}, ordem = [];
       (r[3].Items || []).forEach(function (ep) {
@@ -786,7 +795,7 @@
       if (!el.isConnected) return;
       var html = '';
       if ((r[0].Items || []).length) html += htmlFileira('Continuar assistindo', r[0].Items);
-      html += (r[1].Items || []).length ? htmlFileira('Minha lista', r[1].Items)
+      html += lista.length ? htmlFileira('Minha lista', lista)
         : '<div class="verticalSection pf-meu-vazio"><h2 class="sectionTitle sectionTitle-cards padded-left">Minha lista</h2>' +
           '<p>Use o botão <b>+</b> nos títulos para guardar aqui o que você quer assistir depois.</p></div>';
       if (novamente.length) html += htmlFileira('Assistir novamente', novamente);
@@ -960,6 +969,67 @@
     }
   }
 
+  /* ---------- sagas (colecoes com 2 filmes ou mais) ----------
+     A lista vem do plugin (Sagas.cs): com a biblioteca "Colecoes" desligada, a pesquisa do Jellyfin nao
+     devolve nenhuma. Serve ao painel do filme, a fileira da inicial, a busca e a Minha lista. */
+  var sagasProm = null, sagasEm = 0;
+  function buscarSagas(deNovo) {
+    if (sagasProm && !deNovo && Date.now() - sagasEm < 10 * 60e3) return sagasProm;
+    var A = window.ApiClient, p = A.getJSON(A.getUrl('Pobreflix/Sagas')).then(function (l) {
+      return (l || []).map(function (s) { return { id: s.Id, nome: nomeSaga(s.Nome), filmes: s.Filmes, vistos: s.Vistos, ticks: s.Duracao, fav: s.Favorita }; });
+    });
+    sagasProm = p; sagasEm = Date.now();
+    p.catch(function () { if (sagasProm === p) sagasProm = null; });
+    return p;
+  }
+  /* "Batman: Coleção", "Coleção IT: A Coisa", "Atlas Shrugged Collection": fica so o nome */
+  function nomeSaga(n) {
+    n = String(n || '').trim();
+    return n.replace(/:\s*Coleção\s+d[aeo]s?\s+/i, ': ').replace(/^(Coleção|Collection)\s*[:\-\u2013]?\s+/i, '')
+      .replace(/\s*[:\-\u2013]?\s*(Coleção|Collection)$/i, '').trim() || n;
+  }
+  function temFilme(s, id) { return s.filmes.some(function (f) { return f.indexOf(id) >= 0; }); }
+  /* da colecao ou do filme; filme em mais de uma: vale a menor, que e a mais certeira */
+  async function sagaDe(it) {
+    var l = (await buscarSagas()).filter(function (s) { return it.Type === 'BoxSet' ? s.id === it.Id : temFilme(s, it.Id); });
+    return l.sort(function (a, b) { return a.filmes.length - b.filmes.length; })[0] || null;
+  }
+  async function itensPorId(ids, campos) {
+    var A = window.ApiClient, por = {};
+    var r = await A.getJSON(A.getUrl('Items', { userId: A.getCurrentUserId(), ids: ids.join(','), Fields: campos, EnableImageTypes: 'Primary,Backdrop,Thumb,Logo', ImageTypeLimit: 1 }));
+    (r.Items || []).forEach(function (i) { por[i.Id] = i; });
+    return ids.map(function (i) { return por[i]; }).filter(Boolean);
+  }
+  /* os filmes da saga, na ordem em que foram lancados */
+  function filmesDaSaga(s) { return itensPorId(s.filmes.slice(0, 100).map(function (f) { return f[0]; }), CAMPOS_CARTAO); }
+  /* o que o Assistir da colecao toca: o filme em andamento, ou o primeiro que falta ver, e os seguintes na fila */
+  async function filaDaSaga(s) {
+    var l = await filmesDaSaga(s);
+    await conferirIds(idsDe(l), 20e3);
+    l.forEach(function (f, i) { f.pfN = i + 1; });
+    l = l.filter(function (f) { return !foraDoAr(f.Id); });
+    var ud = function (f) { return f.UserData || {}; };
+    var i = l.findIndex(function (f) { return ud(f).PlaybackPositionTicks > 0; });
+    if (i < 0) i = l.findIndex(function (f) { return !ud(f).Played && s.vistos.indexOf(f.Id) < 0; });
+    return l.slice(Math.max(i, 0));
+  }
+
+  /* fileira da inicial: as comecadas primeiro e as terminadas no fim; a ordem muda a cada dia */
+  async function fileiraSagas() {
+    var chave = window.ApiClient.getCurrentUserId() + new Date().toDateString(), l = await buscarSagas();
+    var longas = l.filter(function (s) { return s.filmes.length > 2; });
+    if (longas.length > 7) l = longas;   // com dois filmes so quando ha poucas sagas
+    l = l.map(function (s) { return { s: s, p: (s.vistos.length >= s.filmes.length ? -2 : s.vistos.length ? 2 : 0) + sorte('saga' + s.id + chave) }; })
+      .sort(function (a, b) { return b.p - a.p; }).slice(0, 40).map(function (x) { return x.s; });
+    if (l.length < 3) return '';
+    await conferirIds([].concat.apply([], l.map(function (s) { return s.filmes.map(function (f) { return f[0]; }); })));
+    var toca = function (s) { return s.filmes.some(function (f) { return !foraDoAr(f[0]); }); };
+    l = l.filter(toca).concat(l.filter(function (s) { return !toca(s); })).slice(0, 20);
+    var itens = await itensPorId(l.map(function (s) { return s.id; }), CAMPOS_BIB);
+    itens.forEach(function (i) { i.pfSaga = l.filter(function (s) { return s.id === i.Id; })[0]; });
+    return itens.length < 3 ? '' : htmlFileira('Sagas para maratonar', itens);
+  }
+
   /* ---------- fileiras tematicas ("Filmes de fuga", "Apocalipse zumbi"...) ----------
      Cada tema junta etiquetas do TMDB (em ingles). g = precisa ter um destes generos;
      x = nao pode ter nenhum destes; mes = so aparece nesses meses (e sempre entra).
@@ -1126,7 +1196,9 @@
     try {
       var t = null, pega = async function () { t = t || prepararTemas('inicial'); return t; };
       var tema = async function () { return (await pega())(); };
-      aosPoucos(el, [tema, async function () { return (await pega()).porque(); }, tema, tema, tema, tema, tema, tema, tema, tema], 2);
+      var etapas = CFG.temas ? [tema, async function () { return (await pega()).porque(); }, tema, tema, tema, tema, tema, tema, tema, tema] : [];
+      if (CFG.sagas) etapas.splice(2, 0, fileiraSagas);
+      aosPoucos(el, etapas, 2);
     } catch (e) {
       console.warn('[pobreflix] temas', e);
     } finally {
@@ -1435,7 +1507,8 @@
       pedir({ SearchTerm: q, Limit: 120 }),
       semErro(pedir({ SearchTerm: q, IncludeItemTypes: 'BoxSet', Limit: 4 })),
       nq.length < 2 ? { Items: [] } : semErro(A.getJSON(A.getUrl('Persons', { userId: uid, searchTerm: q, limit: 20, EnableImages: false }))),
-      generosBusca().catch(function () { return []; })
+      generosBusca().catch(function () { return []; }),
+      nq.length < 2 ? [] : buscarSagas().catch(function () { return []; })
     ]);
     if (!vale()) return;
     var itens = semRepetir(r[0].Items);
@@ -1455,10 +1528,12 @@
     }
 
     var usados = {};
-    var cols = (r[1].Items || []).map(function (c) {
-      var b = c.Name.replace(/\s*[:\-\u2013]?\s*(Coleção|Collection)\s*$/i, '');
-      usados[semAcento(b)] = 1;
-      return { n: 'Coleção ' + b, q: b, f: 'c:' + c.Id, col: 1 };
+    var onde = function (s) { return (' ' + semAcento(s.nome)).indexOf(' ' + nq); };
+    var cols = r[4].filter(function (s) { return onde(s) >= 0; }).sort(function (a, b) { return onde(a) - onde(b) || b.filmes.length - a.filmes.length; });
+    (r[1].Items || []).forEach(function (c) { if (!cols.some(function (s) { return s.id === c.Id; })) cols.push({ id: c.Id, nome: nomeSaga(c.Name) }); });
+    cols = cols.slice(0, 4).map(function (s) {
+      usados[semAcento(s.nome)] = 1;
+      return { n: 'Coleção ' + s.nome, q: s.nome, f: 'c:' + s.id, col: 1 };
     });
     var sug = cols.concat(familias(itens, nq, usados), gens.slice(0, 3).map(function (g) { return { n: nomeGen(g.nome), f: 'g:' + g.nome }; }),
       pes.slice(0, 4).map(function (p) { return { n: p.Name, f: 'p:' + p.Id }; }));
@@ -1555,6 +1630,7 @@
     playerPedido = true;
     var s = document.createElement('script');
     s.src = BASE + 'pobreflix-player.js?v=' + VER;
+    s.setAttribute('data-ainda', CFG.ainda ? '1' : '0');
     s.onerror = function () { document.documentElement.classList.remove('pf-sem-pular'); };
     document.head.appendChild(s);
   }
@@ -1601,7 +1677,7 @@
     if (uid !== ultimoUsuario) {
       /* trocou de conta: refaz o menu (cada usuario tem suas bibliotecas) e o destaque */
       ultimoUsuario = uid;
-      bibliotecas = null; escolha = null; heroEspera = 0; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null;
+      bibliotecas = null; escolha = null; heroEspera = 0; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null; sagasProm = null;
       ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
     var admin = !!uid;
@@ -1632,7 +1708,7 @@
     if (!naInicial) return;
     var home = document.querySelector('.tabContent.is-active .homeSectionsContainer') || document.querySelector('.homeSectionsContainer');
     if (home && home.querySelector('.verticalSection') && !home.querySelector(':scope > #pf-hero')) montarDestaque(home);
-    if (home && home.querySelector('.verticalSection')) { if (CFG.top10) montarTop10(home); if (CFG.novidades) montarSemana(home); if (CFG.temas) montarTemas(home); }
+    if (home && home.querySelector('.verticalSection')) { if (CFG.top10) montarTop10(home); if (CFG.novidades) montarSemana(home); if (CFG.temas || CFG.sagas) montarTemas(home); }
     if (home) { arrumarCartoes(home); montarSetas(home); }
   }
 
@@ -1658,6 +1734,8 @@
     }
     if (t.Thumb) return { img: urlImagem(it.Id, 'Thumb', t.Thumb), logo: null };
     if (it.BackdropImageTags && it.BackdropImageTags.length) return { img: urlImagem(it.Id, 'Backdrop', it.BackdropImageTags[0], 0), logo: logo, tit: !logo };
+    /* colecao sem imagem deitada: usa a do primeiro filme */
+    if (it.pfSaga) return { img: urlImagem(it.pfSaga.filmes[0][0], 'Backdrop', '', 0), logo: logo, tit: !logo };
     if (it.ParentThumbImageTag) return { img: urlImagem(it.ParentThumbItemId, 'Thumb', it.ParentThumbImageTag), logo: null };
     if (it.ParentBackdropImageTags && it.ParentBackdropImageTags.length) return { img: urlImagem(it.ParentBackdropItemId, 'Backdrop', it.ParentBackdropImageTags[0], 0), logo: logo, tit: !logo };
     return { img: null, logo: logo, tit: !logo };
@@ -1683,7 +1761,7 @@
       box.classList.add('pf-escurecer');
     } else if (e.tit) {
       var s = document.createElement('span');
-      s.className = 'pf-ctit'; s.textContent = it.SeriesName || it.Name || '';
+      s.className = 'pf-ctit'; s.textContent = it.SeriesName || (it.Type === 'BoxSet' ? nomeSaga(it.Name) : it.Name) || '';
       box.appendChild(s);
       box.classList.add('pf-escurecer');
     }
@@ -2021,18 +2099,20 @@
       return v && { Id: v.Id, dono: dono, ponto: v.Confere ? pontoDoTitulo(l) : v.Posicao };
     } catch (e) { console.warn('[pobreflix] versoes', e); return null; }
   }
-  /* pede ao Jellyfin para tocar o titulo com aquela copia: o progresso continua sendo do titulo */
-  async function tocarVersao(alvo, versao, inicio) {
+  /* pede ao Jellyfin para tocar o titulo com aquela copia: o progresso continua sendo do titulo.
+     fila: titulos que vem depois (saga) */
+  async function tocarVersao(alvo, versao, inicio, fila) {
     var A = window.ApiClient;
     try {
       var ss = await A.getJSON(A.getUrl('Sessions', { deviceId: A.deviceId() }));
       if (!ss.length) throw 'sem sessao';
-      var q = { playCommand: 'PlayNow', itemIds: alvo.Id, mediaSourceId: versao };
+      var q = { playCommand: 'PlayNow', itemIds: [alvo.Id].concat(idsDe(fila || []).map(copiaQueToca)).join(',') };
+      if (versao) q.mediaSourceId = versao;
       if (inicio) q.startPositionTicks = inicio;
       await A.ajax({ type: 'POST', url: A.getUrl('Sessions/' + ss[0].Id + '/Playing', q) });
       if (await esperar(function () { return /^#\/video/.test(location.hash) || document.querySelector('.videoPlayerContainer'); }, 5000)) return true;
     } catch (e) { console.warn('[pobreflix] versao', e); }
-    return tocarAqui(Object.assign({}, alvo, { Id: versao }), inicio);
+    return tocarAqui(Object.assign({}, alvo, { Id: versao || alvo.Id }), inicio);
   }
   var nomeLingua = null;
   function linguas(l) {
@@ -2078,8 +2158,16 @@
   }
 
   async function tocar(it) {
-    var A = window.ApiClient, alvo = it, inicio = 0;
+    var A = window.ApiClient, alvo = it, inicio = 0, fila = [];
     try {
+      if (it.Type === 'BoxSet') {
+        var sg = await sagaDe(it).catch(function () { return null; });
+        if (sg) {
+          fila = await filaDaSaga(sg);
+          if (!fila.length) { avisar('Indisponível no momento. O servidor destes títulos está fora do ar.'); return; }
+          alvo = fila.shift();
+        }
+      }
       if (it.Type === 'Series' || it.Type === 'Season') {
         var q = { userId: A.getCurrentUserId(), seriesId: it.SeriesId || it.Id, limit: 1, enableResumable: true };
         var nu = await A.getJSON(A.getUrl('Shows/NextUp', q));
@@ -2098,8 +2186,9 @@
         var ver = await versaoParaTocar(alvo.Id);
         if (ver) inicio = ver.ponto;
         if (ver && ver.dono !== alvo.Id) alvo = Object.assign({}, alvo, { Id: ver.dono });
-        if (ver && ver.Id !== alvo.Id && await tocarVersao(alvo, ver.Id, inicio)) return;
+        if (ver && ver.Id !== alvo.Id && await tocarVersao(alvo, ver.Id, inicio, fila)) return;
       }
+      if (fila.length && await tocarVersao(alvo, null, inicio, fila)) return;
       if (tocarAqui(alvo, inicio)) return;
       /* sem fileira na tela: pede ao servidor para tocar nesta sessao */
       var ss = await A.getJSON(A.getUrl('Sessions', { deviceId: A.deviceId() }));
@@ -2157,6 +2246,8 @@
     if (s.OfficialRating) meta.push('<span class="pf-pv-cls">' + esc(s.OfficialRating) + '</span>');
     if (s.Type === 'Series' && s.ChildCount) meta.push('<span>' + s.ChildCount + (s.ChildCount > 1 ? ' temporadas' : ' temporada') + '</span>');
     else if (it.RunTimeTicks && it.Type !== 'Episode') meta.push('<span>' + duracao(it.RunTimeTicks) + '</span>');
+    var sg = (itensVistos[it.Id] || {}).pfSaga;
+    if (sg) meta.push('<span>' + sg.filmes.length + ' filmes</span>', '<span>' + duracao(sg.ticks) + '</span>');
     if (it.Height >= 2000 || it.Width >= 3800) meta.push('<span class="pf-pv-hd">4K</span>');
     else if (it.Height >= 700 || it.Width >= 1260) meta.push('<span class="pf-pv-hd">HD</span>');
     if (s.CommunityRating) meta.push('<span class="pf-pv-nota">\u2605 ' + s.CommunityRating.toFixed(1) + '</span>');
@@ -2342,6 +2433,7 @@
         it = await A.getJSON(A.getUrl('Users/' + uid + '/Items/' + it.SeriesId, { fields: CAMPOS_PN }));
       }
       if (!TIPOS_PN.test(it.Type)) throw 'tipo';
+      if (it.Type === 'BoxSet') foco.saga = await sagaDe(it).catch(function () { return null; });
       if (seq !== painelSeq) return;
       montarPainel(it, foco);
     } catch (e) {
@@ -2359,13 +2451,14 @@
     var t = it.ImageTags || {};
     var fundo = it.BackdropImageTags && it.BackdropImageTags.length ? img(it.Id, 'Backdrop', 1920, 0)
       : t.Thumb ? img(it.Id, 'Thumb', 1920) : t.Primary ? img(it.Id, 'Primary', 1280) : '';
-    var serie = it.Type === 'Series', colecao = it.Type === 'BoxSet';
+    var serie = it.Type === 'Series', colecao = it.Type === 'BoxSet', saga = foco.saga;
 
     var meta = [];
     if (it.ProductionYear) meta.push('<span>' + it.ProductionYear + '</span>');
     if (serie && it.ChildCount) meta.push('<span>' + it.ChildCount + (it.ChildCount > 1 ? ' temporadas' : ' temporada') + '</span>');
     else if (it.RunTimeTicks) meta.push('<span>' + duracao(it.RunTimeTicks) + '</span>');
-    if (colecao && it.ChildCount) meta.push('<span>' + it.ChildCount + ' títulos</span>');
+    if (saga) meta.push('<span>' + saga.filmes.length + ' filmes</span>', '<span>' + duracao(saga.ticks) + '</span>');
+    else if (colecao && it.ChildCount) meta.push('<span>' + it.ChildCount + ' títulos</span>');
     meta.push(seloHD(it));
     if (it.CommunityRating) meta.push('<span class="pf-pn-nota">\u2605 ' + it.CommunityRating.toFixed(1) + '</span>');
 
@@ -2386,7 +2479,7 @@
     linha('Estúdio:', (it.Studios || []).map(function (s) { return s.Name; }));
     if (it.OfficialRating) sobre.push('<p><span class="pf-pn-rot">Classificação:</span> ' + seloIdade(it.OfficialRating) + ' <span class="pf-pn-clstxt">' + esc(it.OfficialRating) + '</span></p>');
 
-    var nome = esc(it.Name || '');
+    var nome = esc(colecao ? 'Coleção ' + nomeSaga(it.Name) : it.Name || '');
     ov.innerHTML =
       '<div class="pf-pn" role="dialog" aria-modal="true" aria-label="' + nome + '">' +
       '<div class="pf-pn-topo"' + (fundo ? ' style="background-image:url(&quot;' + esc(fundo) + '&quot;)"' : '') + '>' +
@@ -2438,8 +2531,10 @@
           try { var pe = await A.getJSON(A.getUrl('Shows/' + it.Id + '/Episodes', { userId: uid, limit: 1 })); porInfoMidia(ov, pe.Items && pe.Items[0]); } catch (e) { /* sem episodios */ }
         }
       }
-      porInfoMidia(ov, alvo);
-      if (alvo && it.Type !== 'BoxSet') { play.setAttribute('data-disp-id', alvo.Id); conferirIds([alvo.Id]).then(function () { pintarPainelFora(ov); }); }
+      /* saga: o filme que o Assistir vai tocar; nenhum no ar, vale o primeiro, e o botao diz que esta indisponivel */
+      if (saga) alvo = (await filaDaSaga(saga).catch(function () { return []; }))[0] || { Id: saga.filmes[0][0] };
+      if (!colecao) porInfoMidia(ov, alvo);
+      if (alvo && (saga || !colecao)) { play.setAttribute('data-disp-id', alvo.Id); conferirIds([alvo.Id]).then(function () { pintarPainelFora(ov); }); }
       var ud = alvo && alvo.UserData || {};
       if (alvo && /^(Movie|Episode)$/.test(alvo.Type)) {
         try {
@@ -2447,20 +2542,22 @@
           if (copias.length > 1) ud = Object.assign({}, ud, { PlaybackPositionTicks: pontoDoTitulo(copias) });
         } catch (e) { /* fica o ponto do proprio item */ }
       }
+      var qual = alvo && (alvo.Type === 'Episode' ? 'T' + (alvo.ParentIndexNumber || 1) + ':E' + (alvo.IndexNumber || 1) : saga && alvo.pfN ? 'Filme ' + alvo.pfN + ' de ' + saga.filmes.length : '');
+      if (qual) qual = '<div class="pf-pn-epatual"><b>' + qual + '</b> \u201c' + esc(alvo.Name || '') + '\u201d</div>';
       if (alvo && ud.PlaybackPositionTicks && alvo.RunTimeTicks) {
         play.setAttribute('data-rotulo', 'Continuar');
         if (!play.classList.contains('pf-off')) play.querySelector('span').textContent = 'Continuar';
         var pct = Math.min(100, ud.PlaybackPositionTicks / alvo.RunTimeTicks * 100);
-        ov.querySelector('.pf-pn-retomar').innerHTML =
-          (alvo.Type === 'Episode' ? '<div class="pf-pn-epatual"><b>T' + (alvo.ParentIndexNumber || 1) + ':E' + (alvo.IndexNumber || 1) + '</b> \u201c' + esc(alvo.Name || '') + '\u201d</div>' : '') +
-          '<div class="pf-pv-prog"><div class="pf-pv-barra"><i style="width:' + pct.toFixed(1) + '%"></i></div><span>' +
+        ov.querySelector('.pf-pn-retomar').innerHTML = qual + '<div class="pf-pv-prog"><div class="pf-pv-barra"><i style="width:' + pct.toFixed(1) + '%"></i></div><span>' +
           Math.round(ud.PlaybackPositionTicks / 6e8) + ' de ' + duracao(alvo.RunTimeTicks) + '</span></div>';
-      }
+      } else if (saga && alvo.pfN > 1) ov.querySelector('.pf-pn-retomar').innerHTML = qual;
       if (serie) montarTemporadas(ov, it, foco);
     })();
     if (it.Type === 'Movie') versoesDoFilme.then(function (l) { return porVersoes(ov, it, l); }).catch(function (e) { console.warn('[pobreflix] versoes', e); });
 
-    montarSemelhantes(ov, it);
+    var pSaga = colecao ? Promise.resolve(saga) : it.Type === 'Movie' && CFG.sagas ? sagaDe(it).catch(function (e) { console.warn('[pobreflix] saga', e); return null; }) : Promise.resolve(null);
+    if (!colecao) montarSaga(ov, it, pSaga);
+    montarSemelhantes(ov, it, pSaga);
 
     if (!velho) {
       rolagemAntes = [document.documentElement.style.overflow, document.body.style.overflow];
@@ -2596,67 +2693,91 @@
     aplicar();
   }
 
-  var MOSTRAR_SEM = 9;
-  async function montarSemelhantes(ov, it) {
-    var A = window.ApiClient, uid = A.getCurrentUserId();
-    var sec = ov.querySelector('.pf-pn-sem'), grade = sec.querySelector('.pf-pn-grade');
+  var MOSTRAR_SEM = 9, MOSTRAR_SAGA = 6, MOSTRAR_COL = 30;
+  /* cartoes de titulos do painel; do "mostrar" em diante ficam atras do botao Mostrar mais */
+  function preencherGrade(ov, sec, itens, mostrar) {
+    var grade = sec.querySelector('.pf-pn-grade');
+    grade.innerHTML = itens.map(function (x, i) {
+      var e = escolherImagem(x, false);
+      var dur = x.Type === 'Series' && x.ChildCount ? x.ChildCount + (x.ChildCount > 1 ? ' temporadas' : ' temporada') : x.RunTimeTicks ? duracao(x.RunTimeTicks) : '';
+      return '<div class="pf-sc' + (i >= mostrar ? ' extra' : '') + '" data-i="' + i + '"' + (x.Type === 'BoxSet' ? '' : ' data-disp-id="' + x.Id + '"') + '>' +
+        '<div class="pf-sc-img"' + (e.img ? ' style="background-image:url(&quot;' + esc(e.img) + '&quot;)"' : '') + '>' +
+        (e.logo ? '<img class="pf-sc-logo" alt="" loading="lazy" src="' + esc(e.logo) + '">' : (e.tit || !e.img) ? '<span class="pf-sc-tit">' + esc(x.Name || '') + '</span>' : '') +
+        (dur ? '<span class="pf-sc-dur">' + dur + '</span>' : '') +
+        '<span class="pf-play-circ">' + ICO.play + '</span><span class="pf-indisp">Indisponível no momento</span></div>' +
+        '<div class="pf-sc-info"><div class="pf-sc-lin"><div class="pf-sc-meta">' + seloIdade(x.OfficialRating) + seloHD(x) +
+        (x.ProductionYear ? '<span>' + x.ProductionYear + '</span>' : '') + '</div>' + htmlFav(x) + '</div>' +
+        (x.Overview ? '<p class="pf-sc-sin">' + esc(x.Overview) + '</p>' : '') + '</div></div>';
+    }).join('');
+    grade.querySelectorAll('.pf-sc').forEach(function (c) {
+      var x = itens[+c.getAttribute('data-i')];
+      ligarFav(c.querySelector('.pf-pv-fav'), x, ov.querySelector('.pf-pn'));
+      c.querySelector('.pf-sc-img').onclick = function (ev) { ev.stopPropagation(); if (c.classList.contains('pf-semsinal')) { abrirPainel(x.Id); return; } fecharPainel().then(function () { tocar(x); }); };
+      c.querySelector('.pf-sc-info').onclick = function (ev) { if (!ev.target.closest('button')) abrirPainel(x.Id); };
+      var lg = c.querySelector('.pf-sc-logo');
+      if (lg) lg.onerror = function () { lg.outerHTML = '<span class="pf-sc-tit">' + esc(x.Name || '') + '</span>'; };
+    });
+    conferirIds(idsDe(itens)).then(function () { pintarPainelFora(ov); });
+    if (itens.length <= mostrar) return;
+    var div = document.createElement('div');
+    div.className = 'pf-pn-divisor';
+    div.innerHTML = '<button type="button" class="pf-pv-bt" aria-label="Mostrar mais" data-dica="Mostrar mais">' + ICO.abrir + '</button>';
+    sec.appendChild(div);
+    var b = div.querySelector('button');
+    b.onclick = function () {
+      var ab = sec.classList.toggle('tudo');
+      b.setAttribute('data-dica', ab ? 'Mostrar menos' : 'Mostrar mais');
+      b.setAttribute('aria-label', b.getAttribute('data-dica'));
+      mostrarDica(ov.querySelector('.pf-pn'), b);
+      if (!ab) sec.scrollIntoView({ block: 'start' });
+    };
+  }
+
+  /* os outros filmes da mesma colecao, antes dos semelhantes, como na Netflix */
+  async function montarSaga(ov, it, pSaga) {
+    var sem = ov.querySelector('.pf-pn-sem'), s = await pSaga;
+    if (!s || !ov.contains(sem)) return;
+    var sec = document.createElement('section');
+    sec.className = 'pf-pn-sem pf-pn-saga';
+    sec.innerHTML = '<h3>' + ICO_B.colecao + '<span>Coleção ' + esc(s.nome) + '</span></h3><div class="pf-pn-grade"></div>';
+    sem.before(sec);
     try {
-      var r = it.Type === 'BoxSet'
-        ? await A.getJSON(A.getUrl('Items', { userId: uid, parentId: it.Id, fields: CAMPOS_CARTAO, enableImageTypes: 'Primary,Backdrop,Thumb,Logo', sortBy: 'ProductionYear,SortName' }))
-        : await A.getJSON(A.getUrl('Items/' + it.Id + '/Similar', { userId: uid, limit: 18, fields: CAMPOS_CARTAO, enableImageTypes: 'Primary,Backdrop,Thumb,Logo' }));
-      /* tira o proprio titulo e copias dele (mesmo nome e ano) que o Jellyfin as vezes devolve como "semelhante" */
+      var itens = (await filmesDaSaga(s)).filter(function (x) { return !s.filmes.some(function (f) { return f.indexOf(it.Id) >= 0 && f.indexOf(x.Id) >= 0; }); });
+      if (itens.length) preencherGrade(ov, sec, itens, MOSTRAR_SAGA); else sec.remove();
+    } catch (e) {
+      console.warn('[pobreflix] saga', e);
+      sec.remove();
+    }
+  }
+
+  async function montarSemelhantes(ov, it, pSaga) {
+    var A = window.ApiClient, uid = A.getCurrentUserId(), colecao = it.Type === 'BoxSet';
+    var sec = ov.querySelector('.pf-pn-sem');
+    try {
+      var q = { userId: uid, fields: CAMPOS_CARTAO, enableImageTypes: 'Primary,Backdrop,Thumb,Logo' };
+      var pedido = colecao ? null : A.getJSON(A.getUrl('Items/' + it.Id + '/Similar', Object.assign({ limit: 26 }, q)));
+      var s = await pSaga;
+      var r = colecao && s ? { Items: await filmesDaSaga(s) }
+        : await (pedido || A.getJSON(A.getUrl('Items', Object.assign({ parentId: it.Id, sortBy: 'ProductionYear,SortName' }, q))));
+      /* tira o proprio titulo e copias dele (mesmo nome e ano) que o Jellyfin as vezes devolve como "semelhante",
+         e os da saga, que ja estao logo acima */
       var vistos = {};
       vistos[(it.Name || '').toLowerCase() + '|' + (it.ProductionYear || '')] = 1;
       var itens = (r.Items || []).filter(function (x) {
         if (!TIPOS_PN.test(x.Type) || x.Id === it.Id) return false;
-        if (it.Type === 'BoxSet') return true;
+        if (colecao) return true;
         var k = (x.Name || '').toLowerCase() + '|' + (x.ProductionYear || '');
-        if (vistos[k]) return false;
+        if (vistos[k] || s && temFilme(s, x.Id)) return false;
         vistos[k] = 1;
         return true;
       });
-      if (!itens.length) { sec.remove(); return; }
-      grade.innerHTML = itens.map(function (x, i) {
-        var e = escolherImagem(x, false);
-        var dur = x.Type === 'Series' && x.ChildCount ? x.ChildCount + (x.ChildCount > 1 ? ' temporadas' : ' temporada') : x.RunTimeTicks ? duracao(x.RunTimeTicks) : '';
-        return '<div class="pf-sc' + (i >= MOSTRAR_SEM ? ' extra' : '') + '" data-i="' + i + '"' + (x.Type === 'BoxSet' ? '' : ' data-disp-id="' + x.Id + '"') + '>' +
-          '<div class="pf-sc-img"' + (e.img ? ' style="background-image:url(&quot;' + esc(e.img) + '&quot;)"' : '') + '>' +
-          (e.logo ? '<img class="pf-sc-logo" alt="" loading="lazy" src="' + esc(e.logo) + '">' : (e.tit || !e.img) ? '<span class="pf-sc-tit">' + esc(x.Name || '') + '</span>' : '') +
-          (dur ? '<span class="pf-sc-dur">' + dur + '</span>' : '') +
-          '<span class="pf-play-circ">' + ICO.play + '</span><span class="pf-indisp">Indisponível no momento</span></div>' +
-          '<div class="pf-sc-info"><div class="pf-sc-lin"><div class="pf-sc-meta">' + seloIdade(x.OfficialRating) + seloHD(x) +
-          (x.ProductionYear ? '<span>' + x.ProductionYear + '</span>' : '') + '</div>' + htmlFav(x) + '</div>' +
-          (x.Overview ? '<p class="pf-sc-sin">' + esc(x.Overview) + '</p>' : '') + '</div></div>';
-      }).join('');
-      grade.querySelectorAll('.pf-sc').forEach(function (c) {
-        var x = itens[+c.getAttribute('data-i')];
-        ligarFav(c.querySelector('.pf-pv-fav'), x, ov.querySelector('.pf-pn'));
-        c.querySelector('.pf-sc-img').onclick = function (ev) { ev.stopPropagation(); if (c.classList.contains('pf-semsinal')) { abrirPainel(x.Id); return; } fecharPainel().then(function () { tocar(x); }); };
-        c.querySelector('.pf-sc-info').onclick = function (ev) { if (!ev.target.closest('button')) abrirPainel(x.Id); };
-        var lg = c.querySelector('.pf-sc-logo');
-        if (lg) lg.onerror = function () { lg.outerHTML = '<span class="pf-sc-tit">' + esc(x.Name || '') + '</span>'; };
-      });
-      conferirIds(idsDe(itens)).then(function () { pintarPainelFora(ov); });
-      if (itens.length > MOSTRAR_SEM) {
-        var div = document.createElement('div');
-        div.className = 'pf-pn-divisor';
-        div.innerHTML = '<button type="button" class="pf-pv-bt" aria-label="Mostrar mais" data-dica="Mostrar mais">' + ICO.abrir + '</button>';
-        sec.appendChild(div);
-        var b = div.querySelector('button');
-        b.onclick = function () {
-          var ab = sec.classList.toggle('tudo');
-          b.setAttribute('data-dica', ab ? 'Mostrar menos' : 'Mostrar mais');
-          b.setAttribute('aria-label', b.getAttribute('data-dica'));
-          mostrarDica(ov.querySelector('.pf-pn'), b);
-          if (!ab) sec.scrollIntoView({ block: 'start' });
-        };
-      }
+      if (!colecao) itens = itens.slice(0, 18);
+      if (itens.length) preencherGrade(ov, sec, itens, colecao ? MOSTRAR_COL : MOSTRAR_SEM); else sec.remove();
     } catch (e) {
       console.warn('[pobreflix] semelhantes', e);
       sec.remove();
     }
   }
-
   /* ---------- tirar de "Continuar assistindo" ----------
      O Jellyfin monta a fileira com o que tem ponto salvo; remover e apagar esse ponto (so do
      usuario logado) e "Desfazer" grava o mesmo ponto de volta. No PC o X fica na previa; nas telas
