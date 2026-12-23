@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.9.0.0",
+        "changelog": "Sua marca: nas opções do plugin dá para escolher o nome, o logo e o ícone do servidor, que aparecem no menu, na tela de login, no carregamento e na aba do navegador. O plugin não traz mais logo: sem um escolhido, aparece o nome do servidor. Aplicativo: o site instalado no computador, no Android ou no iPhone usa esse nome e esse ícone, e um aviso mostra, uma vez em cada aparelho, que dá para instalar (tem opção para desligar). O menu do topo se ajusta quando há muitas bibliotecas.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.9.0.0.zip",
+        "checksum": "4986decb4cc4721e541e754344f7f443",
+        "timestamp": "2026-12-23T03:48:34Z"
+      },
+      {
         "version": "1.8.0.0",
         "changelog": "Sagas: a fileira Sagas para maratonar na tela inicial e, no painel de cada filme, os outros da mesma coleção em ordem de lançamento. Assistir na coleção começa do filme em que a pessoa parou e segue para o próximo. As coleções voltam a aparecer na busca e em Minha lista. Player: depois de 3 episódios seguidos sem ninguém mexer, pausa e pergunta se continua. Os dois recursos têm opção para desligar.",
         "targetAbi": "12.4.0.0",

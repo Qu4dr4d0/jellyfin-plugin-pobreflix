@@ -13,12 +13,13 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Fileiras temáticas que mudam todo dia: Filmes de fuga, Apocalipse zumbi, Clima de Natal...
 - Sagas para maratonar: as coleções numa fileira da tela inicial e, no painel de cada filme, os outros da mesma coleção
 - Páginas de Filmes e Séries em fileiras, com menu de gêneros
-- Meu Pobreflix: Continuar assistindo, Minha lista, Assistir novamente e o que você curtiu
+- Página pessoal: Continuar assistindo, Minha lista, Assistir novamente e o que você curtiu
 - Remover de Continuar assistindo, com Desfazer
 - Busca própria: resultados enquanto digita, por título, pessoa ou gênero, com sugestões
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
+- O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
 
 Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela própria (Android TV, Roku, Swiftfin) não mudam.
 
@@ -36,9 +37,27 @@ Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela
 
 O plugin não altera nenhum arquivo do Jellyfin. Desligar ou desinstalar devolve o visual original.
 
-## Dados
-
 O Top 10 guarda, na pasta de dados do Jellyfin (`data/pobreflix/reproducoes.jsonl`), o código do usuário, o título, os segundos vistos e a data. Nada sai do servidor. Se o plugin Playback Reporting já existir, o histórico dele é aproveitado na primeira vez.
+
+## Sua marca
+
+O plugin não traz logo: ele entrega o visual, e a marca é sua. Em *Painel › Plugins › Pobreflix › Sua marca* dá para escolher:
+
+- **Nome**: aparece no menu, no login, no Top 10, na aba do navegador e no aplicativo. Vazio usa o nome do servidor
+- **Logo**: PNG, SVG, WebP ou JPG, de preferência com fundo transparente. Sem logo, aparece o nome
+- **Ícone**: imagem quadrada para a aba do navegador e para o aplicativo. Sem ícone, fica o do Jellyfin
+- **Nome da página pessoal**: por exemplo, Meu Cinema
+
+As imagens ficam na pasta de dados do Jellyfin (`data/pobreflix/marca`) e continuam lá quando o plugin é atualizado.
+
+## Como aplicativo
+
+O site pode ser instalado no celular e no computador, com o nome e o ícone escolhidos acima. Precisa de endereço **https**.
+
+- **Android e computador** (Chrome, Edge, Samsung Internet): botão *Instalar* no aviso da tela inicial, ou *Instalar* no menu do navegador
+- **iPhone e iPad** (Safari): *Compartilhar › Adicionar à Tela de Início*
+
+O aviso aparece uma vez em cada aparelho e pode ser desligado nas opções.
 
 ## Compilar
 
