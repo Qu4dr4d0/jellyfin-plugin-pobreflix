@@ -127,6 +127,10 @@
           <textarea is="emby-textarea" id="PastasPorUltimo" class="emby-textarea" rows="3" style="display:block;box-sizing:border-box;width:100%;margin:.3em 0;padding:.5em;font-size:inherit;font-family:inherit"></textarea>
           <div class="fieldDescription">Uma por linha, como aparecem na biblioteca. Exemplo: /mnt/outro-servidor. As cópias dessas pastas nunca são a principal quando existe outra.</div>
         </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Miniaturas"><span>Criar as miniaturas da barra do vídeo</span></label>
+          <div class="fieldDescription checkboxFieldDescription">As imagens que aparecem ao arrastar a barra. São criadas toda madrugada, usam processador e espaço em disco, e pulam as pastas que ficam por último. Use no lugar da opção de trickplay das bibliotecas.</div>
+        </div>
         <div class="checkboxContainer">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="TelaLogin"><span>Tela de login do Pobreflix</span></label>
         </div>
@@ -137,7 +141,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
+      var CAIXAS = ['SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'Miniaturas', 'TelaLogin'];
       var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
