@@ -12,6 +12,9 @@
     #PobreflixConfigPage .pfm-logo span { overflow: hidden; color: #e3262f; font-family: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif; font-weight: 700; line-height: 32px; letter-spacing: -.5px; white-space: nowrap; text-overflow: ellipsis; }
     #PobreflixConfigPage .pfm-itens { flex: none; }
     #PobreflixConfigPage .pfm-itens i { margin-right: 22px; font-style: normal; }
+    #PobreflixConfigPage .pfm-menu { flex-wrap: wrap; gap: 8px 22px; min-height: 0; }
+    #PobreflixConfigPage .pfm-menu i { font-style: normal; }
+    #PobreflixConfigPage .pfm-menu b { min-width: 0; padding: 6px 14px; border-radius: 20px; background: rgba(255,255,255,.2); color: #fff; font-weight: 500; overflow-wrap: anywhere; }
     #PobreflixConfigPage .pfm-icones { flex-wrap: wrap; gap: 16px 32px; background: #4b515c; color: #fff; }
     #PobreflixConfigPage .pfm-icones figure { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
     #PobreflixConfigPage .pfm-icones img { display: block; width: 64px; height: 64px; object-fit: contain; background: #000; }
@@ -30,10 +33,7 @@
   <div data-role="content">
     <div class="content-primary">
       <h1>Pobreflix</h1>
-      <p>Depois de salvar, recarregue a página (no celular, feche e abra o app) para ver a mudança.</p>
       <form id="PobreflixForm">
-        <h2>Sua marca</h2>
-        <p class="fieldDescription">O plugin não traz logo. Coloque aqui o nome e as imagens do seu servidor: aparecem no menu, na tela de login, na aba do navegador e no aplicativo.</p>
         <div class="inputContainer">
           <input is="emby-input" type="text" id="Nome" label="Nome" maxlength="40" autocomplete="off">
           <div class="fieldDescription">Vazio usa o nome do servidor<span id="pfmServidor"></span>.</div>
@@ -64,9 +64,15 @@
           <p class="pfm-obs" id="pfmObsIcone" role="status"></p>
           <input type="file" id="pfmArqIcone" accept="image/png,image/svg+xml,image/webp,image/jpeg,.svg" hidden>
         </div>
-        <div class="inputContainer">
-          <input is="emby-input" type="text" id="NomePagina" label="Nome da página pessoal" maxlength="30" autocomplete="off">
-          <div class="fieldDescription">A página do menu com Continuar assistindo, Minha lista e curtidos. Vazio usa "Meu" e o nome acima ou, sem um nome escolhido, "Meu espaço".</div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="PaginaPessoal"><span>Página pessoal no menu</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Cada pessoa vê o que está assistindo, a sua lista e o que curtiu.</div>
+        </div>
+        <div class="pfm-bloco" id="pfmPagina">
+          <div class="pfm-quadro pfm-menu"><i>Início</i><i>Filmes</i><i>Séries</i><b id="pfmPaginaNome"></b></div>
+          <div class="inputContainer" style="margin:1em 0 0">
+            <input is="emby-input" type="text" id="NomePagina" label="Nome no menu (opcional)" maxlength="30" autocomplete="off">
+          </div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="SugerirApp"><span>Avisar que dá para instalar como aplicativo</span></label>
@@ -138,7 +144,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
+      var CAIXAS = ['PaginaPessoal', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
       var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
@@ -219,6 +225,10 @@
       function mostrarNome() {
         el('pfmAbaNome').textContent = nomeAtual();
         var t = pg.querySelector('#pfmLogo span'), n = nomeAtual();
+        /* mesma regra do Marca.cs */
+        var meu = el('Nome').value.trim();
+        el('pfmPaginaNome').textContent = el('NomePagina').value.trim() || (!meu || meu.length > 18 ? 'Meu espaço' : 'Meu ' + meu);
+        el('pfmPagina').style.display = el('PaginaPessoal').checked ? '' : 'none';
         if (t) { t.textContent = n; t.style.fontSize = Math.max(17, Math.min(26, 430 / n.length)) + 'px'; }
       }
 
@@ -283,7 +293,8 @@
           if (p[0] === 'logo') mostrarLogo(''); else mostrarIcone();
         });
       });
-      el('Nome').addEventListener('input', mostrarNome);
+      ['Nome', 'NomePagina'].forEach(function (id) { el(id).addEventListener('input', mostrarNome); });
+      el('PaginaPessoal').addEventListener('change', mostrarNome);
 
       function enviarImagens() {
         return Promise.all(Object.keys(novas).map(function (tipo) {
