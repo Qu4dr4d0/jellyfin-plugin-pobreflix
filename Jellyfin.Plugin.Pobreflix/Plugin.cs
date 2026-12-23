@@ -90,7 +90,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public IEnumerable<PluginPageInfo> GetPages() =>
     [
-        new PluginPageInfo { Name = Name, EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.configPage.html" },
+        new PluginPageInfo { Name = Name, DisplayName = Name, EnableInMainMenu = true, MenuIcon = "palette", EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.configPage.html" },
         new PluginPageInfo { Name = "PobreflixAcesso", DisplayName = "Pedidos de acesso", EnableInMainMenu = true, MenuIcon = "person_add", EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.acessoPage.html" }
     ];
 }
