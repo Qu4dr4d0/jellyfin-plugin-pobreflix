@@ -15,6 +15,15 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Liga ou desliga todo o visual sem desinstalar.</summary>
     public bool Ativo { get; set; } = true;
 
+    /// <summary>Nome mostrado no menu, no Top 10 e no aplicativo. Vazio usa o nome do servidor.</summary>
+    public string Nome { get; set; } = string.Empty;
+
+    /// <summary>Nome da página com Continuar assistindo, Minha lista e curtidos. Vazio usa "Meu" e o nome acima.</summary>
+    public string NomePagina { get; set; } = string.Empty;
+
+    /// <summary>Mostra uma vez, em cada aparelho, o aviso para instalar o site como aplicativo.</summary>
+    public bool SugerirApp { get; set; } = true;
+
     /// <summary>Endereço do Seerr/Jellyseerr. Vazio esconde o botão Pedidos.</summary>
     public string PedidosUrl { get; set; } = string.Empty;
 
@@ -83,6 +92,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Disponibilidade>();
         serviceCollection.AddSingleton<Versoes>();
         serviceCollection.AddSingleton<Sagas>();
+        serviceCollection.AddSingleton<Marca>();
         serviceCollection.AddHostedService<Observador>();
         serviceCollection.AddHostedService<UniaoAutomatica>();
     }
