@@ -481,13 +481,8 @@
     /* no app do celular aparece tambem o Alterar Servidor */
     L + ' .btnSelectServer{margin-top:24px!important;background:rgba(128,128,128,.4)!important}',
     L + ' .btnSelectServer:hover{background:rgba(128,128,128,.28)!important}',
-    L + ' .pf-pedidos{margin-top:40px;padding-top:24px;border-top:1px solid rgba(128,128,128,.25);font-size:14px;line-height:20px;color:rgba(255,255,255,.6);text-align:center}',
-    L + ' .pf-pedidos a{display:inline-flex;align-items:center;gap:6px;margin-top:6px;color:#fff;font-size:16px;font-weight:500;text-decoration:none}',
-    L + ' .pf-pedidos a:hover{text-decoration:underline}',
-    L + ' .pf-pedidos svg{width:16px;height:16px}',
-    L + ' .pf-pedidos small{display:block;margin-top:6px;font-size:13px;color:rgba(255,255,255,.5)}',
     /* pedir acesso: outra tela dentro da pagina de login; o formulario do Jellyfin so fica escondido */
-    L + ' .pf-novo{margin-top:28px;padding-top:22px;border-top:1px solid rgba(128,128,128,.25);font-size:16px;line-height:24px;text-align:center;color:rgba(255,255,255,.7)}',
+    L + ' .pf-novo{margin-top:20px;font-size:16px;line-height:24px;text-align:center;color:rgba(255,255,255,.7)}',
     L + ' .pf-elo{display:inline;width:auto;margin:0;padding:4px 0;border:0;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}',
     L + ' .pf-elo:hover{text-decoration:underline}',
     L + ' .pf-elo:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:2px}',
@@ -553,21 +548,15 @@
       lp.insertBefore(topo, lp.firstChild);
     }
     var ro = lp.querySelector('.readOnlyContent');
-    if (PEDIDOS && ro && !ro.querySelector('.pf-pedidos')) {
-      var pd = document.createElement('div');
-      pd.className = 'pf-pedidos';
-      pd.innerHTML = 'Não achou o filme ou a série que queria?<br>' +
-        '<a href="' + esc(PEDIDOS) + '" target="_blank" rel="noopener">Peça em ' + esc(PEDIDOS.split('//')[1] || PEDIDOS) + ' ' + ICO_FORA + '</a>' +
-        '<small>Use o mesmo usuário e senha daqui.</small>';
-      ro.appendChild(pd);
-    }
     if (CFG.acesso && ro) {
       if (!ro.querySelector('.pf-novo')) {
         var nv = document.createElement('div');
         nv.className = 'pf-novo';
         nv.innerHTML = 'Ainda não tem conta? <button type="button" class="pf-elo">Pedir acesso</button>';
         nv.querySelector('button').onclick = function () { abrirPedido(lp); };
-        ro.insertBefore(nv, ro.querySelector('.pf-pedidos'));
+        /* logo abaixo do Esqueci a senha */
+        var eq = ro.querySelector('.btnForgotPassword');
+        if (eq) eq.insertAdjacentElement('afterend', nv); else ro.appendChild(nv);
       }
       vigiarEntrada();
     }
