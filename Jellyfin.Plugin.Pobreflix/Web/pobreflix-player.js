@@ -85,7 +85,7 @@
     '#pf-pl.m .fundo{position:absolute;inset:0;background:rgba(0,0,0,.45)}',
     '#pf-pl.m .topo{background:none;padding:calc(14px + var(--st)) calc(20px + var(--sd)) 10px calc(20px + var(--se))}#pf-pl.m .topo .tit{visibility:visible;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '#pf-pl.m .topo .bt,#pf-pl.m .centro .bt{position:relative}#pf-pl.m .topo .bt:after,#pf-pl.m .centro .bt:after{content:"";position:absolute;inset:-10px}',
-    '#pf-pl.m .centro{position:absolute;left:0;right:0;top:50%;display:flex;justify-content:center;align-items:center;gap:min(17vw,130px);transform:translateY(-50%);height:0;transition:opacity .15s}#pf-pl.m.pux .centro{opacity:0}',
+    '#pf-pl.m .centro{position:absolute;left:0;right:0;top:50%;display:flex;justify-content:center;align-items:center;gap:min(17vw,130px);transform:translateY(-50%);height:0}',
     '#pf-pl.m .centro .bt{width:46px;height:46px}#pf-pl.m .centro .bt.pp{width:56px;height:56px}',
     '#pf-pl.m .base{background:none;padding:0 calc(20px + var(--sd)) calc(14px + var(--sb)) calc(20px + var(--se))}',
     '#pf-pl.m .faixa{margin-bottom:8px;gap:14px}#pf-pl.m .barra{height:32px}#pf-pl.m .resta{font-size:14px}',
@@ -408,7 +408,7 @@
     function esconder(forcar) {
       if (!forcar && (S.menu || arrasta)) return;
       clearTimeout(tCtl);
-      el.classList.remove('ctl'); esconderDica();
+      el.classList.remove('ctl'); dica.hidden = true;
       document.documentElement.classList.remove('pf-pl-ctl');
     }
 
@@ -431,7 +431,7 @@
               var it = await A.getItem(uid, np.Id);
               if (seq !== seqItem || !S.vivo) return;
               var ps = s.PlayState || {};
-              S.item = it; folhas = {}; novoTitulo(it.Id);
+              S.item = it; novoTitulo(it.Id);
               S.fonte = (it.MediaSources || []).find(function (m) { return m.Id === ps.MediaSourceId; }) || (it.MediaSources || [])[0] || null;
               S.audio = ps.AudioStreamIndex != null ? ps.AudioStreamIndex : S.fonte && S.fonte.DefaultAudioStreamIndex;
               S.leg = ps.SubtitleStreamIndex != null ? ps.SubtitleStreamIndex : -1;
@@ -802,7 +802,6 @@
     el.addEventListener('contextmenu', function (e) { if (toque !== 'mouse') e.preventDefault(); });
 
     /* ---------- barra do tempo ---------- */
-    var folhas = {}, querFolha = '', tFolha = 0, baixando = null;
     function fracao(e) { var r = barra.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
     function mostrarDica(f) {
       var d = dur(); if (!d) return;
@@ -812,33 +811,13 @@
       if (tk) {
         var n = Math.min(tk.ThumbnailCount - 1, Math.floor(s * 1000 / tk.Interval)), porFolha = tk.TileWidth * tk.TileHeight, folha = Math.floor(n / porFolha), q = n % porFolha;
         var larg = el.classList.contains('m') ? 150 : Math.min(240, innerWidth * .145), k = larg / tk.Width, A = api();
-        var url = A.getUrl('Videos/' + S.item.Id + '/Trickplay/' + tk.Width + '/' + folha + '.jpg', { ApiKey: A.accessToken(), MediaSourceId: S.fonte.Id });
-        mini.style.cssText = 'width:' + larg + 'px;height:' + tk.Height * k + 'px;background-size:' + tk.TileWidth * larg + 'px auto;background-position:-' + (q % tk.TileWidth) * larg + 'px -' + Math.floor(q / tk.TileWidth) * tk.Height * k + 'px' + (folhas[url] ? ';background-image:url("' + url + '")' : '');
-        pedirFolha(url);
+        mini.style.cssText = 'width:' + larg + 'px;height:' + tk.Height * k + 'px;background-size:' + tk.TileWidth * larg + 'px auto;background-position:-' + (q % tk.TileWidth) * larg + 'px -' + Math.floor(q / tk.TileWidth) * tk.Height * k + 'px;background-image:url("' +
+          A.getUrl('Videos/' + S.item.Id + '/Trickplay/' + tk.Width + '/' + folha + '.jpg', { ApiKey: A.accessToken(), MediaSourceId: S.fonte.Id }) + '")';
       }
       var w = barra.offsetWidth, m = dica.offsetWidth / 2;
       dica.style.left = Math.max(m, Math.min(w - m, f * w)) + 'px';
     }
-    /* miniaturas: so baixa a folha do ponto onde a pessoa parou, uma por vez, para nao disputar a internet com o video */
-    function pedirFolha(url) {
-      if (querFolha === url) return;
-      querFolha = url; clearTimeout(tFolha);
-      if (baixando) { baixando.onload = baixando.onerror = null; baixando.src = ''; baixando = null; }
-      if (!url || folhas[url]) return;
-      tFolha = setTimeout(function () {
-        var im = baixando = new Image();
-        im.onload = function () {
-          baixando = null; folhas[url] = im;
-          if (querFolha === url && !dica.hidden) dica.querySelector('.mini').style.backgroundImage = 'url("' + url + '")';
-        };
-        im.onerror = function () { baixando = null; };
-        im.src = url;
-      }, 180);
-    }
-    function esconderDica() { dica.hidden = true; pedirFolha(''); }
     function trick() {
-      var cx = navigator.connection;
-      if (cx && (cx.saveData || /2g|3g/.test(cx.effectiveType || ''))) return null;
       var t = S.item && S.item.Trickplay && S.fonte && S.item.Trickplay[S.fonte.Id]; if (!t) return null;
       var l = Object.keys(t).map(function (k) { return t[k]; }).sort(function (a, b) { return a.Width - b.Width; });
       return l.find(function (x) { return x.Width >= 300; }) || l[l.length - 1] || null;
@@ -846,7 +825,7 @@
     barra.addEventListener('pointerdown', function (e) {
       if (e.button || !dur()) return;
       e.preventDefault(); barra.setPointerCapture(e.pointerId);
-      arrasta = 'barra'; barra.classList.add('arr'); el.classList.add('pux');
+      arrasta = 'barra'; barra.classList.add('arr');
       alvo = fracao(e) * dur(); alvoEm = Date.now(); mostrarDica(fracao(e)); pintar();
     });
     barra.addEventListener('pointermove', function (e) {
@@ -855,12 +834,12 @@
     });
     function soltar(e) {
       if (arrasta !== 'barra') return;
-      arrasta = null; barra.classList.remove('arr'); el.classList.remove('pux'); esconderDica();
+      arrasta = null; barra.classList.remove('arr'); dica.hidden = true;
       if (e.type === 'pointerup') irPara(fracao(e) * dur()); else alvo = null;
       mostrar();
     }
     barra.addEventListener('pointerup', soltar); barra.addEventListener('pointercancel', soltar);
-    barra.addEventListener('pointerleave', function () { if (arrasta !== 'barra') esconderDica(); });
+    barra.addEventListener('pointerleave', function () { if (arrasta !== 'barra') dica.hidden = true; });
 
     /* ---------- volume ---------- */
     function volume(e) {
