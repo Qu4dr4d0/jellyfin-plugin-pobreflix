@@ -9,9 +9,35 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
+  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', marca: '', logo: 0, icone: false, app: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
+
+  /* ---------- marca de quem instalou (Plugins > Pobreflix > Sua marca) ----------
+     O plugin nao traz logo: sem um escolhido aparece o nome, e sem nome vale o do servidor. */
+  function pecaMarca(p) { return BASE.replace(/web\/$/, 'Marca/') + p + '?v=' + CFG.marca; }
+  function textoCss(s) { return '"' + String(s).replace(/[\\"]/g, '\\$&').replace(/[\r\n\f]+/g, ' ') + '"'; }
+  /* comprido ou quadrado, o logo ocupa mais ou menos a mesma area na barra */
+  function medirLogo(area, min, max, larg) {
+    var a = Math.min(Math.max(Math.sqrt(area / CFG.logo), min), max, larg / CFG.logo);
+    return [Math.round(a * CFG.logo), Math.round(a)];
+  }
+  (function () {
+    /* nome comprido: letra menor, ate um limite */
+    var letra = Math.max(17, Math.min(26, 430 / CFG.nome.length));
+    var v = ['--pf-nome:' + textoCss(CFG.nome), '--pf-nome-t:' + letra.toFixed(1) + 'px', '--pf-meu:' + textoCss(CFG.meu)];
+    if (CFG.logo) {
+      v.push('--pf-logo:url("' + pecaMarca('logo') + '")');
+      [['', 2775, 22, 40, 170], ['-cel', 1776, 18, 32, 136], ['-login', 7080, 28, 52, 270], ['-login-cel', 4530, 24, 44, 210]].forEach(function (m) {
+        var t = medirLogo(m[1], m[2], m[3], m[4]);
+        v.push('--pf-logo-l' + m[0] + ':' + t[0] + 'px', '--pf-logo-a' + m[0] + ':' + t[1] + 'px');
+      });
+      document.documentElement.classList.add('pf-com-logo');
+    }
+    var st = document.createElement('style');
+    st.id = 'pf-marca'; st.textContent = ':root{' + v.join(';') + '}';
+    document.head.appendChild(st);
+  })();
 
   function usuario() {
     var A = window.ApiClient;
@@ -222,7 +248,7 @@
         '<p class="pf-syn">' + esc(it.Overview) + '</p>' +
         '<div class="pf-bts"><button type="button" class="pf-bt pf-play">' + iPlay + 'Assistir</button>' +
         '<a class="pf-bt pf-more" href="' + det + '">' + iInfo + 'Mais informações</a></div></div>' +
-        '<div class="pf-tags">' + (novo ? '<span class="pf-tag"><b>P</b>' + novo + '</span>' : '') +
+        '<div class="pf-tags">' + (novo ? '<span class="pf-tag">' + (CFG.proprio ? '<b>' + esc(Array.from(CFG.nome)[0].toUpperCase()) + '</b>' : '') + novo + '</span>' : '') +
         (it.CommunityRating ? '<span class="pf-tag">\u2605 ' + it.CommunityRating.toFixed(1) + '</span>' : '') + '</div></div>';
       hero.querySelector('.pf-logo').onerror = function () { this.outerHTML = '<h1 class="pf-tit">' + esc(it.Name) + '</h1>'; };
       // Assistir: pede ao servidor para tocar nesta propria sessao (caminho do controle remoto do Jellyfin)
@@ -260,18 +286,18 @@
       var A = window.ApiClient;
       if (!bibliotecas) {
         var r = await A.getJSON(A.getUrl('UserViews', { userId: A.getCurrentUserId() }));
-        /* ordem como na barra do PC: bibliotecas e depois Meu Pobreflix (o Pedidos vem por ultimo) */
+        /* ordem como na barra do PC: bibliotecas e depois a pagina pessoal (o Pedidos vem por ultimo) */
         bibliotecas = [].concat((r.Items || []).map(function (v) {
           var t = v.CollectionType, q = '?topParentId=' + v.Id + '&collectionType=' + t;
           var h = t === 'movies' ? '#/movies' + q : t === 'tvshows' ? '#/tv' + q : t === 'boxsets' ? '#/boxsets' + q
             : t === 'music' ? '#/music' + q : '#/list?parentId=' + v.Id + '&serverId=' + A.serverId();
           return { n: v.Name, h: h, id: v.Id };
-        }), [{ n: 'Meu Pobreflix', h: '#/home?tab=1', id: '' }]);
+        }), [{ n: CFG.meu, h: '#/home?tab=1', id: '' }]);
       }
       if (tb.querySelector(':scope > #pf-mob')) return;
       var box = document.createElement('div');
       box.id = 'pf-mob';
-      box.innerHTML = '<a class="pf-mlogo" href="#/home">Pobreflix</a>' +
+      box.innerHTML = '<a class="pf-mlogo" href="#/home">' + esc(CFG.nome) + '</a>' +
         '<div class="pf-mwrap"><button type="button" class="pf-mais" aria-haspopup="true" aria-expanded="false">Mais<i></i></button>' +
         '<div class="pf-menu" role="menu">' + bibliotecas.map(function (b) {
           return '<a role="menuitem" href="' + b.h + '" data-id="' + b.id + '">' + esc(b.n) + '</a>';
@@ -307,6 +333,22 @@
     a.innerHTML = 'Pedidos' + ICO_FORA;
     stk.appendChild(a);
   }
+
+  /* ---------- PC: menu do topo com muitas bibliotecas ou nomes compridos ----------
+     Aperta em dois passos ate caber (ver pf-justo no tema). So mede de novo quando algo muda. */
+  function caberNoTopo() {
+    var stk = document.querySelector('header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root');
+    if (!stk || !tema || !tema.sheet) return;
+    var medida = function () { return [window.innerWidth, stk.textContent, stk.clientWidth, stk.scrollWidth].join('|'); };
+    if (stk.pfMedida === medida()) return;
+    stk.classList.remove('pf-justo', 'pf-justo2');
+    ['pf-justo', 'pf-justo2'].some(function (c) {
+      if (stk.scrollWidth <= stk.clientWidth + 1) return true;
+      stk.classList.add(c);
+    });
+    stk.pfMedida = medida();
+  }
+  window.addEventListener('resize', caberNoTopo);
 
   /* ---------- celular: botao de opcoes (Transmitir e Grupos) ---------- */
   var OPCOES = [
@@ -379,9 +421,11 @@
     'body.pf-login .skinHeader,body.pf-login .MuiAppBar-root,body.pf-login .backdropContainer,body.pf-login .backgroundContainer{display:none!important}',
     '#pf-login-fundo{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(110,22,28,.55) 0%,rgba(60,10,14,.35) 45%,rgba(0,0,0,0) 75%),linear-gradient(180deg,#3a1215 0%,#260a0c 38%,#0a0203 68%,#000 82%)}',
     L + '{display:block!important;background:transparent!important;padding:0!important;z-index:1;color:#fff;overflow-y:auto}',
-    L + ' .pf-lg-topo{position:relative;box-sizing:border-box;height:92px;padding:24px 32px}',
+    L + ' .pf-lg-topo{position:relative;box-sizing:border-box;display:flex;align-items:center;height:92px;padding:0 32px 4px}',
     L + ' .pf-lg-topo::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid rgba(128,128,128,.2)}',
-    L + ' .pf-lg-topo img{display:block;height:40px;max-width:1200px;margin:0 auto 0 max(0px,calc((100% - 1200px) / 2))}',
+    L + ' .pf-lg-topo > *{display:block;min-width:0;margin:0 auto 0 max(0px,calc((100% - 1200px) / 2))}',
+    L + ' .pf-lg-topo img{width:var(--pf-logo-l-login);height:var(--pf-logo-a-login);max-width:100%;object-fit:contain;object-position:left center}',
+    L + ' .pf-lg-topo strong{color:#e3262f;font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,sans-serif;font-size:calc(var(--pf-nome-t) * 1.3);font-weight:700;line-height:44px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     L + ' > div:not(.pf-lg-topo){box-sizing:border-box;width:440px;max-width:calc(100% - 48px);margin:32px auto 48px!important;padding:0!important;background:transparent}',
     L + ' .manualLoginForm{max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}',
     L + ' .manualLoginForm > div{background:transparent!important}',
@@ -416,8 +460,9 @@
     L + ' .loginDisclaimerContainer:has(.loginDisclaimer:empty){display:none!important}',
     L + ' .loginDisclaimer{margin-top:36px;font-size:13px;line-height:16px;color:rgba(255,255,255,.5);text-align:left}',
     '@media (max-width:599.95px){',
-    L + ' .pf-lg-topo{height:72px;padding:20px 24px}',
-    L + ' .pf-lg-topo img{height:32px}',
+    L + ' .pf-lg-topo{height:72px;padding:0 24px}',
+    L + ' .pf-lg-topo img{width:var(--pf-logo-l-login-cel);height:var(--pf-logo-a-login-cel)}',
+    L + ' .pf-lg-topo strong{font-size:calc(var(--pf-nome-t) * 1.1);line-height:36px}',
     L + ' > div:not(.pf-lg-topo){margin-top:28px!important}',
     '}'
   ].join('\n');
@@ -443,7 +488,7 @@
     if (!lp.querySelector('.pf-lg-topo')) {
       var topo = document.createElement('div');
       topo.className = 'pf-lg-topo';
-      topo.innerHTML = '<img alt="Pobreflix" src="' + BASE + 'pobreflix-logo.svg?v=' + VER + '">';
+      topo.innerHTML = CFG.logo ? '<img alt="' + esc(CFG.nome) + '" src="' + pecaMarca('logo') + '">' : '<strong>' + esc(CFG.nome) + '</strong>';
       lp.insertBefore(topo, lp.firstChild);
     }
     var ro = lp.querySelector('.readOnlyContent');
@@ -757,7 +802,7 @@
     preencherBib(el, b);
   }
 
-  /* ---------- "Meu Pobreflix" (aba Favoritos da inicial, como a "Minha Netflix") ----------
+  /* ---------- pagina pessoal, "Meu ..." (aba Favoritos da inicial, como a "Minha Netflix") ----------
      Fileiras: Continuar assistindo, Minha lista (favoritos), Assistir novamente
      (filmes vistos e series com episodios vistos) e Series e filmes que voce curtiu. */
   async function preencherMeu(el) {
@@ -959,8 +1004,9 @@
         return l.length < 3 ? '' : '<div class="verticalSection emby-scroller-container"><h2 class="sectionTitle sectionTitle-cards padded-left">' + titulo + '</h2>' +
           '<div class="emby-scroller pf-rolar scrollX"><div class="itemsContainer scrollSlider">' + l.map(htmlCartaoTop).join('') + '</div></div></div>';
       };
-      el.innerHTML = fila('Pobreflix: top 10 em filmes', d.filmes);
-      el2.innerHTML = fila('Pobreflix: top 10 em séries', d.series);
+      var top = CFG.proprio ? esc(CFG.nome) + ': top 10' : 'Top 10';
+      el.innerHTML = fila(top + ' em filmes', d.filmes);
+      el2.innerHTML = fila(top + ' em séries', d.series);
       arrumarCartoes(home); montarSetas(home);
     } catch (e) {
       console.warn('[pobreflix] top 10', e);
@@ -1670,7 +1716,71 @@
     }).catch(function () { /* sem conexao: tenta de novo daqui a pouco */ }).then(function () { clearTimeout(tp); v.vendo = false; });
   }
 
+  /* ---------- aplicativo ----------
+     O navegador ja deixa instalar o Jellyfin; o servidor troca o nome e o icone pelos de quem
+     instalou o plugin. Aqui fica o aviso de que da para instalar, uma vez so em cada aparelho.
+     Nao aparece nos apps do Jellyfin, na TV nem para quem ja instalou. No iPhone a pagina nao
+     pode instalar sozinha, entao o aviso diz onde tocar. */
+  var APP = { pedido: null, visto: false, desde: 0 };
+  (function () {
+    var ua = navigator.userAgent;
+    var apple = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    APP.apple = apple && window.isSecureContext && /Safari\//.test(ua) && !/Instagram|FBAN|FBAV|GSA\//.test(ua);
+    /* desde o iOS 26 o Compartilhar pode estar dentro do botao de tres pontos */
+    APP.pontos = +(ua.match(/Version\/(\d+)/) || [])[1] >= 26;
+    try { APP.visto = localStorage.getItem('pf-app') === '1'; } catch (e) { /* sem armazenamento */ }
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || window.NativeShell || window.NativeInterface || window.NativePlayer || /Tizen|Web0S|SmartTV|SMART-TV/i.test(ua)) APP.visto = true;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); APP.pedido = e; });
+    window.addEventListener('appinstalled', function () { appVisto(); fecharApp(); });
+    /* tela de abertura: o iPhone nao usa o manifesto, pede uma imagem do tamanho exato da tela */
+    if (apple && (CFG.logo || CFG.icone)) {
+      var px = window.devicePixelRatio || 1, l = Math.round(Math.min(screen.width, screen.height) * px), a = Math.round(Math.max(screen.width, screen.height) * px);
+      [['portrait', l, a], ['landscape', a, l]].forEach(function (o) {
+        var k = document.createElement('link');
+        k.rel = 'apple-touch-startup-image'; k.media = '(orientation: ' + o[0] + ')'; k.href = pecaMarca('abertura-' + o[1] + 'x' + o[2]);
+        document.head.appendChild(k);
+      });
+    }
+  })();
+
+  function appVisto() {
+    APP.visto = true;
+    try { localStorage.setItem('pf-app', '1'); } catch (e) { /* sem armazenamento: vale so ate recarregar */ }
+  }
+
+  function fecharApp() { var v = document.getElementById('pf-app'); if (v) v.remove(); }
+
+  function avisoApp(home) {
+    var v = document.getElementById('pf-app');
+    if (!home) { APP.desde = 0; if (v) fecharApp(); return; }
+    if (v || APP.visto || !CFG.app || !(APP.pedido || APP.apple)) return;
+    if (!home.querySelector('.verticalSection') || document.querySelector('#pf-painel, #pf-menuct, .dialogContainer .dialog')) { APP.desde = 0; return; }
+    if (!APP.desde) APP.desde = Date.now();
+    if (Date.now() - APP.desde < 5000) return;
+    var cel = matchMedia('(hover: none)').matches;
+    v = document.createElement('div');
+    v.id = 'pf-app'; v.setAttribute('role', 'region'); v.setAttribute('aria-label', 'Instalar aplicativo');
+    v.innerHTML = (CFG.icone ? '<img alt="" src="' + pecaMarca('icone-192') + '">' : '<span class="pf-app-i">' + esc(Array.from(CFG.nome)[0].toUpperCase()) + '</span>') +
+      '<div><strong>' + esc(CFG.nome) + ' como aplicativo</strong>' +
+      (APP.pedido ? '<p>' + (cel ? 'Abre direto da tela inicial, em tela cheia.' : 'Abre em janela própria, sem a barra do navegador.') + '</p>'
+        : '<p>Toque em <span class="pf-app-c">' + ICO_COMPARTILHAR + 'Compartilhar</span>' + (APP.pontos ? ' (fica no botão <b>•••</b>)' : '') + ' e depois em <b>Adicionar à Tela de Início</b>.</p>') + '</div>' +
+      '<div class="pf-app-b">' + (APP.pedido ? '<button type="button" data-a="nao">Agora não</button><button type="button" data-a="sim">Instalar</button>' : '<button type="button" data-a="nao">Entendi</button>') + '</div>';
+    v.onclick = function (e) {
+      var b = e.target.closest('button[data-a]');
+      if (!b) return;
+      var p = APP.pedido;
+      appVisto(); fecharApp();
+      if (b.getAttribute('data-a') === 'sim' && p) { APP.pedido = null; Promise.resolve(p.prompt()).catch(function (er) { console.warn('[pobreflix] instalar', er); }); }
+    };
+    document.body.appendChild(v);
+    /* so conta como visto depois de alguns segundos na tela */
+    setTimeout(function () { if (v.isConnected) appVisto(); }, 4000);
+  }
+  var ICO_COMPARTILHAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>';
+
   function sincronizar() {
+    /* o Jellyfin escreve o nome do servidor na aba do navegador */
+    if (CFG.nome !== CFG.servidor && document.title === CFG.servidor) document.title = CFG.nome;
     try { if (CFG.login) montarLogin(); } catch (e) { console.warn('[pobreflix] login', e); }
     /* vale para qualquer usuario logado; na tela de login fica o visual padrao */
     var uid = usuario();
@@ -1678,7 +1788,7 @@
       /* trocou de conta: refaz o menu (cada usuario tem suas bibliotecas) e o destaque */
       ultimoUsuario = uid;
       bibliotecas = null; escolha = null; heroEspera = 0; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null; sagasProm = null;
-      ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
+      ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas', 'pf-app'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
     var admin = !!uid;
     if (admin) marcarForaDoAr().catch(function (e) { console.warn('[pobreflix] fora do ar', e); });
@@ -1698,6 +1808,7 @@
     carregarPlayer();
     montarMenu();
     montarPedidos();
+    caberNoTopo();
     montarOpcoes();
     try { montarBib(); } catch (e) { console.warn('[pobreflix] biblioteca', e); }
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
@@ -1705,11 +1816,12 @@
     try { montarBusca(); } catch (e) { console.warn('[pobreflix] busca', e); }
     var naInicial = /^#\/home(\?|$)/.test(location.hash) && !/[?&]tab=[1-9]/.test(location.hash);
     try { vigiarInicial(naInicial); } catch (e) { console.warn('[pobreflix] inicial', e); }
-    if (!naInicial) return;
+    if (!naInicial) { avisoApp(null); return; }
     var home = document.querySelector('.tabContent.is-active .homeSectionsContainer') || document.querySelector('.homeSectionsContainer');
     if (home && home.querySelector('.verticalSection') && !home.querySelector(':scope > #pf-hero')) montarDestaque(home);
     if (home && home.querySelector('.verticalSection')) { if (CFG.top10) montarTop10(home); if (CFG.novidades) montarSemana(home); if (CFG.temas || CFG.sagas) montarTemas(home); }
     if (home) { arrumarCartoes(home); montarSetas(home); }
+    try { avisoApp(home); } catch (e) { console.warn('[pobreflix] aplicativo', e); }
   }
 
   /* ---------- fileiras: todos os cartoes deitados, com logotipo ---------- */

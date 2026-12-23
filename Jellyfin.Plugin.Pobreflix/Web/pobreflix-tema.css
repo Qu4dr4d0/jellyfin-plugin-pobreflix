@@ -203,14 +203,17 @@ header.MuiAppBar-root.MuiAppBar-colorDefault { background-color: #000 !important
 header.MuiAppBar-root .MuiToolbar-root { min-height: 80px !important; padding-left: 72px !important; padding-right: 72px !important; }
 header.MuiAppBar-root .MuiStack-root { gap: 6px !important; align-items: center; }
 header.MuiAppBar-root .MuiStack-root > a .MuiButton-startIcon { display: none !important; }
-/* marca: nome do servidor em vermelho */
-/* logotipo em SVG (pobreflix-logo.svg, 133.3x30), texto escondido mas lido por leitor de tela */
-header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge { width: 111px; height: 25px; min-width: 0; padding: 0 !important; margin-right: 18px !important; background: url(pobreflix-logo.svg) left center / contain no-repeat !important; color: transparent !important; font-size: 0 !important; overflow: hidden; }
+/* marca: o logo escolhido nas opcoes do plugin; sem ele, o nome em vermelho.
+   As medidas vem do pobreflix.js, conforme a proporcao do logo */
+header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge { justify-content: flex-start; min-width: 0; max-width: 240px; padding: 0 !important; margin-right: 18px !important; background: none !important; font-size: 0 !important; overflow: hidden; }
 header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge * { display: none !important; }
-header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge:hover { background: url(pobreflix-logo.svg) left center / contain no-repeat !important; opacity: .85; }
+header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge:hover { opacity: .85; }
+header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge::before { content: var(--pf-nome); min-width: 0; color: var(--pf-accent); font-family: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif; font-size: var(--pf-nome-t); font-weight: 700; line-height: 32px; letter-spacing: -.5px; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.pf-com-logo header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge { width: var(--pf-logo-l); height: var(--pf-logo-a); background: var(--pf-logo) left center / contain no-repeat !important; }
+html.pf-com-logo header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge::before { content: none; }
 /* links: inativos a 70% de branco; mouse por cima = pilula 10%; pagina atual = pilula 20% */
-header.MuiAppBar-root .MuiStack-root > a:not(.MuiButton-sizeLarge) { color: rgba(255,255,255,.7) !important; font-size: 16px !important; font-weight: 400 !important; text-transform: none !important; padding: 10px 16px !important; border-radius: 24px !important; min-width: 0; line-height: 21px; transition: background-color .2s, color .2s; }
-header.MuiAppBar-root .MuiStack-root > a:not(.MuiButton-sizeLarge):hover { background: rgba(255,255,255,.1) !important; }
+header.MuiAppBar-root .MuiStack-root > :is(a, button):not(.MuiButton-sizeLarge) { color: rgba(255,255,255,.7) !important; font-size: 16px !important; font-weight: 400 !important; text-transform: none !important; padding: 10px 16px !important; border-radius: 24px !important; min-width: 0; line-height: 21px; transition: background-color .2s, color .2s; }
+header.MuiAppBar-root .MuiStack-root > :is(a, button):not(.MuiButton-sizeLarge):hover { background: rgba(255,255,255,.1) !important; }
 header.MuiAppBar-root .MuiStack-root > a.MuiButton-colorPrimary { background: rgba(255,255,255,.2) !important; color: #fff !important; font-weight: 500 !important; }
 /* icones da direita (40px, desenho de 24px) e perfil com setinha */
 header.MuiAppBar-root .MuiToolbar-root > div:not(:first-child) { gap: 12px; }
@@ -229,9 +232,26 @@ header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::aft
 @media (min-width: 900px) and (max-width: 1099.95px) {
   header.MuiAppBar-root .MuiToolbar-root { padding-left: 24px !important; padding-right: 24px !important; flex-wrap: nowrap !important; }
   header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root { flex-shrink: 0 !important; flex-wrap: nowrap !important; }
-  header.MuiAppBar-root .MuiStack-root { gap: 2px !important; flex-wrap: nowrap !important; }
-  header.MuiAppBar-root .MuiStack-root > a:not(.MuiButton-sizeLarge) { padding: 10px 12px !important; white-space: nowrap; }
+  header.MuiAppBar-root .MuiStack-root { gap: 2px !important; }
+  header.MuiAppBar-root .MuiStack-root > :is(a, button):not(.MuiButton-sizeLarge) { padding: 10px 12px !important; }
   header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge { margin-right: 10px !important; }
+}
+/* muitas bibliotecas ou nomes compridos: o pobreflix.js aperta o menu em dois passos ate caber;
+   no segundo a marca encolhe e, se ainda faltar espaco, os itens rolam de lado */
+@media (min-width: 900px) {
+  header.MuiAppBar-root .MuiToolbar-root { flex-wrap: nowrap !important; }
+  header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root { flex-shrink: 0 !important; flex-wrap: nowrap !important; }
+  header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root { min-width: 0; flex-wrap: nowrap !important; }
+  header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > * { flex: none; white-space: nowrap; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo { gap: 2px !important; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo > :is(a, button):not(.MuiButton-sizeLarge) { padding: 10px 9px !important; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo > a.MuiButton-sizeLarge { margin-right: 8px !important; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo2 { gap: 0 !important; overflow-x: auto; scrollbar-width: none; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo2::-webkit-scrollbar { display: none; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo2 > :is(a, button):not(.MuiButton-sizeLarge) { padding: 10px 7px !important; font-size: 15px !important; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo2 > a[href="#/home?tab=1"] { font-size: 0 !important; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo2 > a[href="#/home?tab=1"]::after { font-size: 15px; }
+  header.MuiAppBar-root .MuiStack-root.pf-justo2 > a.MuiButton-sizeLarge { flex: 0 1 auto; min-width: 64px; }
 }
 #pf-mob, #pf-op { display: none; }
 @media (max-width: 899.95px) {
@@ -254,9 +274,10 @@ header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::aft
   header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root { display: none !important; }
   header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root:has(> a[href*="search"]) > *:not(:last-child) { display: none !important; }
   header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root > a[href*="search"]::after { content: none !important; }
-  #pf-mob { display: flex; align-items: center; gap: 10px; margin-right: auto; }
-  #pf-mob .pf-mlogo { display: block; width: 89px; height: 20px; background: url(pobreflix-logo.svg) left center / contain no-repeat; color: transparent !important; font-size: 0; overflow: hidden; }
-  #pf-mob .pf-mwrap { position: relative; }
+  #pf-mob { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+  #pf-mob .pf-mlogo { display: block; flex: 0 1 auto; min-width: 0; color: var(--pf-accent) !important; font-family: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif; font-size: calc(var(--pf-nome-t) * .82); font-weight: 700; line-height: 28px; letter-spacing: -.4px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.pf-com-logo #pf-mob .pf-mlogo { width: var(--pf-logo-l-cel); height: var(--pf-logo-a-cel); background: var(--pf-logo) left center / contain no-repeat; color: transparent !important; font-size: 0; }
+  #pf-mob .pf-mwrap { position: relative; flex: none; }
   #pf-mob .pf-mais { display: inline-flex; align-items: center; gap: 10px; height: 41px; padding: 0 14px 0 16px; border: 0; border-radius: 24px; background: transparent; color: rgba(255,255,255,.7); font-family: inherit; font-size: 16px; cursor: pointer; transition: background .2s; }
   #pf-mob .pf-mais i { border: 5px solid transparent; border-top-color: currentColor; margin-top: 5px; transition: transform .2s; }
   #pf-mob.open .pf-mais { background: rgba(255,255,255,.2); color: rgba(255,255,255,.85); }
@@ -266,6 +287,12 @@ header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::aft
   #pf-mob .pf-menu a { display: block; padding: 14px 18px; color: #e5e5e5 !important; font-size: 16px; font-weight: 500; text-decoration: none; white-space: nowrap; }
   #pf-mob .pf-menu a:hover { background: rgba(255,255,255,.08); }
   #pf-mob .pf-menu a.on { color: #fff !important; font-weight: 700; }
+}
+/* telas bem estreitas: menos folga, para a marca nao sumir */
+@media (max-width: 345px) {
+  header.MuiAppBar-root .MuiToolbar-root { padding-left: 16px !important; padding-right: 8px !important; }
+  #pf-mob { gap: 4px; }
+  #pf-mob .pf-mais { gap: 6px; padding: 0 8px 0 10px; }
 }
 
 
@@ -676,17 +703,17 @@ html.pf-bib-on:has(header.MuiAppBar-colorDefault) #pf-bib .pf-btopo { background
   #pf-bib .pf-btopo-gen h1 { white-space: normal; font-size: 22px; line-height: 28px; }
 }
 
-/* ===== Meu Pobreflix (aba Favoritos): so as fileiras, como a "Minha Netflix" ===== */
+/* ===== Pagina pessoal, "Meu ..." (aba Favoritos): so as fileiras, como a "Minha Netflix" ===== */
 header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"] { font-size: 0 !important; }
-header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"]::after { content: "Meu Pobreflix"; font-size: 16px; line-height: 21px; white-space: nowrap; }
+header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"]::after { content: var(--pf-meu); max-width: 190px; font-size: 16px; line-height: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.pf-meu-on .pf-meu-tab > :not(#pf-meu) { display: none !important; }
 #pf-meu { padding: 20px 0 48px; }
 #pf-meu .pf-meu-vazio p { margin: 0; padding: 8px var(--pf-pad) 16px; color: rgba(255,255,255,.7); font-size: 16px; }
 @media (max-width: 899.95px) { #pf-meu { padding-top: 8px; } }
-/* barra do PC: Meu Pobreflix entre as bibliotecas e o Pedidos */
+/* barra do PC: pagina pessoal entre as bibliotecas e o Pedidos */
 header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"] { order: 1; }
 header.MuiAppBar-root .MuiStack-root > a.pf-ped { order: 2; }
-/* fileiras do Meu Pobreflix: mesma rolagem lateral das paginas de biblioteca */
+/* fileiras da pagina pessoal: mesma rolagem lateral das paginas de biblioteca */
 #pf-meu .emby-scroller.pf-rolar { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
 #pf-meu .emby-scroller.pf-rolar::-webkit-scrollbar { display: none; }
 #pf-meu .pf-rolar .itemsContainer { display: flex; flex-wrap: nowrap; }
@@ -947,3 +974,24 @@ html:has(#pf-painel) :is(.dialogContainer, .dialogBackdrop) { z-index: 1310 !imp
 .pf-pn-saga h3 span { min-width: 0; overflow-wrap: anywhere; }
 .pf-nsaga { position: absolute; z-index: 2; right: 8px; top: 8px; padding: 2px 7px; border-radius: 3px; background: rgba(20,20,20,.75); color: #fff; font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; pointer-events: none; }
 @media (max-width: 899.95px) { .pf-nsaga { right: 5px; top: 5px; padding: 1px 5px; font-size: 11px; line-height: 15px; } }
+
+/* ---------- aviso de instalar como aplicativo (#pf-app): fica atras do painel e da previa ---------- */
+#pf-app { box-sizing: border-box; position: fixed; z-index: 1150; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px 16px; width: 390px; max-width: calc(100vw - 32px); padding: 18px; border-radius: 14px; background: #262626; color: #fff; box-shadow: 0 10px 36px rgba(0,0,0,.65); font-family: inherit; animation: pf-app .3s cubic-bezier(.2,.7,.3,1); }
+@keyframes pf-app { from { opacity: 0; transform: translateY(20px); } }
+#pf-app > img, #pf-app > .pf-app-i { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: #141414; object-fit: contain; color: var(--pf-accent); font-size: 28px; font-weight: 800; }
+#pf-app strong { display: block; font-size: 17px; font-weight: 700; line-height: 22px; overflow-wrap: anywhere; }
+#pf-app p { margin: 3px 0 0; color: #bcbcbc; font-size: 14px; line-height: 20px; }
+#pf-app p b, #pf-app .pf-app-c { color: #fff; font-weight: 600; }
+#pf-app .pf-app-c { white-space: nowrap; }
+#pf-app p svg { width: 17px; height: 17px; margin-right: 4px; vertical-align: -3px; }
+#pf-app .pf-app-b { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; }
+#pf-app button { box-sizing: border-box; min-height: 40px; margin: 0; padding: 0 18px; border: 0; border-radius: 20px; background: rgba(255,255,255,.12); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+#pf-app button[data-a="sim"], #pf-app button:only-child { background: #fff; color: #000; }
+@media (hover: hover) { #pf-app button:hover { background: rgba(255,255,255,.2); } #pf-app button[data-a="sim"]:hover, #pf-app button:only-child:hover { background: rgba(255,255,255,.8); } }
+#pf-app button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html.layout-tv #pf-app { display: none; }
+@media (max-width: 599.95px) {
+  #pf-app { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; padding: 16px; }
+  #pf-app .pf-app-b button { flex: 1; }
+}
+@media (max-height: 420px) { #pf-app { gap: 10px 14px; padding: 14px 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } #pf-app button { min-height: 36px; } }
