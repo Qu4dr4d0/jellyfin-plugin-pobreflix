@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.10.2.0",
+        "changelog": "Fileiras com cartões maiores e margens que acompanham a largura da tela, do celular à tela grande. Setas menores, com área de clique maior. Correções: no computador, a seta da direita sumia antes do fim das fileiras longas; e a primeira fileira ficava colada no destaque quando o Top 10 estava vazio.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.10.2.0.zip",
+        "checksum": "cf1563d1851bf49c4d1bffdc5e364dc4",
+        "timestamp": "2026-12-23T16:13:41Z"
+      },
+      {
         "version": "1.10.1.0",
         "changelog": "Tela de login mais limpa: Pedir acesso fica logo abaixo de Esqueci a senha, e o endereço dos Pedidos aparece só no menu, para quem já entrou. O Pobreflix fica fixo no menu da esquerda do painel.",
         "targetAbi": "12.4.0.0",
