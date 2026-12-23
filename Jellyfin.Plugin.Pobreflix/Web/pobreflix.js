@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
+  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, foto: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
 
@@ -713,6 +713,183 @@
     c.querySelector('h1').focus({ preventScroll: true });
   }
 
+  /* ---------- foto de perfil ----------
+     As fotos prontas vem do servidor. Quem e novo escolhe a sua no primeiro acesso: a tela nao tem
+     como fechar. Os outros trocam quando quiserem, no menu do usuario. Funciona com o controle da TV:
+     setas e OK. As regras de estilo evitam recursos novos, porque o navegador das TVs e antigo. */
+  var FOTO = { uid: null, em: 0, dados: null, nova: null, antiga: null }, fotoHist = false;
+  var CSS_FOTO = [
+    '#pf-fotos{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1500;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#141414;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,sans-serif;outline:0;animation:pf-fotos .2s}',
+    '@keyframes pf-fotos{from{opacity:0}}',
+    '#pf-fotos.sai{opacity:0;transition:opacity .25s}',
+    '#pf-fotos *{box-sizing:border-box}',
+    '#pf-fotos button{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}',
+    '#pf-fotos .in{max-width:1040px;margin:0 auto;padding:36px 16px 40px;padding-top:calc(36px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}',
+    '#pf-fotos h1{margin:0;text-align:center;font-size:28px;line-height:1.2;font-weight:700}',
+    '#pf-fotos p{margin:8px 0 28px;text-align:center;color:#a3a3a3;font-size:16px;line-height:1.4}',
+    '#pf-fotos p.erro{color:#ffb74d}',
+    '#pf-fotos .fila{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:12px;max-width:960px;margin:0 auto}',
+    '#pf-fotos .foto{position:relative;display:block;width:100%;height:0;padding-bottom:100%;border-radius:8px;transition:transform .18s,opacity .18s}',
+    '#pf-fotos .foto img{position:absolute;top:0;left:0;display:block;width:100%;height:100%;border-radius:8px;background:#2a2a2a}',
+    '#pf-fotos .foto::after{content:"";position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px;border:3px solid transparent;border-radius:12px}',
+    '#pf-fotos .foto i{display:none;position:absolute;right:6px;bottom:6px;width:28px;height:28px;padding:6px;border-radius:50%;background:#fff}',
+    '#pf-fotos .foto i svg{display:block;width:16px;height:16px}',
+    '#pf-fotos .foto.sim::after,#pf-fotos.tec .foto:focus::after{border-color:#fff}',
+    '#pf-fotos .foto.sim,#pf-fotos.tec .foto:focus{transform:scale(1.04);z-index:1}',
+    '#pf-fotos .foto.sim i{display:block}',
+    '#pf-fotos .escolheu .foto:not(.sim){opacity:.35}',
+    '#pf-fotos .x{position:fixed;z-index:2;top:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;padding:10px;border-radius:50%;background:#262626}',
+    '#pf-fotos .x svg{display:block;width:24px;height:24px}',
+    '#pf-fotos.tec .x:focus{box-shadow:0 0 0 3px #fff}',
+    '@media (hover:hover){#pf-fotos .fila:not(.escolheu) .foto:hover{transform:scale(1.04);z-index:1}#pf-fotos .fila:not(.escolheu) .foto:hover::after{border-color:#fff}#pf-fotos .x:hover{background:#3a3a3a}}',
+    '@media (min-width:600px){#pf-fotos .in{padding:48px 40px 56px}#pf-fotos .fila{grid-template-columns:repeat(6,1fr);grid-gap:16px}#pf-fotos .x{top:20px;right:20px}}',
+    '@media (min-width:1000px){#pf-fotos .in{display:flex;flex-direction:column;justify-content:center;min-height:100vh}#pf-fotos .fila{width:100%}#pf-fotos h1{font-size:36px}#pf-fotos p{margin-bottom:36px;font-size:18px}#pf-fotos .fila{grid-template-columns:repeat(8,1fr)}}',
+    /* tela larga e baixa (celular deitado): cabe mais por linha */
+    '@media (min-width:600px) and (max-height:500px){#pf-fotos .in{padding-top:20px;padding-bottom:24px}#pf-fotos p{margin:4px 0 16px}#pf-fotos .fila{grid-template-columns:repeat(8,1fr);grid-gap:12px}}',
+    /* TV: tudo na mesma tela, sem rolar */
+    'html.layout-tv #pf-fotos .in{max-width:none;padding:6vh 5vw}html.layout-tv #pf-fotos h1{font-size:5.4vh}html.layout-tv #pf-fotos p{margin:1vh 0 5vh;font-size:2.7vh}html.layout-tv #pf-fotos .fila{grid-template-columns:repeat(8,1fr);grid-gap:2.4vh;max-width:158vh}',
+    '@media (prefers-reduced-motion:reduce){#pf-fotos,#pf-fotos *{animation:none!important;transition:none!important}}'
+  ].join('');
+  function urlFoto(id) { return BASE.replace(/web\/$/, 'Fotos/') + id; }
+
+  function verFoto() {
+    if (!CFG.foto) return;
+    var uid = ultimoUsuario, A = window.ApiClient;
+    if (FOTO.uid !== uid) { FOTO = { uid: uid, em: 0, dados: null, nova: null, antiga: null }; fecharFotos('navegou'); }
+    if (!FOTO.dados && Date.now() - FOTO.em > 15000) {
+      FOTO.em = Date.now();
+      A.getJSON(A.getUrl('Pobreflix/Fotos')).then(function (r) {
+        if (uid !== ultimoUsuario) return;
+        FOTO.dados = r; verFoto();
+      }).catch(function (e) { console.warn('[pobreflix] fotos', e); });
+    }
+    if (FOTO.dados && FOTO.dados.Precisa && !document.getElementById('pf-fotos') && !/^#\/video/.test(location.hash)) abrirFotos(true);
+    /* o topo do Jellyfin guarda a foto antiga ate recarregar a pagina */
+    var im = FOTO.nova && document.querySelector('header.MuiAppBar-root [aria-controls="app-user-menu"] img');
+    if (im) {
+      var src = im.getAttribute('src');
+      if (!FOTO.antiga && src !== urlFoto(FOTO.nova)) FOTO.antiga = src;
+      if (src === FOTO.antiga) im.setAttribute('src', urlFoto(FOTO.nova));
+    }
+  }
+
+  function abrirFotos(obrigatoria) {
+    if (document.getElementById('pf-fotos') || !FOTO.dados) return;
+    if (!document.getElementById('pf-fotos-css')) {
+      var st = document.createElement('style');
+      st.id = 'pf-fotos-css'; st.textContent = CSS_FOTO; document.head.appendChild(st);
+    }
+    var t = document.createElement('div'), atual = obrigatoria ? null : FOTO.dados.Atual;
+    t.id = 'pf-fotos'; t.tabIndex = -1; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-labelledby', 'pf-fotos-t');
+    if (obrigatoria) t.setAttribute('data-obrigatoria', '');
+    t.innerHTML = (obrigatoria ? '' : '<button type="button" class="x" aria-label="Fechar">' + ICO_X + '</button>') +
+      '<div class="in"><h1 id="pf-fotos-t">Escolha sua foto</h1><p role="status">Você pode trocar quando quiser.</p><div class="fila">' +
+      FOTO.dados.Lista.map(function (f) {
+        return '<button type="button" class="foto' + (f.Id === atual ? ' sim' : '') + '" data-f="' + esc(f.Id) + '" aria-label="' + esc(f.Nome) + '"' + (f.Id === atual ? ' aria-pressed="true"' : '') + '><img alt="" draggable="false" src="' + urlFoto(f.Id) + '">' +
+          '<i><svg viewBox="0 0 16 16"><path d="M2 8.5 6 12.5 14 4" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>';
+      }).join('') + '</div></div>';
+    t.addEventListener('click', function (e) {
+      if (e.target.closest('.x')) { fecharFotos(); return; }
+      var b = e.target.closest('.foto');
+      if (b) escolherFoto(t, b);
+    });
+    document.body.appendChild(t);
+    document.documentElement.classList.add('pf-escolhendo');
+    if (!obrigatoria) try { history.pushState(history.state, '', location.href); fotoHist = true; } catch (e) { /* sem passo no historico */ }
+    /* na TV o controle precisa de um ponto de partida; nos outros, so quando usarem o teclado */
+    if (document.documentElement.classList.contains('layout-tv')) focarFoto(t, t.querySelector('.foto.sim') || t.querySelector('.foto'));
+    else t.focus({ preventScroll: true });
+  }
+
+  function focarFoto(t, b) {
+    t.classList.add('tec');
+    b.focus();
+    if (b.scrollIntoView && b.classList.contains('foto')) { var r = b.getBoundingClientRect(); if (r.top < 60 || r.bottom > t.clientHeight - 20) t.scrollTop += r.top - (t.clientHeight - r.height) / 2; }
+  }
+
+  function escolherFoto(t, b) {
+    var fila = t.querySelector('.fila'), aviso = t.querySelector('p'), id = b.getAttribute('data-f'), A = window.ApiClient, uid = ultimoUsuario;
+    if (fila.classList.contains('escolheu')) return;
+    var antes = fila.querySelector('.sim'), comecou = Date.now();
+    if (antes) antes.classList.remove('sim');
+    b.classList.add('sim'); fila.classList.add('escolheu');
+    A.ajax({ type: 'POST', url: A.getUrl('Pobreflix/Fotos/' + id) }).then(function () {
+      if (uid !== ultimoUsuario) return;
+      FOTO.dados.Precisa = false; FOTO.dados.Atual = id; FOTO.nova = id;
+      verFoto();
+      setTimeout(function () { fecharFotos(); }, Math.max(0, 900 - (Date.now() - comecou)));
+    }).catch(function (e) {
+      console.warn('[pobreflix] foto', e);
+      b.classList.remove('sim'); fila.classList.remove('escolheu');
+      if (antes) antes.classList.add('sim');
+      aviso.className = 'erro'; aviso.textContent = 'Não foi possível salvar. Tente de novo.';
+    });
+  }
+
+  function fecharFotos(modo) {
+    var t = document.getElementById('pf-fotos');
+    if (fotoHist) { fotoHist = false; if (!modo) { esperandoPop = function () {}; history.back(); } }
+    if (!t) return;
+    t.id = ''; t.remove();
+    document.documentElement.classList.remove('pf-escolhendo');
+  }
+
+  /* setas, OK e Voltar: tambem os codigos dos controles de TV. Nada passa para a pagina de tras */
+  function teclaFotos(e) {
+    var t = document.getElementById('pf-fotos');
+    if (!t || e.ctrlKey || e.altKey || e.metaKey) return false;
+    var k = { 37: 'e', 38: 'c', 39: 'd', 40: 'b', 27: 'v', 461: 'v', 10009: 'v', 9: 't', 13: 'o', 32: 'o' }[e.keyCode];
+    if (e.key === 'GoBack' || e.key === 'BrowserBack') k = 'v';
+    if (!k) return false;
+    e.stopPropagation();
+    if (k === 'o') { if (!t.contains(document.activeElement)) { e.preventDefault(); focarFoto(t, t.querySelector('.foto')); } return true; }
+    e.preventDefault();
+    if (k === 'v') { if (!t.hasAttribute('data-obrigatoria')) fecharFotos(); return true; }
+    var fotos = Array.prototype.slice.call(t.querySelectorAll('.foto')), x = t.querySelector('.x'), at = document.activeElement, i = fotos.indexOf(at);
+    if (k === 't') {
+      var todos = x ? [x].concat(fotos) : fotos, n = todos.indexOf(at);
+      focarFoto(t, todos[n < 0 ? 0 : (n + (e.shiftKey ? todos.length - 1 : 1)) % todos.length]);
+      return true;
+    }
+    if (i < 0) { focarFoto(t, t.querySelector('.foto.sim') || fotos[0]); return true; }
+    var col = 1;
+    while (col < fotos.length && fotos[col].offsetTop === fotos[0].offsetTop) col++;
+    if (k === 'c' && i < col && x) { focarFoto(t, x); return true; }
+    var para = i + { e: -1, d: 1, c: -col, b: col }[k];
+    if (fotos[para]) focarFoto(t, fotos[para]);
+    return true;
+  }
+
+  /* itens nossos no menu do usuario, logo depois de Perfil */
+  function itemMenu(classe, icone, texto, endereco, fazer) {
+    var m = document.querySelector('#app-user-menu ul[role="menu"]');
+    if (!m) return null;
+    var it = m.querySelector('.' + classe);
+    if (it) return it;
+    var igual = m.querySelector('.pf-fom') || m.querySelector('a[role="menuitem"]') || m.querySelector('[role="menuitem"]');
+    if (!igual) return null;
+    it = document.createElement('a');
+    it.className = igual.className.replace(/\bMui-(selected|focusVisible)\b|\bpf-\w+/g, '') + ' pf-acm ' + classe;
+    it.setAttribute('role', 'menuitem'); it.tabIndex = -1; it.href = endereco || '#';
+    it.innerHTML = '<span class="pf-aci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icone + '</svg></span><span>' + texto + '</span><b></b>';
+    it.onclick = function (e) {
+      var f = document.querySelector('#app-user-menu .MuiBackdrop-root');
+      if (fazer) e.preventDefault();
+      if (f) f.click();
+      if (fazer) fazer();
+    };
+    igual.after(it);
+    return it;
+  }
+  function marcarMenu() {
+    if (CFG.foto && FOTO.dados && FOTO.dados.Pode) itemMenu('pf-fom', '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.8 9.2v.6M15.2 9.2v.6M7.8 14.2a5 5 0 0 0 8.4 0"/>', 'Trocar foto', '', function () { setTimeout(function () { abrirFotos(false); }, 260); });
+    marcarAcesso();
+  }
+  /* poe os itens assim que o menu abre, sem ele aparecer e crescer depois */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[aria-controls="app-user-menu"]')) [0, 60, 200].forEach(function (ms) { setTimeout(marcarMenu, ms); });
+  }, true);
+
   /* ---------- pedidos de acesso esperando: numero no icone do usuario (so administradores) ---------- */
   var acessoN = 0, acessoEm = 0, acessoAdmin = null;
   window.addEventListener('pf-acesso', function (e) { acessoN = e.detail || 0; acessoEm = Date.now(); marcarAcesso(); });
@@ -739,18 +916,8 @@
         if (n.textContent !== String(acessoN)) n.textContent = acessoN;
       }
     }
-    var m = acessoAdmin && document.querySelector('#app-user-menu ul[role="menu"]'), it = m && m.querySelector('.pf-acm');
-    if (!m) return;
-    if (!it) {
-      var igual = m.querySelector('a[role="menuitem"]') || m.querySelector('[role="menuitem"]');
-      if (!igual) return;
-      it = document.createElement('a');
-      it.className = igual.className.replace(/\bMui-(selected|focusVisible)\b/g, '') + ' pf-acm';
-      it.setAttribute('role', 'menuitem'); it.tabIndex = -1; it.href = '#/configurationpage?name=PobreflixAcesso';
-      it.innerHTML = '<span class="pf-aci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.2" cy="7" r="4.2"/><path d="M1.6 21.2v-1.4a5 5 0 0 1 5-5h5.2a5 5 0 0 1 5 5v1.4zM19.4 5.4v6.4M16.2 8.6h6.4"/></svg></span><span>Pedidos de acesso</span><b></b>';
-      it.onclick = function () { var f = document.querySelector('#app-user-menu .MuiBackdrop-root'); if (f) f.click(); };
-      igual.after(it);
-    }
+    var it = acessoAdmin && itemMenu('pf-acp', '<circle cx="9.2" cy="7" r="4.2"/><path d="M1.6 21.2v-1.4a5 5 0 0 1 5-5h5.2a5 5 0 0 1 5 5v1.4zM19.4 5.4v6.4M16.2 8.6h6.4"/>', 'Pedidos de acesso', '#/configurationpage?name=PobreflixAcesso');
+    if (!it) return;
     var t = acessoN ? String(acessoN) : '';
     if (it.lastChild.textContent !== t) it.lastChild.textContent = t;
   }
@@ -2016,7 +2183,7 @@
     var v = document.getElementById('pf-app');
     if (!home) { APP.desde = 0; if (v) fecharApp(); return; }
     if (v || APP.visto || !CFG.app || !(APP.pedido || APP.apple)) return;
-    if (!home.querySelector('.verticalSection') || document.querySelector('#pf-painel, #pf-menuct, .dialogContainer .dialog')) { APP.desde = 0; return; }
+    if (!home.querySelector('.verticalSection') || document.querySelector('#pf-painel, #pf-menuct, #pf-fotos, .dialogContainer .dialog')) { APP.desde = 0; return; }
     if (!APP.desde) APP.desde = Date.now();
     if (Date.now() - APP.desde < 5000) return;
     var cel = matchMedia('(hover: none)').matches;
@@ -2065,7 +2232,7 @@
       var h = document.getElementById('pf-hero'); if (h) h.remove();
       var mb = document.getElementById('pf-mob'); if (mb) mb.remove();
       var po = document.getElementById('pf-op'); if (po) po.remove();
-      escolha = null; bibliotecas = null;
+      escolha = null; bibliotecas = null; FOTO.uid = null; fecharFotos('navegou');
       return;
     }
     carregarPlayer();
@@ -2073,7 +2240,7 @@
     montarPedidos();
     caberNoTopo();
     montarOpcoes();
-    try { verAcesso(); } catch (e) { console.warn('[pobreflix] pedidos de acesso', e); }
+    try { verFoto(); marcarMenu(); verAcesso(); } catch (e) { console.warn('[pobreflix] foto e pedidos de acesso', e); }
     try { montarBib(); } catch (e) { console.warn('[pobreflix] biblioteca', e); }
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
     try { marcarContinuar(); } catch (e) { console.warn('[pobreflix] continuar', e); }
@@ -2815,6 +2982,7 @@
   window.addEventListener('popstate', function (e) {
     if (pedidoHist && document.querySelector('#loginPage.pf-pedindo')) { e.stopImmediatePropagation(); fecharPedido('voltou'); return; }
     if (esperandoPop) { var r = esperandoPop; esperandoPop = null; e.stopImmediatePropagation(); r(); return; }
+    if (fotoHist && document.getElementById('pf-fotos')) { e.stopImmediatePropagation(); fecharFotos('voltou'); return; }
     if (menuHist && document.getElementById('pf-menuct')) { e.stopImmediatePropagation(); fecharMenuCont('voltou'); return; }
     if (painelHist && document.getElementById('pf-painel')) {
       if (e.state && e.state.pfPainel) return;   // so fechou uma janela do Jellyfin que estava por cima do painel
@@ -3426,6 +3594,7 @@
     abrirPainel(id);
   }, true);
   document.addEventListener('keydown', function (e) {
+    if (teclaFotos(e)) return;
     var info = e.key === 'Escape' && document.querySelector('.pf-info .btnCancel');
     if (info) { e.stopPropagation(); info.click(); return; }
     if (e.key === 'Escape' && document.getElementById('pf-menuct')) { e.stopPropagation(); fecharMenuCont(); return; }

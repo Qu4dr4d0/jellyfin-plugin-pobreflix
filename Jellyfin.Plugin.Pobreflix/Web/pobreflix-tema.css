@@ -1036,13 +1036,16 @@ header.MuiAppBar-root [aria-controls="app-user-menu"] { position: relative; }
 .pf-acm b:empty { display: none; }
 
 /* ===== menu do usuario: caixa escura, icones de contorno e Sair separado por uma linha ===== */
-#app-user-menu .MuiPaper-root { box-sizing: border-box; min-width: 250px; max-width: calc(100vw - 24px); margin-top: 8px; border: 1px solid rgba(255,255,255,.04); border-radius: 12px; background: #232323 !important; box-shadow: 0 2px 8px rgba(0,0,0,.4) !important; color: #fff; }
+html.pf-escolhendo, html.pf-escolhendo body { overflow: hidden !important; }
+#app-user-menu .MuiPaper-root { box-sizing: border-box; min-width: min(250px, calc(100vw - 24px)); max-width: calc(100vw - 24px); margin-top: 8px; border: 1px solid rgba(255,255,255,.04); border-radius: 12px; background: #232323 !important; box-shadow: 0 2px 8px rgba(0,0,0,.4) !important; color: #fff; }
 #app-user-menu .MuiMenu-list { padding: 4px; }
+/* preso na borda direita: letra grande no celular ou item que entra depois faz a caixa crescer para a esquerda */
+@media (max-width: 899.95px) { #app-user-menu .MuiPaper-root { left: auto !important; right: calc(12px + env(safe-area-inset-right, 0px)) !important; } }
 #app-user-menu hr { display: none; }
-#app-user-menu [role="menuitem"] { box-sizing: border-box; min-height: 48px; margin: 0 0 4px; padding: 8px 12px; border-radius: 8px; color: #fff; font-size: 16px; line-height: 24px; }
+#app-user-menu [role="menuitem"] { box-sizing: border-box; min-height: 48px; margin: 0 0 4px; padding: 8px 12px; border-radius: 8px; color: #fff; font-size: 16px; line-height: 24px; white-space: normal; overflow-wrap: anywhere; }
 #app-user-menu [role="menuitem"]:last-child { margin-bottom: 0; }
 #app-user-menu [role="menuitem"]:is(:hover, .Mui-focusVisible) { background: rgba(128,128,128,.4); }
-#app-user-menu .MuiListItemText-root { margin: 0; }
+#app-user-menu .MuiListItemText-root { min-width: 0; margin: 0; }
 #app-user-menu .MuiListItemText-primary { font-size: inherit; line-height: inherit; }
 #app-user-menu :is(.MuiListItemIcon-root, .pf-aci) { flex: none; min-width: 0; margin-right: 12px; color: rgba(255,255,255,.7); }
 #app-user-menu :is(.MuiListItemIcon-root, .pf-aci) svg { width: 24px; height: 24px; }
@@ -1071,4 +1074,16 @@ html:has(#app-user-menu:not(.MuiModal-hidden)) header.MuiAppBar-root .MuiToolbar
   .pf-pn-bts:has(.pf-pn-baixar) { flex-wrap: wrap; }
   .pf-painel .pf-pn-bts .pf-pn-baixar { order: 9; flex: 1 0 100% !important; box-sizing: border-box; width: 100% !important; height: 38px !important; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0 !important; border-radius: 4px !important; background: rgba(128,128,128,.35) !important; color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; }
   .pf-pn-baixar span { display: inline; }
+}
+
+/* ===== pagina Perfil: a foto como nas outras telas e, no celular, o nome e o botao cabem ao lado dela ===== */
+#userProfilePage #image { border-radius: 8px !important; }
+@media (max-width: 899.95px) {
+  #userProfilePage .readOnlyContent { gap: 16px; padding: 0 !important; }
+  #userProfilePage .imagePlaceHolder { flex: none; }
+  #userProfilePage #image { width: 104px !important; height: 104px !important; }
+  #userProfilePage .imagePlaceHolder + div { flex: 1; min-width: 0; align-items: flex-start !important; gap: 10px; margin: 0 !important; }
+  #userProfilePage .imagePlaceHolder + div br { display: none; }
+  #userProfilePage .username { max-width: 100%; font-size: 22px !important; line-height: 1.2; overflow-wrap: anywhere; }
+  #userProfilePage .imagePlaceHolder + div button { max-width: 100%; margin: 0; }
 }
