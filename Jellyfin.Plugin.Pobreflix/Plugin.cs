@@ -1,6 +1,8 @@
+using Jellyfin.Data.Events.Users;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller;
+using MediaBrowser.Controller.Events;
 using MediaBrowser.Controller.Plugins;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
@@ -26,6 +28,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Mostra uma vez, em cada aparelho, o aviso para instalar o site como aplicativo.</summary>
     public bool SugerirApp { get; set; } = true;
+
+    /// <summary>Fotos de perfil prontas: sorteia para quem está sem foto e quem é novo escolhe no primeiro acesso.</summary>
+    public bool SugerirFoto { get; set; }
 
     /// <summary>Endereço do Seerr/Jellyseerr. Vazio esconde o botão Pedidos.</summary>
     public string PedidosUrl { get; set; } = string.Empty;
@@ -110,6 +115,9 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Sagas>();
         serviceCollection.AddSingleton<Marca>();
         serviceCollection.AddSingleton<Acesso>();
+        serviceCollection.AddSingleton<Fotos>();
+        serviceCollection.AddScoped<IEventConsumer<UserCreatedEventArgs>, ContaNova>();
+        serviceCollection.AddHostedService(s => s.GetRequiredService<Fotos>());
         serviceCollection.AddHostedService<Observador>();
         serviceCollection.AddHostedService<UniaoAutomatica>();
     }

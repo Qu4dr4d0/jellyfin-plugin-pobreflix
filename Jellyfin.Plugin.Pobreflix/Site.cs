@@ -122,6 +122,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             logo = marca.ProporcaoLogo,
             icone = marca.TemIcone,
             app = cfg.SugerirApp,
+            foto = cfg.SugerirFoto,
             pedidos = valido ? uri!.AbsoluteUri.TrimEnd('/') : string.Empty,
             login = cfg.TelaLogin,
             acesso = Acesso.Aberto,
