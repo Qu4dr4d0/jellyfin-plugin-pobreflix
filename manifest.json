@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.9.1.0",
+        "changelog": "Corrige o destaque em telas pequenas. No celular, a linha com gênero, ano, duração e classificação saía cortada na borda quando era comprida: agora o que não couber passa para a linha de baixo. Em janela baixa de computador e no iPad deitado, logos muito altos encolhem para caber, em vez de sair cortados em cima.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.9.1.0.zip",
+        "checksum": "7db9dd6444a979dd3b578d6626bb8f26",
+        "timestamp": "2026-12-23T04:17:33Z"
+      },
+      {
         "version": "1.9.0.0",
         "changelog": "Sua marca: nas opções do plugin dá para escolher o nome, o logo e o ícone do servidor, que aparecem no menu, na tela de login, no carregamento e na aba do navegador. O plugin não traz mais logo: sem um escolhido, aparece o nome do servidor. Aplicativo: o site instalado no computador, no Android ou no iPhone usa esse nome e esse ícone, e um aviso mostra, uma vez em cada aparelho, que dá para instalar (tem opção para desligar). O menu do topo se ajusta quando há muitas bibliotecas.",
         "targetAbi": "12.4.0.0",
