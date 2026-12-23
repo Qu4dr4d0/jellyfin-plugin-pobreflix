@@ -486,6 +486,38 @@
     L + ' .pf-pedidos a:hover{text-decoration:underline}',
     L + ' .pf-pedidos svg{width:16px;height:16px}',
     L + ' .pf-pedidos small{display:block;margin-top:6px;font-size:13px;color:rgba(255,255,255,.5)}',
+    /* pedir acesso: outra tela dentro da pagina de login; o formulario do Jellyfin so fica escondido */
+    L + ' .pf-novo{margin-top:28px;padding-top:22px;border-top:1px solid rgba(128,128,128,.25);font-size:16px;line-height:24px;text-align:center;color:rgba(255,255,255,.7)}',
+    L + ' .pf-elo{display:inline;width:auto;margin:0;padding:4px 0;border:0;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}',
+    L + ' .pf-elo:hover{text-decoration:underline}',
+    L + ' .pf-elo:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:2px}',
+    L + ' .pf-aviso{margin:0 0 20px;padding:14px 16px;border-radius:4px;background:#d89d31;color:#000;font-size:15px;line-height:21px}',
+    L + '.pf-pedindo > div:not(.pf-lg-topo):not(.pf-acesso){display:none!important}',
+    L + ' .pf-acesso h1{margin:0 0 8px;font-size:32px;font-weight:700;line-height:40px}',
+    L + ' .pf-acesso p{margin:0 0 24px;font-size:16px;line-height:24px;color:rgba(255,255,255,.7)}',
+    L + ' .pf-acesso p b{color:#fff;overflow-wrap:anywhere}',
+    L + ' .pf-cp{position:relative;margin:0 0 12px}',
+    L + ' .pf-cp label{position:absolute;left:16px;top:16px;font-size:16px;line-height:24px;color:rgba(255,255,255,.7);pointer-events:none;transition:top .1s,font-size .1s,line-height .1s}',
+    L + ' .pf-cp :is(input,textarea):is(:focus,:not(:placeholder-shown)) ~ label{top:6px;font-size:12px;line-height:16px}',
+    L + ' .pf-cp :is(input,textarea){display:block;box-sizing:border-box;width:100%;height:56px;margin:0;padding:24px 16px 8px;border:1px solid rgba(128,128,128,.7);border-radius:4px;background:rgba(22,22,22,.7);color:#fff;font-family:inherit;font-size:16px;line-height:24px;resize:none;appearance:none}',
+    L + ' .pf-cp textarea{height:88px}',
+    L + ' .pf-cp :is(input,textarea):focus{border-color:#fff;outline:2px solid #fff;outline-offset:2px}',
+    L + ' .pf-cp :is(input,textarea)[aria-invalid="true"]{border-color:#eb3942}',
+    L + ' .pf-cp input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #161616 inset;-webkit-text-fill-color:#fff;caret-color:#fff}',
+    L + ' .pf-cp .pf-ver{padding-right:92px}',
+    L + ' .pf-cp .pf-elo{position:absolute;right:8px;top:8px;height:40px;padding:0 8px;font-size:14px;font-weight:500;color:rgba(255,255,255,.8)}',
+    L + ' .pf-erro{margin:6px 0 0;font-size:13px;line-height:18px;color:#ff7a80}',
+    L + ' .pf-erro:empty{display:none}',
+    L + ' .pf-dica{margin:-4px 0 0;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)}',
+    L + ' .pf-bt-lg{box-sizing:border-box;display:block;width:100%;height:48px;margin:24px 0 0;padding:0 16px;border:0;border-radius:4px;background:#e50914;color:#fff;font-family:inherit;font-size:18px;font-weight:500;cursor:pointer;transition:background .2s}',
+    L + ' .pf-bt-lg:hover{background:#c11119}',
+    L + ' .pf-bt-lg:disabled{opacity:.6;cursor:default}',
+    L + ' .pf-bt-lg:focus-visible{outline:2px solid #fff;outline-offset:2px}',
+    L + ' .pf-bt-lg.g{background:rgba(128,128,128,.4)}',
+    L + ' .pf-bt-lg.g:hover{background:rgba(128,128,128,.28)}',
+    L + ' .pf-feito{text-align:center}',
+    L + ' .pf-feito svg{display:block;box-sizing:border-box;width:64px;height:64px;margin:8px auto 24px;padding:18px;border-radius:50%;background:rgba(255,255,255,.16)}',
+    L + ' .pf-feito h1:focus{outline:none}',
     L + ' .loginDisclaimerContainer:has(.loginDisclaimer:empty){display:none!important}',
     L + ' .loginDisclaimer{margin-top:36px;font-size:13px;line-height:16px;color:rgba(255,255,255,.5);text-align:left}',
     '@media (max-width:599.95px){',
@@ -529,6 +561,16 @@
         '<small>Use o mesmo usuário e senha daqui.</small>';
       ro.appendChild(pd);
     }
+    if (CFG.acesso && ro) {
+      if (!ro.querySelector('.pf-novo')) {
+        var nv = document.createElement('div');
+        nv.className = 'pf-novo';
+        nv.innerHTML = 'Ainda não tem conta? <button type="button" class="pf-elo">Pedir acesso</button>';
+        nv.querySelector('button').onclick = function () { abrirPedido(lp); };
+        ro.insertBefore(nv, ro.querySelector('.pf-pedidos'));
+      }
+      vigiarEntrada();
+    }
     var h = lp.querySelector('.manualLoginForm .sectionTitle');
     if (h && h.textContent !== 'Entrar') h.textContent = 'Entrar';
     var es = lp.querySelector('.btnForgotPassword span');
@@ -536,6 +578,173 @@
     lp.querySelectorAll('.manualLoginForm input.emby-input').forEach(function (i) {
       if (!i.hasAttribute('placeholder')) i.setAttribute('placeholder', ' ');
     });
+  }
+
+  /* ---------- pedir acesso ----------
+     A pessoa escolhe usuario e senha; a conta so e criada quando um administrador aprova. */
+  var FALHAS_PEDIDO = {
+    nome: 'Esse nome não está disponível. Escolha outro.',
+    cheio: 'Há muitos pedidos esperando. Tente de novo mais tarde.',
+    espere: 'Muitas tentativas seguidas. Tente de novo daqui a uma hora.',
+    fechado: 'Os pedidos de acesso estão fechados no momento.',
+    invalido: 'Confira os dados e tente de novo.'
+  };
+  function enviarAcesso(rota, dados) {
+    var A = window.ApiClient;
+    return A.ajax({ type: 'POST', url: A.getUrl('Pobreflix/Acesso' + rota), contentType: 'application/json', dataType: 'json', data: JSON.stringify(dados) })
+      .then(function (r) { return r.Resultado; });
+  }
+  function avisoLogin(lp, texto) {
+    var f = lp.querySelector('.manualLoginForm'), a = lp.querySelector('.pf-aviso');
+    if (a) a.remove();
+    if (!texto || !f) return;
+    a = document.createElement('div');
+    a.className = 'pf-aviso'; a.setAttribute('role', 'alert'); a.textContent = texto;
+    var t = f.querySelector('.sectionTitle');
+    if (t) t.after(a); else f.prepend(a);
+  }
+
+  /* quem tenta entrar antes da resposta ve que o pedido ainda espera, em vez de "senha errada" */
+  function vigiarEntrada() {
+    var A = window.ApiClient;
+    if (!A || A.pfEntrada || !A.authenticateUserByName) return;
+    A.pfEntrada = true;
+    var original = A.authenticateUserByName;
+    A.authenticateUserByName = function (nome, senha) {
+      var lp = document.querySelector('#loginPage.pf-lg');
+      if (lp) avisoLogin(lp, '');
+      return original.apply(A, arguments).catch(function (erro) {
+        if (!lp || !erro || erro.status !== 401 || !nome || !senha) throw erro;
+        return enviarAcesso('/Situacao', { Nome: nome, Senha: senha }).catch(function () { return ''; }).then(function (r) {
+          if (r !== 'esperando') throw erro;
+          avisoLogin(lp, 'Seu pedido ainda está esperando aprovação. Tente de novo mais tarde.');
+          var s = lp.querySelector('#txtManualPassword'); if (s) s.value = '';
+          if (window.Dashboard && window.Dashboard.hideLoadingMsg) window.Dashboard.hideLoadingMsg();
+          return new Promise(function () {});   /* o aviso ja explicou: o Jellyfin nao mostra o dele */
+        });
+      });
+    };
+  }
+
+  var pedidoHist = false;
+  function fecharPedido(modo, nome) {
+    var lp = document.querySelector('#loginPage.pf-pedindo');
+    if (lp) {
+      lp.classList.remove('pf-pedindo');
+      var p = lp.querySelector('.pf-acesso'); if (p) p.remove();
+      lp.scrollTop = 0; window.scrollTo(0, 0);
+      var i = nome && lp.querySelector('#txtManualName'); if (i) i.value = nome;
+    }
+    if (pedidoHist) { pedidoHist = false; if (modo !== 'voltou') { esperandoPop = function () {}; history.back(); } }
+  }
+
+  function abrirPedido(lp) {
+    if (lp.classList.contains('pf-pedindo')) return;
+    avisoLogin(lp, '');
+    var c = document.createElement('div');
+    c.className = 'pf-acesso';
+    var campo = function (id, rotulo, extra, tag) {
+      return '<div class="pf-cp"><' + (tag || 'input') + ' id="pf-ac-' + id + '" placeholder=" " aria-describedby="pf-er-' + id + '" ' + extra + '>' + (tag ? '</' + tag + '>' : '') +
+        '<label for="pf-ac-' + id + '">' + rotulo + '</label>' + (id === 'senha' ? '<button type="button" class="pf-elo" aria-pressed="false">Mostrar</button>' : '') +
+        '<div class="pf-erro" id="pf-er-' + id + '" role="alert"></div></div>';
+    };
+    c.innerHTML = '<h1>Pedir acesso</h1><p>Preencha e espere a aprovação de quem cuida do ' + esc(CFG.nome) + '.</p><form novalidate>' +
+      campo('nome', 'Usuário', 'type="text" maxlength="40" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"') +
+      campo('senha', 'Senha', 'type="password" class="pf-ver" maxlength="128" autocomplete="new-password"') +
+      campo('repete', 'Repita a senha', 'type="password" maxlength="128" autocomplete="new-password"') +
+      campo('quem', 'Quem é você?', 'maxlength="200"', 'textarea') +
+      '<div class="pf-dica">Escreva algo que ajude a reconhecer você.</div>' +
+      '<button type="submit" class="pf-bt-lg">Enviar pedido</button><div class="pf-erro" id="pf-er-geral" role="alert" style="text-align:center;margin-top:12px"></div></form>' +
+      '<div class="pf-novo">Já tem conta? <button type="button" class="pf-elo">Entrar</button></div>';
+    var el = function (id) { return c.querySelector('#pf-ac-' + id); };
+    var erro = function (id, t) {
+      c.querySelector('#pf-er-' + id).textContent = t || '';
+      if (el(id)) el(id).setAttribute('aria-invalid', t ? 'true' : 'false');
+    };
+    c.querySelector('.pf-cp .pf-elo').onclick = function () {
+      var v = el('senha').type === 'password';
+      el('senha').type = el('repete').type = v ? 'text' : 'password';
+      this.textContent = v ? 'Esconder' : 'Mostrar'; this.setAttribute('aria-pressed', v);
+    };
+    c.querySelector('.pf-novo .pf-elo').onclick = function () { fecharPedido(); };
+    ['nome', 'senha', 'repete', 'quem'].forEach(function (id) { el(id).addEventListener('input', function () { erro(id); erro('geral'); }); });
+    c.querySelector('form').onsubmit = function (e) {
+      e.preventDefault();
+      var nome = el('nome').value.trim(), senha = el('senha').value, quem = el('quem').value.trim(), bt = c.querySelector('.pf-bt-lg');
+      if (bt.disabled) return;
+      erro('geral');
+      erro('nome', nome.length < 2 ? 'Escolha um nome de usuário.' : /^[\p{L}\p{M}\p{N}_ \-'.@+]+$/u.test(nome) ? '' : 'Use só letras, números, espaço, ponto, traço e sublinhado.');
+      erro('senha', senha.length < 6 ? 'A senha precisa ter pelo menos 6 caracteres.' : '');
+      erro('repete', el('repete').value !== senha ? 'As senhas estão diferentes.' : '');
+      erro('quem', quem.length < 3 ? 'Diga quem você é.' : '');
+      var ruim = c.querySelector('[aria-invalid="true"]');
+      if (ruim) { ruim.focus(); return; }
+      bt.disabled = true; bt.textContent = 'Enviando...';
+      enviarAcesso('', { Nome: nome, Senha: senha, Quem: quem }).catch(function (er) { console.warn('[pobreflix] pedido', er); return 'falhou'; }).then(function (r) {
+        if (!c.isConnected) return;
+        if (r === 'ok') { pedidoEnviado(c, nome); return; }
+        bt.disabled = false; bt.textContent = 'Enviar pedido';
+        erro(r === 'nome' ? 'nome' : 'geral', FALHAS_PEDIDO[r] || 'Não foi possível enviar agora. Tente de novo.');
+        if (r === 'nome') el('nome').focus();
+      });
+    };
+    lp.appendChild(c);
+    lp.classList.add('pf-pedindo');
+    lp.scrollTop = 0; window.scrollTo(0, 0);
+    try { history.pushState(history.state, '', location.href); pedidoHist = true; } catch (e) { /* sem passo no historico */ }
+    if (window.matchMedia('(hover:hover)').matches) el('nome').focus({ preventScroll: true });
+  }
+
+  function pedidoEnviado(c, nome) {
+    c.classList.add('pf-feito');
+    c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6.5V12l3.5 2.2"/></svg>' +
+      '<h1 tabindex="-1">Pedido enviado</h1><p>Agora é só esperar a aprovação. Quando for aprovado, entre com o usuário <b>' + esc(nome) + '</b> e a senha que você escolheu.</p>' +
+      '<button type="button" class="pf-bt-lg g">Voltar para Entrar</button>';
+    c.querySelector('button').onclick = function () { fecharPedido('', nome); };
+    window.scrollTo(0, 0); if (c.parentNode) c.parentNode.scrollTop = 0;
+    c.querySelector('h1').focus({ preventScroll: true });
+  }
+
+  /* ---------- pedidos de acesso esperando: numero no icone do usuario (so administradores) ---------- */
+  var acessoN = 0, acessoEm = 0, acessoAdmin = null;
+  window.addEventListener('pf-acesso', function (e) { acessoN = e.detail || 0; acessoEm = Date.now(); marcarAcesso(); });
+  function verAcesso() {
+    if (acessoAdmin === false) return;
+    if (Date.now() - acessoEm > 120000) {
+      acessoEm = Date.now();
+      var uid = ultimoUsuario, A = window.ApiClient;
+      (acessoAdmin ? Promise.resolve(true) : ehAdmin()).then(function (sim) {
+        if (uid !== ultimoUsuario) return;
+        acessoAdmin = sim;
+        return sim && A.getJSON(A.getUrl('Pobreflix/Acesso')).then(function (r) { if (uid === ultimoUsuario) { acessoN = r.Esperando.length; marcarAcesso(); } });
+      }).catch(function (e) { console.warn('[pobreflix] pedidos de acesso', e); });
+    }
+    marcarAcesso();
+  }
+  function marcarAcesso() {
+    var b = document.querySelector('header.MuiAppBar-root [aria-controls="app-user-menu"]');
+    if (b) {
+      var n = b.querySelector('.pf-acn');
+      if (!acessoN) { if (n) n.remove(); }
+      else {
+        if (!n) { n = document.createElement('span'); n.className = 'pf-acn'; b.appendChild(n); }
+        if (n.textContent !== String(acessoN)) n.textContent = acessoN;
+      }
+    }
+    var m = acessoAdmin && document.querySelector('#app-user-menu ul[role="menu"]'), it = m && m.querySelector('.pf-acm');
+    if (!m) return;
+    if (!it) {
+      var igual = m.querySelector('a[role="menuitem"]') || m.querySelector('[role="menuitem"]');
+      if (!igual) return;
+      it = document.createElement('a');
+      it.className = igual.className.replace(/\bMui-(selected|focusVisible)\b/g, '') + ' pf-acm';
+      it.setAttribute('role', 'menuitem'); it.tabIndex = -1; it.href = '#/configurationpage?name=PobreflixAcesso';
+      it.innerHTML = '<span class="pf-aci"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></span><span>Pedidos de acesso</span><b></b>';
+      it.onclick = function () { var f = document.querySelector('#app-user-menu .MuiBackdrop-root'); if (f) f.click(); };
+      igual.after(it);
+    }
+    var t = acessoN ? String(acessoN) : '';
+    if (it.lastChild.textContent !== t) it.lastChild.textContent = t;
   }
 
   /* ---------- paginas Filmes e Series no estilo Netflix ----------
@@ -1816,6 +2025,7 @@
     if (uid !== ultimoUsuario) {
       /* trocou de conta: refaz o menu (cada usuario tem suas bibliotecas) e o destaque */
       ultimoUsuario = uid;
+      acessoN = 0; acessoEm = 0; acessoAdmin = null;
       bibliotecas = null; escolha = null; heroEspera = 0; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null; sagasProm = null;
       ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas', 'pf-app'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
@@ -1839,6 +2049,7 @@
     montarPedidos();
     caberNoTopo();
     montarOpcoes();
+    try { verAcesso(); } catch (e) { console.warn('[pobreflix] pedidos de acesso', e); }
     try { montarBib(); } catch (e) { console.warn('[pobreflix] biblioteca', e); }
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
     try { marcarContinuar(); } catch (e) { console.warn('[pobreflix] continuar', e); }
@@ -2186,6 +2397,51 @@
     bts.appendChild(b);
   }
 
+  /* ---------- baixar ----------
+     CanDownload ja diz se o usuario tem permissao. Nos aplicativos quem baixa e o proprio aplicativo,
+     como no menu do Jellyfin; no navegador, o arquivo original vai para os downloads. */
+  var ICO_BAIXAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>';
+  function podeBaixar(it) {
+    if (!it || !it.CanDownload || !/^(Movie|Episode|Video|MusicVideo)$/.test(it.Type)) return false;
+    if (/Tizen|Web0S|SmartTV|SMART-TV/i.test(navigator.userAgent)) return false;
+    var n = window.NativeShell;
+    return !n || !!(n.downloadFiles || n.downloadFile);
+  }
+  function tamanho(b) {
+    if (!b) return '';
+    var gb = b / 1073741824;
+    return gb >= 1 ? gb.toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1048576)) + ' MB';
+  }
+  var baixando = false;
+  async function baixar(it) {
+    if (baixando) return;
+    baixando = true;
+    try {
+      var A = window.ApiClient;
+      await conferirIds([it.Id]);
+      if (foraDoAr(it.Id)) { avisar('Indisponível no momento. O servidor deste título está fora do ar.'); return; }
+      /* a mesma copia que o Assistir tocaria */
+      var v = await versaoParaTocar(it.Id), id = v ? v.Id : copiaQueToca(it.Id);
+      var x = await A.getItem(A.getCurrentUserId(), id);
+      if (!x.CanDownload) { avisar('Você não tem permissão para baixar este título.'); return; }
+      var fonte = (x.MediaSources || []).filter(function (m) { return m.Id === id; })[0] || (x.MediaSources || [])[0] || {};
+      var nome = x.Type === 'Episode' ? (x.SeriesName ? x.SeriesName + ' ' : '') + rotuloEp(x) : x.Name || it.Name;
+      var arq = String(fonte.Path || x.Path || '').replace(/^.*[\\/]/, '') || nome.replace(/[\\/:*?"<>|]/g, ' ') + '.' + String(fonte.Container || x.Container || 'mkv').split(',')[0];
+      var pedido = { url: A.getUrl('Items/' + id + '/Download', { ApiKey: A.accessToken() }), item: x, itemId: id, serverId: A.serverId(), title: nome, filename: arq }, n = window.NativeShell;
+      if (n && n.downloadFiles) n.downloadFiles([pedido]);
+      else if (n && n.downloadFile) n.downloadFile(pedido);
+      else {
+        var a = document.createElement('a');
+        a.href = pedido.url; a.download = arq; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      avisar('Baixando ' + nome + (fonte.Size ? ' (' + tamanho(fonte.Size) + ')' : '') + '.');
+    } catch (e) {
+      console.warn('[pobreflix] baixar', e);
+      avisar('Não foi possível baixar agora. Tente de novo.');
+    } finally { baixando = false; }
+  }
+
   /* ---------- versoes (copias do mesmo titulo, unidas pelo Jellyfin) ----------
      Automatica: a melhor qualidade que estiver no ar. A escolha da pessoa fica guardada por titulo neste aparelho;
      se a escolhida estiver fora do ar, vale a automatica. */
@@ -2527,6 +2783,7 @@
      ou nada (X, Esc, clique fora, tocar): tira o passo e so depois continua. */
   var painelHist = false, esperandoPop = null;
   window.addEventListener('popstate', function (e) {
+    if (pedidoHist && document.querySelector('#loginPage.pf-pedindo')) { e.stopImmediatePropagation(); fecharPedido('voltou'); return; }
     if (esperandoPop) { var r = esperandoPop; esperandoPop = null; e.stopImmediatePropagation(); r(); return; }
     if (menuHist && document.getElementById('pf-menuct')) { e.stopImmediatePropagation(); fecharMenuCont('voltou'); return; }
     if (painelHist && document.getElementById('pf-painel')) {
@@ -2627,7 +2884,8 @@
       '<button type="button" class="pf-pn-x" aria-label="Fechar">' + ICO_X + '</button>' +
       '<div class="pf-pn-capa">' +
       (t.Logo ? '<img class="pf-pn-logo" alt="' + nome + '" src="' + esc(img(it.Id, 'Logo', 900)) + '">' : '<h2 class="pf-pn-tit">' + nome + '</h2>') +
-      '<div class="pf-pn-bts"><button type="button" class="pf-pn-play">' + ICO.play + '<span>Assistir</span></button>' + htmlAcoes(it) + '</div>' +
+      '<div class="pf-pn-bts"><button type="button" class="pf-pn-play">' + ICO.play + '<span>Assistir</span></button>' + htmlAcoes(it) +
+      (podeBaixar(it) ? '<button type="button" class="pf-pv-bt pf-pn-baixar" aria-label="Baixar" data-dica="Baixar">' + ICO_BAIXAR + '<span>Baixar</span></button>' : '') + '</div>' +
       '</div></div>' +
       '<div class="pf-pn-corpo">' +
       '<div class="pf-pn-det"><div class="pf-pn-esq">' +
@@ -2648,6 +2906,7 @@
     var mel = ov.querySelector('.pf-pn-maisel');
     if (mel) mel.onclick = function (e) { e.preventDefault(); var s = ov.querySelector('.pf-pn-sobre'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     ligarAcoes(ov.querySelector('.pf-pn-bts'), it, pn);
+    var bx = ov.querySelector('.pf-pn-baixar'); if (bx) bx.onclick = function (e) { e.stopPropagation(); baixar(it); };
     ligarDicas(pn);
 
     /* Assistir: filme continua de onde parou; serie toca o proximo episodio */
@@ -2758,7 +3017,7 @@
     var lista = ov.querySelector('.pf-eps-lista');
     lista.innerHTML = '<div class="pf-pn-carreg"></div>';
     try {
-      var r = await A.getJSON(A.getUrl('Shows/' + serie.Id + '/Episodes', { userId: uid, seasonId: temporada.Id, fields: 'Overview' }));
+      var r = await A.getJSON(A.getUrl('Shows/' + serie.Id + '/Episodes', { userId: uid, seasonId: temporada.Id, fields: 'Overview,CanDownload' }));
       var eps = r.Items || [], admin = await ehAdmin();
       var reserva = serie.BackdropImageTags && serie.BackdropImageTags.length ? img(serie.Id, 'Backdrop', 400, 0) : '';
       lista.innerHTML = eps.map(function (e) {
@@ -2772,12 +3031,14 @@
           (pct ? '<div class="pf-ep-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '</div>' +
           '<div class="pf-ep-txt"><div class="pf-ep-top"><b>' + esc(e.Name || '') + '</b>' +
           '<div class="pf-ep-dir">' + (e.RunTimeTicks ? '<span>' + duracao(e.RunTimeTicks) + '</span>' : '') +
-          (admin ? '<button type="button" class="pf-ep-info" aria-label="Informações de mídia do episódio ' + (e.IndexNumber != null ? e.IndexNumber : '') + '" data-dica="Informações de mídia">' + ICO_PONTOS + '</button>' : '') + '</div></div>' +
+          (podeBaixar(e) ? '<button type="button" class="pf-ep-info pf-ep-bx" aria-label="Baixar o episódio ' + (e.IndexNumber != null ? e.IndexNumber : '') + '" data-dica="Baixar">' + ICO_BAIXAR + '</button>' : '') +
+          (admin ? '<button type="button" class="pf-ep-info pf-ep-mid" aria-label="Informações de mídia do episódio ' + (e.IndexNumber != null ? e.IndexNumber : '') + '" data-dica="Informações de mídia">' + ICO_PONTOS + '</button>' : '') + '</div></div>' +
           (e.Overview ? '<p>' + esc(e.Overview) + '</p>' : '') + '</div></div>';
       }).join('') || '<p class="pf-pn-vazio">Nenhum episódio nesta temporada.</p>';
       lista.querySelectorAll('.pf-ep').forEach(function (el) {
         el.onclick = function (ev) {
           var e = eps.filter(function (x) { return x.Id === el.getAttribute('data-id'); })[0];
+          if (ev.target.closest('.pf-ep-bx')) { baixar(e); return; }
           if (ev.target.closest('.pf-ep-info')) { abrirInfoMidia(e); return; }
           if (el.classList.contains('pf-semsinal')) { avisar('Indisponível no momento. O servidor deste título está fora do ar.'); return; }
           fecharPainel().then(function () { tocar(e); });

@@ -1007,3 +1007,25 @@ html.layout-tv #pf-app { display: none; }
   .pf-pn-play { flex: none; height: 42px; padding: 0 24px 0 18px; }
   .pf-pn-corpo { padding-left: 24px; padding-right: 24px; }
 }
+
+/* pedidos de acesso esperando: numero no icone do usuario e no menu dele */
+header.MuiAppBar-root [aria-controls="app-user-menu"] { position: relative; }
+.pf-acn { position: absolute; top: -2px; left: 24px; display: grid; place-items: center; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e50914; color: #fff; font: 700 11px/18px sans-serif; pointer-events: none; }
+.pf-acm { color: inherit !important; text-decoration: none !important; }
+.pf-acm .pf-aci { flex: none; display: inline-flex; min-width: 36px; }
+.pf-acm .pf-aci svg { width: 20px; height: 20px; }
+.pf-acm b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 10px; background: #e50914; color: #fff; font-size: 12px; }
+.pf-acm b:empty { display: none; }
+
+/* baixar: icone redondo; no celular em pe, botao largo abaixo do Assistir. Em cada episodio, um icone */
+.pf-pn-baixar span { display: none; }
+.pf-ep-bx + .pf-ep-mid { margin-left: -6px; }
+@media (max-width: 899.95px) {
+  .pf-ep-bx:has(+ .pf-ep-mid) { top: 46px; }
+  .pf-ep-bx + .pf-ep-mid { margin-left: 0; }
+}
+@media (max-width: 599.95px) {
+  .pf-pn-bts:has(.pf-pn-baixar) { flex-wrap: wrap; }
+  .pf-painel .pf-pn-bts .pf-pn-baixar { order: 9; flex: 1 0 100% !important; box-sizing: border-box; width: 100% !important; height: 38px !important; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0 !important; border-radius: 4px !important; background: rgba(128,128,128,.35) !important; color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; }
+  .pf-pn-baixar span { display: inline; }
+}
