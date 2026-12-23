@@ -93,7 +93,29 @@
     '#pf-hero .pf-play svg{width:22px;height:22px}',
     '#pf-hero .pf-more svg{display:none}',
     '#pf-hero .pf-tags{display:none}',
-    '}'
+    '}',
+    /* tablet em pe e celular deitado: cartao deitado, que cabe inteiro na tela */
+    '@media (min-width:600px) and (max-width:899.95px),(min-width:500px) and (max-height:500px){',
+    '#pf-hero .pf-card{aspect-ratio:auto;height:min(calc((100vw - 48px) * 2 / 3),calc(100vh - 100px));min-height:236px;border-radius:16px;background-position:center 20%}',
+    '#pf-hero .pf-card::before{background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 40%,rgba(0,0,0,0) 72%),linear-gradient(0deg,rgba(0,0,0,.65) 0%,rgba(0,0,0,0) 50%)}',
+    '#pf-hero .pf-in{left:24px;right:24px;bottom:24px;max-height:calc(100% - 40px)}',
+    '#pf-hero .pf-logo{max-width:46%;max-height:150px;margin-bottom:14px}',
+    '#pf-hero .pf-tit{font-size:36px;max-width:60%;margin-bottom:14px}',
+    '#pf-hero .pf-syn{font-size:16px;line-height:23px;width:58%;min-width:0;max-width:520px;margin:0 0 16px}',
+    '#pf-hero .pf-bts{flex-direction:row;align-self:flex-start;gap:10px}',
+    '#pf-hero .pf-bt{width:auto;height:42px;padding:0 20px 0 16px;font-size:16px}',
+    '#pf-hero .pf-more svg{display:block}',
+    '}',
+    '@media (min-width:500px) and (max-height:500px){',
+    '#pf-hero .pf-in{bottom:18px;max-height:calc(100% - 32px)}',
+    '#pf-hero .pf-logo{max-height:110px;margin-bottom:10px}',
+    '#pf-hero .pf-syn{-webkit-line-clamp:2;margin-bottom:12px}',
+    '#pf-hero .pf-tags{display:none}',
+    /* paginas Filmes, Series e generos: o titulo da pagina ocupa mais 62px em cima */
+    '#pf-hero[id$="bib"] .pf-card{height:calc(100vh - 162px);min-height:200px}',
+    '#pf-hero[id$="bib"] .pf-syn{-webkit-line-clamp:1}',
+    '}',
+    '@media (min-width:900px) and (max-height:500px){#pf-hero[id$="bib"] .pf-card{height:calc(100vh - 192px)}}'
   ].join('\n');
 
   function esc(s) {
