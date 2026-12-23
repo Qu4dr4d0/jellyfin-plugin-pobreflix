@@ -39,8 +39,8 @@ public partial class Acesso(
 
     public static bool Aberto => Plugin.Instance?.Configuration is { Ativo: true, TelaLogin: true, PedirAcesso: true } c && Escolhidas(c).Count > 0;
 
-    /* a mesma regra de nomes do Jellyfin */
-    [GeneratedRegex(@"^(?!\s)[\w\ \-'._@+]+(?<!\s)$")]
+    /* mais curta que a do Jellyfin: de 3 a 16, começa com letra, sem espaço nem acento */
+    [GeneratedRegex(@"^[a-z][a-z0-9_\-]{2,15}\z")]
     private static partial Regex NomeValido();
 
     public async Task<string> Pedir(EnvioPedido p, string origem)
@@ -50,9 +50,9 @@ public partial class Acesso(
             return "fechado";
         }
 
-        var nome = p.Nome ?? string.Empty;
+        var nome = (p.Nome ?? string.Empty).Trim().ToLowerInvariant();
         var quem = string.Join(' ', (p.Quem ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (nome.Length is < 2 or > 40 || !NomeValido().IsMatch(nome) || p.Senha is not { Length: >= 6 and <= 128 }
+        if (!NomeValido().IsMatch(nome) || p.Senha is not { Length: >= 6 and <= 128 }
             || quem.Length is < 3 or > 200 || quem.Any(char.IsControl))
         {
             return "invalido";
