@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.13.0.0",
+        "changelog": "Fotos de perfil prontas (opcional, desligado): quem está sem foto recebe uma e quem é novo escolhe a sua no primeiro acesso. Trocar foto no menu do usuário. Menu do usuário e página Perfil cabem inteiros no celular com letra grande.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.13.0.0.zip",
+        "checksum": "330037f474b41656874b2fd93b86d3d6",
+        "timestamp": "2026-12-23T21:32:35Z"
+      },
+      {
         "version": "1.12.0.0",
         "changelog": "Menu do usuário com visual novo e ícones de contorno. Episódios no celular: número junto do nome e caixa com folga dos lados. Pedir acesso mais limpo: a regra do usuário só aparece quando o nome é inválido. A página pessoal pode ser desligada do menu, e as opções do plugin ficaram mais simples.",
         "targetAbi": "12.4.0.0",
