@@ -28,6 +28,8 @@
     #PobreflixConfigPage .pfm-bts button[data-remover] { background: rgba(255,255,255,.14) !important; color: #fff !important; }
     #PobreflixConfigPage .pfm-obs { margin: .4em 0 0; color: #ffb74d; }
     #PobreflixConfigPage .pfm-obs:empty { display: none; }
+    #PobreflixConfigPage .pfm-fotos { display: flex; flex-wrap: wrap; gap: 8px; }
+    #PobreflixConfigPage .pfm-fotos img { display: block; width: 48px; height: 48px; border-radius: 6px; }
     @media (max-width: 480px) { #PobreflixConfigPage .pfm-quadro { padding: 14px 16px; gap: 16px; } #PobreflixConfigPage .pfm-itens i:last-child { display: none; } }
   </style>
   <div data-role="content">
@@ -74,6 +76,11 @@
             <input is="emby-input" type="text" id="NomePagina" label="Nome no menu (opcional)" maxlength="30" autocomplete="off">
           </div>
         </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="SugerirFoto"><span>Ativar sugestão de foto</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Quem está sem foto recebe uma na hora. Quem for novo escolhe a sua no primeiro acesso. Ninguém perde a foto que já tem.</div>
+        </div>
+        <div class="pfm-bloco pfm-fotos" id="pfmFotos" aria-hidden="true"></div>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="SugerirApp"><span>Avisar que dá para instalar como aplicativo</span></label>
           <div class="fieldDescription checkboxFieldDescription">Um aviso pequeno na tela inicial, uma vez em cada aparelho. Só aparece em endereço https e nunca dentro dos apps do Jellyfin.</div>
@@ -144,7 +151,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['PaginaPessoal', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
+      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
       var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
@@ -232,6 +239,15 @@
         if (t) { t.textContent = n; t.style.fontSize = Math.max(17, Math.min(26, 430 / n.length)) + 'px'; }
       }
 
+      /* so para ver como sao; carrega quando a opcao esta marcada */
+      function mostrarFotos() {
+        var q = el('pfmFotos'), sim = el('SugerirFoto').checked;
+        q.style.display = sim ? '' : 'none';
+        if (sim && !q.firstChild) ['feliz', 'lingua', 'apaixonado', 'oculos-escuros', 'gatinho', 'ciclope', 'vampiro', 'robozinho'].forEach(function (f) {
+          var i = new Image(); i.alt = ''; i.src = ApiClient.getUrl('Pobreflix/Fotos/' + f); q.appendChild(i);
+        });
+      }
+
       function mostrarLogo(src) {
         var q = el('pfmLogo'); q.textContent = '';
         pg.querySelector('[data-remover="logo"]').style.display = src ? '' : 'none';
@@ -295,6 +311,7 @@
       });
       ['Nome', 'NomePagina'].forEach(function (id) { el(id).addEventListener('input', mostrarNome); });
       el('PaginaPessoal').addEventListener('change', mostrarNome);
+      el('SugerirFoto').addEventListener('change', mostrarFotos);
 
       function enviarImagens() {
         return Promise.all(Object.keys(novas).map(function (tipo) {
@@ -310,6 +327,7 @@
         Promise.all([ApiClient.getPluginConfiguration(ID).then(function (c) {
           CAIXAS.forEach(function (k) { el(k).checked = !!c[k]; });
           TEXTOS.forEach(function (k) { el(k).value = c[k] || ''; });
+          mostrarFotos();
         }), carregarMarca()]).then(mostrarNome).catch(function (e) { console.warn('[pobreflix] opcoes', e); }).then(function () { Dashboard.hideLoadingMsg(); });
       });
       el('PobreflixForm').addEventListener('submit', function (e) {
