@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.11.0.0",
+        "changelog": "Pedir acesso: o nome de usuário agora segue uma regra simples: de 3 a 16 caracteres, começando com letra, só com letras sem acento, números, _ e -. Maiúsculas viram minúsculas sozinhas, a regra aparece embaixo do campo e o aviso diz o que corrigir. As contas que já existem não mudam.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.11.0.0.zip",
+        "checksum": "96194de5805d6ec554cb550523972240",
+        "timestamp": "2026-12-23T19:06:04Z"
+      },
+      {
         "version": "1.10.3.0",
         "changelog": "Números do Top 10 redesenhados: mais largos, com o pôster cobrindo a ponta, e o 10 deixa de sair achatado. Ficam iguais em qualquer aparelho.",
         "targetAbi": "12.4.0.0",

@@ -20,7 +20,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
-- Pedir acesso na tela de login, opcional: a pessoa escolhe usuário e senha, e a conta só é criada quando um administrador aprova
+- Pedir acesso na tela de login, opcional: a pessoa escolhe usuário (de 3 a 16 letras, números, _ e -) e senha, e a conta só é criada quando um administrador aprova
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
 
 Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela própria (Android TV, Roku, Swiftfin) não mudam.
