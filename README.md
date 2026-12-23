@@ -17,6 +17,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Remover de Continuar assistindo, com Desfazer
 - Busca própria: resultados enquanto digita, por título, pessoa ou gênero, com sugestões
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
+- Miniaturas ao arrastar a barra do vídeo, criadas de madrugada (opção desligada de fábrica; pula as pastas que ficam por último). Para gastar menos processador, ligue a extração só de quadros-chave em Painel > Reprodução > Trickplay
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
