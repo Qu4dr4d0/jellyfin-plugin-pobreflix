@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.9.3.0",
+        "changelog": "Painel Mais informações no celular deitado: a imagem cabe na tela, com o título e os botões por cima dela.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.9.3.0.zip",
+        "checksum": "d0c6a65e4e68cd125ae0f5c08b932232",
+        "timestamp": "2026-12-23T05:05:10Z"
+      },
+      {
         "version": "1.9.2.0",
         "changelog": "Tablet em pé e celular deitado: o destaque agora fica deitado e cabe na tela, com os botões Assistir e Mais informações lado a lado. Antes ele era mais alto que a tela e os botões só apareciam rolando. Vale para a tela inicial e para as páginas de Filmes, Séries e gêneros.",
         "targetAbi": "12.4.0.0",
