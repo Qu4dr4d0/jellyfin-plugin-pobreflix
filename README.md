@@ -10,6 +10,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Aviso Indisponível no momento quando a pasta do título está fora do ar; com outra cópia no servidor, toca por ela
 - Títulos repetidos num cartão só, com escolha da versão dos filmes (não altera arquivos; substitui o Merge Versions)
 - Informações de mídia do título e de cada episódio (só administradores)
+- Baixar filmes e episódios, para quem tem a permissão no Jellyfin
 - Fileiras temáticas que mudam todo dia: Filmes de fuga, Apocalipse zumbi, Clima de Natal...
 - Sagas para maratonar: as coleções numa fileira da tela inicial e, no painel de cada filme, os outros da mesma coleção
 - Páginas de Filmes e Séries em fileiras, com menu de gêneros
@@ -19,6 +20,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
+- Pedir acesso na tela de login, opcional: a pessoa escolhe usuário e senha, e a conta só é criada quando um administrador aprova
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
 
 Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela própria (Android TV, Roku, Swiftfin) não mudam.
@@ -49,6 +51,12 @@ O plugin não traz logo: ele entrega o visual, e a marca é sua. Em *Painel › 
 - **Nome da página pessoal**: por exemplo, Meu Cinema
 
 As imagens ficam na pasta de dados do Jellyfin (`data/pobreflix/marca`) e continuam lá quando o plugin é atualizado.
+
+## Pedidos de acesso
+
+Vem desligado. Em *Painel › Pedidos de acesso*, marque as bibliotecas e o que quem for aprovado pode fazer, e ligue *Mostrar "Pedir acesso" na tela de login*.
+
+Ninguém entra antes da aprovação: até lá existe só o pedido, guardado em `data/pobreflix/acessos.json` com a senha embaralhada como o Jellyfin faz. Contas criadas assim nunca são de administrador. Há limite de pedidos por hora e de pedidos esperando.
 
 ## Como aplicativo
 

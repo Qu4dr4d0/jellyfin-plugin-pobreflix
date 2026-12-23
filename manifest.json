@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.10.0.0",
+        "changelog": "Pedir acesso na tela de login (opcional, vem desligado): a pessoa escolhe usuário e senha, e a conta só é criada quando um administrador aprova em Painel > Pedidos de acesso, com as permissões escolhidas ali. Botão Baixar nos filmes e em cada episódio, para quem tem a permissão no Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.10.0.0.zip",
+        "checksum": "e90bd763376925c67bbe65b45b494dbe",
+        "timestamp": "2026-12-23T14:37:33Z"
+      },
+      {
         "version": "1.9.4.0",
         "changelog": "Logo depois de ligar o Jellyfin, uma pasta de rede que demora a responder não aparece mais como Indisponível por engano: o plugin tenta de novo antes de avisar.",
         "targetAbi": "12.4.0.0",
