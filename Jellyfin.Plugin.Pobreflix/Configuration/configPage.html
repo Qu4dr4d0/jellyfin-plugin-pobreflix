@@ -80,7 +80,7 @@
         </div>
         <div class="inputContainer">
           <input is="emby-input" type="url" id="PedidosUrl" label="Endereço dos Pedidos (Seerr/Jellyseerr)">
-          <div class="fieldDescription">Exemplo: https://pedidos.exemplo.com. Mostra o botão Pedidos no menu e na tela de login. Deixe vazio para esconder.</div>
+          <div class="fieldDescription">Exemplo: https://pedidos.exemplo.com. Mostra o botão Pedidos no menu. Deixe vazio para esconder.</div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Top10"><span>Fileiras do Top 10</span></label>
@@ -127,8 +127,9 @@
           <textarea is="emby-textarea" id="PastasPorUltimo" class="emby-textarea" rows="3" style="display:block;box-sizing:border-box;width:100%;margin:.3em 0;padding:.5em;font-size:inherit;font-family:inherit"></textarea>
           <div class="fieldDescription">Uma por linha, como aparecem na biblioteca. Exemplo: /mnt/outro-servidor. As cópias dessas pastas nunca são a principal quando existe outra.</div>
         </div>
-        <div class="checkboxContainer">
+        <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="TelaLogin"><span>Tela de login do Pobreflix</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Para deixar pessoas novas pedirem uma conta, abra <a is="emby-linkbutton" class="button-link" href="#/configurationpage?name=PobreflixAcesso">Pedidos de acesso</a>.</div>
         </div>
         <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Salvar</span></button>
       </form>
