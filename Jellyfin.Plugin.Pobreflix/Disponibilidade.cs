@@ -11,13 +11,11 @@ namespace Jellyfin.Plugin.Pobreflix;
 /// </summary>
 public class Disponibilidade(ILibraryManager biblioteca, IUserManager usuarios, ILogger<Disponibilidade> logger)
 {
-    private static readonly TimeSpan _validade = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan _espera = TimeSpan.FromSeconds(3);
-    private readonly object _trava = new();
+    private readonly Vigia _vigia = new(p => Ler(p, logger), () => DateTime.Now - _ligou);
+    private static readonly DateTime _ligou = System.Diagnostics.Process.GetCurrentProcess().StartTime;
     private readonly object _travaIndice = new();
     private Dictionary<string, List<Guid>>? _indice;
     private DateTime _indiceEm;
-    private readonly Dictionary<string, Checagem> _pastas = new(StringComparer.Ordinal);
 
     public async Task<IReadOnlyList<string>> ForaDoAr(IEnumerable<Guid> ids)
     {
@@ -47,7 +45,7 @@ public class Disponibilidade(ILibraryManager biblioteca, IUserManager usuarios, 
             lista.Add(id);
         }
 
-        var respostas = await Task.WhenAll(porRaiz.Select(async r => (r.Value, NoAr: await NoAr(r.Key).ConfigureAwait(false)))).ConfigureAwait(false);
+        var respostas = await Task.WhenAll(porRaiz.Select(async r => (r.Value, NoAr: await _vigia.NoAr(r.Key).ConfigureAwait(false)))).ConfigureAwait(false);
         return respostas.Where(r => !r.NoAr).SelectMany(r => r.Value).Select(i => i.ToString("N")).ToList();
     }
 
@@ -153,28 +151,7 @@ public class Disponibilidade(ILibraryManager biblioteca, IUserManager usuarios, 
         caminho.StartsWith(raiz, StringComparison.Ordinal)
         && (caminho.Length == raiz.Length || caminho[raiz.Length] is '/' or '\\');
 
-    private async Task<bool> NoAr(string pasta)
-    {
-        Checagem c;
-        lock (_trava)
-        {
-            /* enquanto uma leitura estiver presa, não abre outra: no máximo uma por pasta */
-            if (!_pastas.TryGetValue(pasta, out c!) || (c.Leitura.IsCompleted && DateTime.UtcNow - c.Em > _validade))
-            {
-                _pastas[pasta] = c = new Checagem(Task.Factory.StartNew(() => Ler(pasta), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default), DateTime.UtcNow);
-            }
-        }
-
-        var resta = _espera - (DateTime.UtcNow - c.Em);
-        if (!c.Leitura.IsCompleted && resta > TimeSpan.Zero)
-        {
-            await Task.WhenAny(c.Leitura, Task.Delay(resta)).ConfigureAwait(false);
-        }
-
-        return c.Leitura.IsCompletedSuccessfully && await c.Leitura.ConfigureAwait(false);
-    }
-
-    private bool Ler(string pasta)
+    private static bool Ler(string pasta, ILogger logger)
     {
         try
         {
@@ -186,8 +163,6 @@ public class Disponibilidade(ILibraryManager biblioteca, IUserManager usuarios, 
             return false;
         }
     }
-
-    private sealed record Checagem(Task<bool> Leitura, DateTime Em);
 }
 
 /// <summary>Fora: não tocam agora. Troca: tocam por outra cópia (id pedido, id da cópia).</summary>
