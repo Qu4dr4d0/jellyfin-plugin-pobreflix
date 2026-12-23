@@ -3,11 +3,77 @@
 <head><meta charset="utf-8"><title>Pobreflix</title></head>
 <body>
 <div id="PobreflixConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea">
+  <style>
+    #PobreflixConfigPage .pfm-bloco { margin: 0 0 1.8em; }
+    #PobreflixConfigPage .pfm-tit { display: block; margin: 0 0 .5em; }
+    #PobreflixConfigPage .pfm-quadro { box-sizing: border-box; display: flex; align-items: center; gap: 24px; min-height: 80px; padding: 14px 24px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: #0b0b0b; color: rgba(255,255,255,.7); font-size: 16px; overflow: hidden; }
+    #PobreflixConfigPage .pfm-logo { display: flex; align-items: center; min-width: 0; max-width: 240px; }
+    #PobreflixConfigPage .pfm-logo img { display: block; max-width: 100%; object-fit: contain; }
+    #PobreflixConfigPage .pfm-logo span { overflow: hidden; color: #e3262f; font-family: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif; font-weight: 700; line-height: 32px; letter-spacing: -.5px; white-space: nowrap; text-overflow: ellipsis; }
+    #PobreflixConfigPage .pfm-itens { flex: none; }
+    #PobreflixConfigPage .pfm-itens i { margin-right: 22px; font-style: normal; }
+    #PobreflixConfigPage .pfm-icones { flex-wrap: wrap; gap: 16px 32px; background: #4b515c; color: #fff; }
+    #PobreflixConfigPage .pfm-icones figure { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
+    #PobreflixConfigPage .pfm-icones img { display: block; width: 64px; height: 64px; object-fit: contain; background: #000; }
+    #PobreflixConfigPage .pfm-icones .pfm-and { border-radius: 50%; }
+    #PobreflixConfigPage .pfm-icones .pfm-ip { border-radius: 22%; }
+    #PobreflixConfigPage .pfm-aba { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 190px; height: 34px; margin: 15px 0; padding: 0 14px; border-radius: 8px 8px 0 0; background: #202124; color: #e8eaed; }
+    #PobreflixConfigPage .pfm-aba img { flex: none; width: 16px; height: 16px; background: none; }
+    #PobreflixConfigPage .pfm-aba span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #PobreflixConfigPage .pfm-bts { display: flex; flex-wrap: wrap; gap: 10px; margin: .8em 0 .3em; }
+    #PobreflixConfigPage .pfm-bts button { margin: 0; }
+    #PobreflixConfigPage .pfm-bts button[data-remover] { background: rgba(255,255,255,.14) !important; color: #fff !important; }
+    #PobreflixConfigPage .pfm-obs { margin: .4em 0 0; color: #ffb74d; }
+    #PobreflixConfigPage .pfm-obs:empty { display: none; }
+    @media (max-width: 480px) { #PobreflixConfigPage .pfm-quadro { padding: 14px 16px; gap: 16px; } #PobreflixConfigPage .pfm-itens i:last-child { display: none; } }
+  </style>
   <div data-role="content">
     <div class="content-primary">
       <h1>Pobreflix</h1>
       <p>Depois de salvar, recarregue a página (no celular, feche e abra o app) para ver a mudança.</p>
       <form id="PobreflixForm">
+        <h2>Sua marca</h2>
+        <p class="fieldDescription">O plugin não traz logo. Coloque aqui o nome e as imagens do seu servidor: aparecem no menu, na tela de login, na aba do navegador e no aplicativo.</p>
+        <div class="inputContainer">
+          <input is="emby-input" type="text" id="Nome" label="Nome" maxlength="40" autocomplete="off">
+          <div class="fieldDescription">Vazio usa o nome do servidor<span id="pfmServidor"></span>.</div>
+        </div>
+        <div class="pfm-bloco">
+          <span class="pfm-tit">Logo</span>
+          <div class="pfm-quadro"><span class="pfm-logo" id="pfmLogo"></span><span class="pfm-itens"><i>Início</i><i>Filmes</i><i>Séries</i></span></div>
+          <div class="pfm-bts">
+            <button is="emby-button" type="button" class="raised emby-button" data-escolher="logo"><span>Escolher logo</span></button>
+            <button is="emby-button" type="button" class="raised emby-button" data-remover="logo"><span>Remover</span></button>
+          </div>
+          <div class="fieldDescription">PNG, SVG, WebP ou JPG, de preferência com fundo transparente. Sem logo, aparece o nome.</div>
+          <p class="pfm-obs" id="pfmObsLogo" role="status"></p>
+          <input type="file" id="pfmArqLogo" accept="image/png,image/svg+xml,image/webp,image/jpeg,.svg" hidden>
+        </div>
+        <div class="pfm-bloco">
+          <span class="pfm-tit">Ícone</span>
+          <div class="pfm-quadro pfm-icones">
+            <figure><img alt="" class="pfm-and" id="pfmAnd"><figcaption>Android</figcaption></figure>
+            <figure><img alt="" class="pfm-ip" id="pfmIp"><figcaption>iPhone</figcaption></figure>
+            <figure><span class="pfm-aba"><img alt="" id="pfmAba"><span id="pfmAbaNome"></span></span><figcaption>Navegador</figcaption></figure>
+          </div>
+          <div class="pfm-bts">
+            <button is="emby-button" type="button" class="raised emby-button" data-escolher="icone"><span>Escolher ícone</span></button>
+            <button is="emby-button" type="button" class="raised emby-button" data-remover="icone"><span>Remover</span></button>
+          </div>
+          <div class="fieldDescription">Imagem quadrada, de 512 pixels ou mais. Sem ícone, fica o do Jellyfin.</div>
+          <p class="pfm-obs" id="pfmObsIcone" role="status"></p>
+          <input type="file" id="pfmArqIcone" accept="image/png,image/svg+xml,image/webp,image/jpeg,.svg" hidden>
+        </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="text" id="NomePagina" label="Nome da página pessoal" maxlength="30" autocomplete="off">
+          <div class="fieldDescription">A página do menu com Continuar assistindo, Minha lista e curtidos. Vazio usa "Meu" e o nome acima ou, sem um nome escolhido, "Meu espaço".</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="SugerirApp"><span>Avisar que dá para instalar como aplicativo</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Um aviso pequeno na tela inicial, uma vez em cada aparelho. Só aparece em endereço https e nunca dentro dos apps do Jellyfin.</div>
+        </div>
+
+        <h2>Visual</h2>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Ativo"><span>Visual Pobreflix ligado</span></label>
           <div class="fieldDescription checkboxFieldDescription">Desmarque para voltar ao visual normal do Jellyfin sem desinstalar.</div>
@@ -71,25 +137,181 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
+      var CAIXAS = ['SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
+      var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo'];
       var pg = document.querySelector('#PobreflixConfigPage');
-      pg.addEventListener('pageshow', function () {
-        Dashboard.showLoadingMsg();
-        ApiClient.getPluginConfiguration(ID).then(function (c) {
-          CAIXAS.forEach(function (k) { pg.querySelector('#' + k).checked = !!c[k]; });
-          pg.querySelector('#PedidosUrl').value = c.PedidosUrl || '';
-          pg.querySelector('#PastasPorUltimo').value = c.PastasPorUltimo || '';
-          Dashboard.hideLoadingMsg();
+      function el(id) { return pg.querySelector('#' + id); }
+
+      /* ---------- sua marca ----------
+         A imagem escolhida vira PNG aqui no navegador (o servidor so aceita PNG) e so e enviada no Salvar.
+         novas: PNG em base64 = trocar, null = remover, ausente = deixar como esta. */
+      var estado = { NomePadrao: '', Logo: false, Icone: false, Versao: '' }, novas = {};
+
+      function tela(l, a) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(l)); c.height = Math.max(1, Math.round(a)); return c; }
+      function pontos(c) { return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }
+      function temTransparencia(c) { for (var d = pontos(c), i = 3; i < d.length; i += 4) if (d[i] < 250) return true; return false; }
+      function endereco(peca) { return ApiClient.getUrl('Pobreflix/Marca/' + peca, { v: estado.Versao }); }
+
+      /* SVG sem largura e altura nao desenha em todos os navegadores: usa as medidas do viewBox */
+      function svgComMedidas(texto) {
+        var doc = new DOMParser().parseFromString(texto, 'image/svg+xml'), s = doc.documentElement;
+        var vb = (s.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+        var l = vb[2] || parseFloat(s.getAttribute('width')), a = vb[3] || parseFloat(s.getAttribute('height'));
+        if (s.nodeName.toLowerCase() !== 'svg' || !(l > 0 && a > 0)) throw new Error('SVG sem medidas');
+        var e = 2400 / Math.max(l, a);
+        if (vb.length !== 4) s.setAttribute('viewBox', '0 0 ' + l + ' ' + a);
+        s.setAttribute('width', l * e); s.setAttribute('height', a * e);
+        return new Blob([new XMLSerializer().serializeToString(doc)], { type: 'image/svg+xml' });
+      }
+
+      function abrir(arq) {
+        var svg = arq.type === 'image/svg+xml' || /\.svg$/i.test(arq.name);
+        return (svg ? arq.text().then(svgComMedidas) : Promise.resolve(arq)).then(function (b) {
+          return new Promise(function (ok, erro) {
+            var u = URL.createObjectURL(b), im = new Image();
+            im.onload = function () { ok(im); };
+            im.onerror = function () { URL.revokeObjectURL(u); erro(new Error('não abre')); };
+            im.src = u;
+          });
+        });
+      }
+
+      /* tira as bordas transparentes, para o logo ficar do tamanho certo no menu */
+      function fazerLogo(im) {
+        var e = Math.min(1, 2400 / im.naturalWidth, 1600 / im.naturalHeight), c = tela(im.naturalWidth * e, im.naturalHeight * e);
+        c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, c.width, c.height);
+        var d = pontos(c), x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+        for (var y = 0, i = 3; y < c.height; y++) for (var x = 0; x < c.width; x++, i += 4) if (d[i] > 8) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y;
+        }
+        if (x1 < 0) throw new Error('vazia');
+        var l = x1 - x0 + 1, a = y1 - y0 + 1, f = Math.min(1, 1200 / l, 400 / a), s = tela(l * f, a * f), g = s.getContext('2d', { willReadFrequently: true });
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(c, x0, y0, l, a, 0, 0, s.width, s.height);
+        return s;
+      }
+
+      /* imagem com fundo: preenche o quadrado; desenho solto: cabe inteiro */
+      function fazerIcone(im) {
+        var L = 512, c = tela(L, L), g = c.getContext('2d', { willReadFrequently: true });
+        g.imageSmoothingQuality = 'high';
+        [Math.max, Math.min].some(function (qual) {
+          var e = qual(L / im.naturalWidth, L / im.naturalHeight), l = im.naturalWidth * e, a = im.naturalHeight * e;
+          g.clearRect(0, 0, L, L);
+          g.drawImage(im, (L - l) / 2, (L - a) / 2, l, a);
+          return !temTransparencia(c);
+        });
+        return c;
+      }
+
+      /* como o servidor monta: desenho solto ganha fundo escuro e margem */
+      function comFundo(c, parte) {
+        var s = tela(192, 192), g = s.getContext('2d'), l = temTransparencia(c) ? 192 * parte : 192;
+        g.fillStyle = '#141414'; g.fillRect(0, 0, 192, 192);
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(c, (192 - l) / 2, (192 - l) / 2, l, l);
+        return s.toDataURL();
+      }
+
+      function nomeAtual() { return el('Nome').value.trim() || estado.NomePadrao; }
+
+      function mostrarNome() {
+        el('pfmAbaNome').textContent = nomeAtual();
+        var t = pg.querySelector('#pfmLogo span'), n = nomeAtual();
+        if (t) { t.textContent = n; t.style.fontSize = Math.max(17, Math.min(26, 430 / n.length)) + 'px'; }
+      }
+
+      function mostrarLogo(src) {
+        var q = el('pfmLogo'); q.textContent = '';
+        pg.querySelector('[data-remover="logo"]').style.display = src ? '' : 'none';
+        if (!src) { q.appendChild(document.createElement('span')); mostrarNome(); return; }
+        var im = new Image();
+        im.alt = 'Logo';
+        im.onload = function () {
+          /* mesma conta do pobreflix.js */
+          var r = im.naturalWidth / im.naturalHeight, a = Math.min(Math.max(Math.sqrt(2775 / r), 22), 40, 170 / r);
+          im.style.width = Math.round(a * r) + 'px'; im.style.height = Math.round(a) + 'px';
+          q.textContent = ''; q.appendChild(im);
+        };
+        im.src = src;
+      }
+
+      function mostrarIcone(and, ip, aba) {
+        pg.querySelector('[data-remover="icone"]').style.display = and ? '' : 'none';
+        el('pfmAnd').src = and || 'favicons/touchicon512.png';
+        el('pfmIp').src = ip || 'favicons/touchicon512.png';
+        el('pfmAba').src = aba || 'favicons/touchicon72.png';
+      }
+
+      function carregarMarca() {
+        return ApiClient.getJSON(ApiClient.getUrl('Pobreflix/Marca')).then(function (r) {
+          estado = r; novas = {};
+          el('pfmServidor').textContent = ' (' + r.NomePadrao + ')';
+          el('pfmObsLogo').textContent = el('pfmObsIcone').textContent = '';
+          mostrarLogo(r.Logo ? endereco('logo') : '');
+          if (r.Icone) mostrarIcone(endereco('mascara-512'), endereco('icone-180'), endereco('icone-48')); else mostrarIcone();
+          mostrarNome();
+        });
+      }
+
+      function escolheu(tipo, arq) {
+        var obs = el(tipo === 'logo' ? 'pfmObsLogo' : 'pfmObsIcone');
+        obs.textContent = '';
+        return abrir(arq).then(function (im) {
+          var c = tipo === 'logo' ? fazerLogo(im) : fazerIcone(im), url = c.toDataURL('image/png');
+          novas[tipo] = url.split(',')[1];
+          if (tipo === 'logo') {
+            mostrarLogo(url);
+            if (!temTransparencia(c)) obs.textContent = 'Esse logo tem fundo. Com fundo transparente ele combina melhor com o menu.';
+          } else {
+            mostrarIcone(comFundo(c, .6), comFundo(c, .756), url);
+            if (Math.min(im.naturalWidth, im.naturalHeight) < 192) obs.textContent = 'Imagem pequena: o ícone vai ficar sem nitidez.';
+          }
+        }).catch(function (e) {
+          console.warn('[pobreflix] imagem', e);
+          obs.textContent = 'Não foi possível abrir essa imagem. Tente em PNG, SVG, WebP ou JPG.';
+        });
+      }
+
+      [['logo', 'pfmArqLogo'], ['icone', 'pfmArqIcone']].forEach(function (p) {
+        pg.querySelector('[data-escolher="' + p[0] + '"]').addEventListener('click', function () { el(p[1]).click(); });
+        el(p[1]).addEventListener('change', function () { if (this.files[0]) escolheu(p[0], this.files[0]); this.value = ''; });
+        pg.querySelector('[data-remover="' + p[0] + '"]').addEventListener('click', function () {
+          novas[p[0]] = null;
+          el(p[0] === 'logo' ? 'pfmObsLogo' : 'pfmObsIcone').textContent = '';
+          if (p[0] === 'logo') mostrarLogo(''); else mostrarIcone();
         });
       });
-      pg.querySelector('#PobreflixForm').addEventListener('submit', function (e) {
+      el('Nome').addEventListener('input', mostrarNome);
+
+      function enviarImagens() {
+        return Promise.all(Object.keys(novas).map(function (tipo) {
+          var url = ApiClient.getUrl('Pobreflix/Marca/' + tipo);
+          return ApiClient.ajax(novas[tipo]
+            ? { type: 'POST', url: url, contentType: 'application/json', data: JSON.stringify({ Png: novas[tipo] }) }
+            : { type: 'DELETE', url: url });
+        }));
+      }
+
+      pg.addEventListener('pageshow', function () {
+        Dashboard.showLoadingMsg();
+        Promise.all([ApiClient.getPluginConfiguration(ID).then(function (c) {
+          CAIXAS.forEach(function (k) { el(k).checked = !!c[k]; });
+          TEXTOS.forEach(function (k) { el(k).value = c[k] || ''; });
+        }), carregarMarca()]).then(mostrarNome).catch(function (e) { console.warn('[pobreflix] opcoes', e); }).then(function () { Dashboard.hideLoadingMsg(); });
+      });
+      el('PobreflixForm').addEventListener('submit', function (e) {
         e.preventDefault();
         Dashboard.showLoadingMsg();
-        ApiClient.getPluginConfiguration(ID).then(function (c) {
-          CAIXAS.forEach(function (k) { c[k] = pg.querySelector('#' + k).checked; });
-          c.PedidosUrl = pg.querySelector('#PedidosUrl').value.trim();
-          c.PastasPorUltimo = pg.querySelector('#PastasPorUltimo').value.trim();
-          ApiClient.updatePluginConfiguration(ID, c).then(Dashboard.processPluginConfigurationUpdateResult);
+        enviarImagens().then(function () { return ApiClient.getPluginConfiguration(ID); }).then(function (c) {
+          CAIXAS.forEach(function (k) { c[k] = el(k).checked; });
+          TEXTOS.forEach(function (k) { c[k] = el(k).value.trim(); });
+          return ApiClient.updatePluginConfiguration(ID, c);
+        }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); return carregarMarca(); }).catch(function (er) {
+          console.warn('[pobreflix] salvar', er);
+          Dashboard.hideLoadingMsg();
+          el('pfmObsLogo').textContent = 'Não foi possível salvar. Tente de novo.';
+          el('pfmObsLogo').scrollIntoView({ block: 'center' });
         });
         return false;
       });
