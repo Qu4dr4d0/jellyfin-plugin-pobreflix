@@ -70,7 +70,9 @@ public class Versoes(
 
         try
         {
-            var porUltimo = Pastas(cfg.PastasPorUltimo);
+            var porUltimo = (cfg.PastasPorUltimo ?? string.Empty)
+                .Split(['\n', '\r', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(p => p.TrimEnd('/', '\\')).Where(p => p.Length > 0).ToList();
             var bibliotecas = biblioteca.GetVirtualFolders()
                 .SelectMany(v => (v.Locations ?? []).Select(l => (Raiz: l.TrimEnd('/', '\\'), Nome: v.ItemId ?? v.Name ?? string.Empty)))
                 .Where(b => b.Raiz.Length > 0).OrderByDescending(b => b.Raiz.Length).ToList();
@@ -113,11 +115,7 @@ public class Versoes(
         }
     }
 
-    internal static List<string> Pastas(string? texto) => (texto ?? string.Empty)
-        .Split(['\n', '\r', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Select(p => p.TrimEnd('/', '\\')).Where(p => p.Length > 0).ToList();
-
-    internal static bool Dentro(string caminho, string raiz) =>
+    private static bool Dentro(string caminho, string raiz) =>
         caminho.StartsWith(raiz, StringComparison.Ordinal) && (caminho.Length == raiz.Length || caminho[raiz.Length] is '/' or '\\');
 
     private static string? Numero(BaseItem i)
