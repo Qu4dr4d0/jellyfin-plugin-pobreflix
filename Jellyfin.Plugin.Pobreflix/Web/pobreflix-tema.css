@@ -744,7 +744,7 @@ header.MuiAppBar-root .MuiStack-root > a.pf-ped { order: 2; }
 .homeSectionsContainer .pf-top10 .card.pf-t10 .cardPadder { padding-bottom: 71.2% !important; background: none !important; }
 .homeSectionsContainer .pf-top10 .card.pf-t10 .cardImageContainer { position: absolute !important; left: 50% !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: auto !important; height: auto !important; background-position: center !important; border-radius: 4px var(--pf-rad) var(--pf-rad) 4px !important; overflow: hidden !important; }
 .pf-t10-n { position: absolute; left: 0; top: 0; width: 50%; height: 100%; overflow: hidden; pointer-events: none; }
-.pf-t10-n text { font-family: Arial, Helvetica, "Liberation Sans", Roboto, sans-serif; font-weight: 700; font-size: 193px; fill: none; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.pf-t10-n path { fill: none; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pf-t10-selo { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 3px 8px; border-radius: 2px 2px 0 0; background: #e50914; color: #fff; font-size: 13px; font-weight: 700; line-height: 17px; white-space: nowrap; }
 @media (max-width: 599.95px) {
   .homeSectionsContainer .pf-top10 .card.pf-t10 { width: calc(var(--pf-w) * 1.35) !important; }

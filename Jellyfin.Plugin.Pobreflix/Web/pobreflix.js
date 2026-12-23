@@ -1197,6 +1197,22 @@
     return top10;
   }
 
+  /* numeros do Top 10: desenho proprio, 100x142, largos de proposito (o poster cobre a ponta direita).
+     Em caminhos, e nao em letra, para sairem iguais em qualquer aparelho. */
+  function elipse(cx, cy, rx, ry) { return 'M' + (cx - rx) + ' ' + cy + 'a' + rx + ' ' + ry + ' 0 1 0 ' + 2 * rx + ' 0a' + rx + ' ' + ry + ' 0 1 0 ' + -2 * rx + ' 0Z'; }
+  var NUM_T10 = [
+    'M47 14 88 2H102V140H64V40L47 46Z',
+    'M27 46C28 19 48 2 79 2C110 2 131 18 131 45C131 62 122 75 106 88L75 112H133V140H28V112L82 68C91 61 96 56 96 47C96 37 90 31 79 31C68 31 62 36 61 46Z',
+    'M26 41C27 16 47 2 77 2C108 2 128 16 128 38C128 53 120 63 106 69C123 75 132 86 132 102C132 126 110 140 77 140C46 140 26 127 25 103H61C62 110 68 113 77 113C89 113 96 109 96 100C96 90 89 86 77 86H61V57H77C88 57 94 52 94 43C94 34 88 29 77 29C68 29 62 33 61 41Z',
+    'M70 2H122V84H142V112H122V140H87V112H23V84ZM87 40 57 84H87Z',
+    'M34 2H126V31H64L62 52C68 48 76 46 86 46C115 46 134 64 134 92C134 122 111 140 78 140C47 140 27 126 25 102H61C62 109 68 112 78 112C91 112 99 106 99 93C99 81 91 74 79 74C71 74 66 76 62 81H29Z',
+    'M56 84C57 52 67 31 88 31C95 31 100 33 103 38L131 26C122 9 107 2 84 2C45 2 22 30 22 73C22 116 44 140 79 140C112 140 134 123 134 97C134 72 116 58 93 58C76 58 63 67 56 84Z' + elipse(78.5, 93, 19.5, 20),
+    'M28 2H133V31L84 140H46L95 33H28Z',
+    'M54 69C37 63 28 53 28 38C28 15 48 2 78 2C108 2 128 15 128 38C128 53 119 63 102 69C122 75 133 86 133 102C133 127 111 140 78 140C45 140 23 127 23 102C23 86 34 75 54 69Z' + elipse(78, 42, 19, 16) + elipse(78, 98, 20.5, 16),
+    'M100 58C99 90 89 111 68 111C61 111 56 109 53 104L25 116C34 133 49 140 72 140C111 140 134 112 134 69C134 26 112 2 77 2C44 2 22 19 22 45C22 70 40 84 63 84C80 84 93 75 100 58Z' + elipse(77.5, 49, 19.5, 20),
+    /* o zero passa na frente do 1: a linha do 1 para onde ele comeca */
+    'M66 25V3H54L16 16V44L31 39V139H66V117' + elipse(108, 71, 56, 69) + elipse(108, 71, 21.5, 40)
+  ];
   function htmlCartaoTop(it, i) {
     var n = i + 1, e = escolherImagem(it, false);
     itensVistos[it.Id] = Object.assign({}, itensVistos[it.Id], it);
@@ -1205,9 +1221,9 @@
       '" data-isfolder="' + (it.IsFolder ? 'true' : 'false') + '" data-mediatype="' + (it.MediaType || '') + '"' +
       ' data-pf-img="' + esc(e.img || '') + '" data-pf-logo="' + esc(e.logo || '') + '" data-pf-tit="' + esc(e.tit ? it.Name : '') + '">' +
       '<div class="cardBox"><div class="cardScalable"><div class="cardPadder"></div>' +
-      '<svg class="pf-t10-n" viewBox="0 0 100 142" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">' +
-      '<stop offset=".35" stop-color="#9a9a9a"/><stop offset="1" stop-color="#9a9a9a" stop-opacity=".2"/></linearGradient></defs>' +
-      '<text x="' + (n === 10 ? 108 : 116) + '" y="140" text-anchor="end" stroke="url(#' + g + ')"' + (n === 10 ? ' textLength="112" lengthAdjust="spacingAndGlyphs"' : '') + '>' + n + '</text></svg>' +
+      '<svg class="pf-t10-n" viewBox="0 0 100 142" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="' + (n === 1 ? 18 : 63) + '" y1="0" x2="' + (n === 1 ? 128 : 103) + '" y2="0">' +
+      '<stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".13"/></linearGradient></defs>' +
+      '<path d="' + NUM_T10[i] + '" stroke="url(#' + g + ')"/></svg>' +
       '<a class="cardImageContainer cardContent" href="' + detalhes(it.Id) + '" aria-label="' + n + 'º: ' + esc(it.Name || '') + '" data-pf-bg="' + esc(urlImagem(it.Id, 'Primary', it.ImageTags.Primary)) + '">' +
       '</a></div></div></div>';
   }
