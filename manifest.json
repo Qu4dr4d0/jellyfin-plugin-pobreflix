@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.9.4.0",
+        "changelog": "Logo depois de ligar o Jellyfin, uma pasta de rede que demora a responder não aparece mais como Indisponível por engano: o plugin tenta de novo antes de avisar.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.9.4.0.zip",
+        "checksum": "e4c31f1c4a168a90d870ece4c7823fc9",
+        "timestamp": "2026-12-23T05:18:46Z"
+      },
+      {
         "version": "1.9.3.0",
         "changelog": "Painel Mais informações no celular deitado: a imagem cabe na tela, com o título e os botões por cima dela.",
         "targetAbi": "12.4.0.0",
