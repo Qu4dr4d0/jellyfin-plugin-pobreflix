@@ -58,6 +58,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Uma pasta por linha: cópias dentro delas nunca são a principal se houver outra.</summary>
     public string PastasPorUltimo { get; set; } = string.Empty;
+
+    /// <summary>Cria as miniaturas da barra do vídeo, menos para as pastas acima. Desligado de fábrica: usa processador e disco.</summary>
+    public bool Miniaturas { get; set; }
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
