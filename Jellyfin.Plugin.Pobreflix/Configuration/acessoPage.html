@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Pedidos de acesso</title></head>
+<body>
+<div id="PobreflixAcessoPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button,emby-checkbox">
+  <style>
+    #PobreflixAcessoPage h1 { margin-bottom: .2em; }
+    #PobreflixAcessoPage .content-primary > * { box-sizing: border-box; max-width: 54em; }
+    #PobreflixAcessoPage h2 { margin: 1.4em 0 .5em; font-size: 1.3em; }
+    #PobreflixAcessoPage h3 { margin: 1.4em 0 .7em; font-size: 1em; }
+    #PobreflixAcessoPage .pfa-n { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 24px; height: 24px; margin-left: 10px; padding: 0 7px; border-radius: 12px; background: #e50914; color: #fff; font-size: 14px; font-weight: 600; vertical-align: 4px; }
+    #PobreflixAcessoPage .pfa-n:empty { display: none; }
+    #PobreflixAcessoPage .pfa-leve { margin: 0; color: rgba(255,255,255,.65); }
+    #PobreflixAcessoPage .pfa-li { display: flex; align-items: center; gap: 10px 16px; margin: 8px 0; padding: 14px 18px; border-radius: 8px; background: rgba(255,255,255,.06); }
+    #PobreflixAcessoPage .pfa-tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    #PobreflixAcessoPage .pfa-tx b { display: block; font-size: 1.05em; }
+    #PobreflixAcessoPage .pfa-tx small { display: block; margin-top: 3px; font-size: .88em; color: rgba(255,255,255,.65); }
+    #PobreflixAcessoPage .pfa-tx i { display: block; margin-top: 4px; font-size: .92em; }
+    #PobreflixAcessoPage .pfa-et { flex: none; padding: 4px 11px; border-radius: 14px; background: rgba(216,157,49,.2); color: #f0bd5e; font-size: 13px; }
+    #PobreflixAcessoPage .pfa-et.aprovado { background: rgba(70,211,105,.17); color: #6fdc8c; }
+    #PobreflixAcessoPage .pfa-et.recusado { background: rgba(235,57,66,.18); color: #ff8a90; }
+    #PobreflixAcessoPage .pfa-ac { flex: none; display: flex; gap: 8px; }
+    #PobreflixAcessoPage .pfa-ac button { min-width: 92px; min-height: 40px; margin: 0; padding: 0 14px; border: 0; border-radius: 4px; background: rgba(255,255,255,.16); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    #PobreflixAcessoPage .pfa-ac button[data-a="Aprovar"] { background: #1a8045; }
+    #PobreflixAcessoPage .pfa-ac button:hover { filter: brightness(1.15); }
+    #PobreflixAcessoPage .pfa-ac button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #PobreflixAcessoPage .pfa-ac button:disabled { opacity: .45; cursor: default; }
+    #PobreflixAcessoPage .pfa-msg { margin: .8em 0; padding: 12px 16px; border-radius: 6px; background: rgba(216,157,49,.2); color: #f7cf86; }
+    #PobreflixAcessoPage .pfa-msg:empty { display: none; }
+    #PobreflixAcessoPage .pfa-cx { margin: 1.2em 0; padding: 4px 24px 20px; border-radius: 10px; background: rgba(255,255,255,.04); }
+    #PobreflixAcessoPage .pfa-bib { display: flex; flex-wrap: wrap; gap: 0 34px; }
+    #PobreflixAcessoPage .pfa-bib .checkboxContainer { margin-bottom: .5em; }
+    #PobreflixAcessoPage .pfa-nota { margin: 1em 0 0; padding: 12px 16px; border-radius: 6px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.75); }
+    @media (max-width: 600px) {
+      #PobreflixAcessoPage .pfa-li { flex-wrap: wrap; padding: 14px; }
+      #PobreflixAcessoPage .pfa-ac { flex: 1 0 100%; }
+      #PobreflixAcessoPage .pfa-ac button { flex: 1; }
+      #PobreflixAcessoPage .pfa-cx { padding: 2px 16px 16px; }
+    }
+  </style>
+  <div data-role="content">
+    <div class="content-primary">
+      <h1>Pedidos de acesso<span class="pfa-n" id="pfaN"></span></h1>
+      <p class="pfa-leve">Ninguém entra antes de você aprovar.</p>
+      <p class="pfa-msg" id="pfaMsg" role="status"></p>
+      <div id="pfaEsperando"></div>
+      <div id="pfaRespondidos"></div>
+
+      <form id="pfaForm">
+        <h2>Opções</h2>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="PedirAcesso"><span>Mostrar "Pedir acesso" na tela de login</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Precisa de pelo menos uma biblioteca marcada abaixo e da tela de login do Pobreflix. Desmarque para fechar os pedidos: quem já tem conta continua entrando.</div>
+        </div>
+        <div class="pfa-cx">
+          <h2 style="margin-top:.8em">Permissões de quem for aprovado</h2>
+          <p class="pfa-leve">Escolha uma vez. Vale para todos que você aprovar daqui para a frente.</p>
+          <h3>Bibliotecas que a pessoa vê</h3>
+          <div class="pfa-bib" id="pfaBib"></div>
+          <h3>O que a pessoa pode fazer</h3>
+          <div class="checkboxContainer">
+            <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="AcessoBaixar"><span>Baixar os arquivos</span></label>
+          </div>
+          <div class="checkboxContainer checkboxContainer-withDescription">
+            <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="AcessoConverter"><span>Converter o vídeo quando o aparelho não toca o original</span></label>
+            <div class="fieldDescription checkboxFieldDescription">Usa o processador do servidor. Sem isso, alguns vídeos não abrem em alguns aparelhos.</div>
+          </div>
+          <div class="checkboxContainer">
+            <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="AcessoGrupo"><span>Assistir em grupo</span></label>
+          </div>
+          <p class="pfa-nota">Ninguém aprovado por aqui vira administrador, apaga filmes ou controla o aparelho dos outros.</p>
+        </div>
+        <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Salvar</span></button>
+      </form>
+    </div>
+  </div>
+  <script type="text/javascript">
+    (function () {
+      var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
+      var CAIXAS = ['PedirAcesso', 'AcessoBaixar', 'AcessoConverter', 'AcessoGrupo'];
+      var ERROS = {
+        bibliotecas: 'Antes de aprovar, marque pelo menos uma biblioteca nas opções abaixo e salve.',
+        nome: 'Já existe um usuário com esse nome. Recuse este pedido e peça para a pessoa escolher outro.',
+        sumiu: 'Esse pedido já tinha sido respondido.'
+      };
+      var pg = document.querySelector('#PobreflixAcessoPage');
+      function el(id) { return pg.querySelector('#' + id); }
+      function cria(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e; }
+      function chave(id) { return String(id).replace(/-/g, '').toLowerCase(); }
+      function falar(t) { el('pfaMsg').textContent = t || ''; if (t) el('pfaMsg').scrollIntoView({ block: 'nearest' }); }
+
+      function quando(iso) {
+        var d = new Date(iso), h = new Date(), hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        if (d.toDateString() === h.toDateString()) return 'hoje, ' + hora;
+        h.setDate(h.getDate() - 1);
+        if (d.toDateString() === h.toDateString()) return 'ontem, ' + hora;
+        return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ', ' + hora;
+      }
+
+      /* nome e mensagem vem de desconhecidos: entram sempre como texto, nunca como html */
+      function linha(p, esperando) {
+        var li = cria('div', 'pfa-li'), tx = cria('div', 'pfa-tx');
+        tx.appendChild(cria('b', '', p.Nome));
+        tx.appendChild(cria('small', '', esperando ? 'Pediu ' + quando(p.Em) : (p.Situacao === 'aprovado' ? 'Aprovado ' : 'Recusado ') + quando(p.RespondidoEm)));
+        tx.appendChild(cria('i', '', '\u201c' + p.Quem + '\u201d'));
+        li.appendChild(tx);
+        li.appendChild(cria('span', 'pfa-et ' + p.Situacao, esperando ? 'Esperando' : p.Situacao === 'aprovado' ? 'Aprovado' : 'Recusado'));
+        if (esperando) {
+          var ac = cria('div', 'pfa-ac');
+          ['Aprovar', 'Recusar'].forEach(function (a) {
+            var b = cria('button', '', a);
+            b.type = 'button'; b.setAttribute('data-a', a); b.setAttribute('aria-label', a + ' ' + p.Nome);
+            b.onclick = function () { responder(p, a, ac); };
+            ac.appendChild(b);
+          });
+          li.appendChild(ac);
+        }
+        return li;
+      }
+
+      function mostrar(r) {
+        var e = el('pfaEsperando'), f = el('pfaRespondidos');
+        e.textContent = f.textContent = '';
+        el('pfaN').textContent = r.Esperando.length || '';
+        if (r.Esperando.length) r.Esperando.forEach(function (p) { e.appendChild(linha(p, true)); });
+        else e.appendChild(cria('p', 'pfa-nota', 'Nenhum pedido esperando.'));
+        if (r.Respondidos.length) {
+          f.appendChild(cria('h2', '', 'Respondidos'));
+          r.Respondidos.forEach(function (p) { f.appendChild(linha(p, false)); });
+        }
+        /* o numero no menu do topo acompanha */
+        window.dispatchEvent(new CustomEvent('pf-acesso', { detail: r.Esperando.length }));
+      }
+
+      function carregar() { return ApiClient.getJSON(ApiClient.getUrl('Pobreflix/Acesso')).then(mostrar); }
+
+      function responder(p, a, ac) {
+        ac.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        falar('');
+        ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Pobreflix/Acesso/' + p.Id + '/' + a), dataType: 'json' }).then(function (r) {
+          return carregar().then(function () { falar(ERROS[r.Resultado]); });
+        }).catch(function (e) {
+          console.warn('[pobreflix] pedido', e);
+          ac.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+          falar('Não foi possível responder agora. Tente de novo.');
+        });
+      }
+
+      function mostrarBibliotecas(pastas, marcadas) {
+        var c = el('pfaBib'); c.textContent = '';
+        pastas.filter(function (v) { return v.ItemId && !(v.LibraryOptions && v.LibraryOptions.Enabled === false); }).forEach(function (v) {
+          var d = cria('div', 'checkboxContainer'), l = cria('label', 'emby-checkbox-label'), i;
+          l.innerHTML = '<input is="emby-checkbox" type="checkbox"><span></span>';
+          i = l.firstChild; i.setAttribute('data-bib', chave(v.ItemId));
+          i.checked = marcadas.indexOf(chave(v.ItemId)) >= 0;
+          l.lastChild.textContent = v.Name; d.appendChild(l); c.appendChild(d);
+        });
+      }
+
+      pg.addEventListener('pageshow', function () {
+        Dashboard.showLoadingMsg();
+        falar('');
+        Promise.all([
+          Promise.all([ApiClient.getPluginConfiguration(ID), ApiClient.getVirtualFolders()]).then(function (r) {
+            CAIXAS.forEach(function (k) { el(k).checked = !!r[0][k]; });
+            mostrarBibliotecas(r[1], (r[0].AcessoBibliotecas || '').split(',').map(chave));
+          }), carregar()
+        ]).catch(function (e) {
+          console.warn('[pobreflix] acesso', e);
+          falar('Não foi possível carregar os pedidos. Recarregue a página.');
+        }).then(function () { Dashboard.hideLoadingMsg(); });
+      });
+
+      el('pfaForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var bib = [].map.call(pg.querySelectorAll('[data-bib]:checked'), function (i) { return i.getAttribute('data-bib'); });
+        if (el('PedirAcesso').checked && !bib.length) { falar('Marque pelo menos uma biblioteca para mostrar "Pedir acesso" na tela de login.'); return false; }
+        falar('');
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(ID).then(function (c) {
+          CAIXAS.forEach(function (k) { c[k] = el(k).checked; });
+          c.AcessoBibliotecas = bib.join(',');
+          return ApiClient.updatePluginConfiguration(ID, c);
+        }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); }).catch(function (er) {
+          console.warn('[pobreflix] salvar', er);
+          Dashboard.hideLoadingMsg();
+          falar('Não foi possível salvar. Tente de novo.');
+        });
+        return false;
+      });
+    })();
+  </script>
+</div>
+</body>
+</html>
