@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.9.2.0",
+        "changelog": "Tablet em pé e celular deitado: o destaque agora fica deitado e cabe na tela, com os botões Assistir e Mais informações lado a lado. Antes ele era mais alto que a tela e os botões só apareciam rolando. Vale para a tela inicial e para as páginas de Filmes, Séries e gêneros.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.9.2.0.zip",
+        "checksum": "24489ee121e3e22bc2469ebfcfa04ad2",
+        "timestamp": "2026-12-23T04:44:43Z"
+      },
+      {
         "version": "1.9.1.0",
         "changelog": "Corrige o destaque em telas pequenas. No celular, a linha com gênero, ano, duração e classificação saía cortada na borda quando era comprida: agora o que não couber passa para a linha de baixo. Em janela baixa de computador e no iPad deitado, logos muito altos encolhem para caber, em vez de sair cortados em cima.",
         "targetAbi": "12.4.0.0",
