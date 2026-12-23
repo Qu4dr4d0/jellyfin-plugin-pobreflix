@@ -995,3 +995,15 @@ html.layout-tv #pf-app { display: none; }
   #pf-app .pf-app-b button { flex: 1; }
 }
 @media (max-height: 420px) { #pf-app { gap: 10px 14px; padding: 14px 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } #pf-app button { min-height: 36px; } }
+
+/* painel de detalhes no celular deitado: imagem, logotipo e botoes cabem na tela */
+@media (min-width: 500px) and (max-height: 500px) {
+  .pf-pn-topo { aspect-ratio: auto; height: calc(100vh - 44px); min-height: 240px; padding-top: 0; background-size: cover; background-position: center 20%; }
+  .pf-pn-topo::after { inset: 0; height: auto; padding-top: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,0) 70%), linear-gradient(0deg, #181818 0%, rgba(24,24,24,.5) 28%, rgba(24,24,24,0) 60%); }
+  .pf-pn-capa { position: absolute; left: 24px; right: 24px; bottom: 18px; width: auto; margin: 0; padding: 0; }
+  .pf-pn-logo { max-width: 48%; max-height: 110px; margin-bottom: 16px; }
+  .pf-pn-tit { max-width: 60%; font-size: 32px; margin-bottom: 16px; }
+  .pf-pn-play { flex: none; height: 42px; padding: 0 24px 0 18px; }
+  .pf-pn-corpo { padding-left: 24px; padding-right: 24px; }
+}
