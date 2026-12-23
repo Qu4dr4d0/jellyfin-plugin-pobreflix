@@ -503,6 +503,7 @@
     L + ' .pf-erro{margin:6px 0 0;font-size:13px;line-height:18px;color:#ff7a80}',
     L + ' .pf-erro:empty{display:none}',
     L + ' .pf-dica{margin:-4px 0 0;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)}',
+    L + ' #pf-di-nome{margin:-6px 0 14px}',
     L + ' .pf-bt-lg{box-sizing:border-box;display:block;width:100%;height:48px;margin:24px 0 0;padding:0 16px;border:0;border-radius:4px;background:#e50914;color:#fff;font-family:inherit;font-size:18px;font-weight:500;cursor:pointer;transition:background .2s}',
     L + ' .pf-bt-lg:hover{background:#c11119}',
     L + ' .pf-bt-lg:disabled{opacity:.6;cursor:default}',
@@ -577,6 +578,15 @@
     fechado: 'Os pedidos de acesso estão fechados no momento.',
     invalido: 'Confira os dados e tente de novo.'
   };
+  /* a mesma regra do servidor: de 3 a 16, comeca com letra, sem espaco nem acento */
+  function erroNome(n) {
+    if (!n) return 'Escolha um nome de usuário.';
+    if (/\s/.test(n)) return 'Não use espaço. No lugar dele, use _';
+    if (/[^a-z0-9_\-]/.test(n)) return 'Use só letras sem acento, números, _ e -';
+    if (!/^[a-z]/.test(n)) return 'Comece com uma letra.';
+    if (n.length < 3) return 'Use pelo menos 3 caracteres.';
+    return n.length > 16 ? 'Use no máximo 16 caracteres.' : '';
+  }
   function enviarAcesso(rota, dados) {
     var A = window.ApiClient;
     return A.ajax({ type: 'POST', url: A.getUrl('Pobreflix/Acesso' + rota), contentType: 'application/json', dataType: 'json', data: JSON.stringify(dados) })
@@ -599,9 +609,10 @@
     A.pfEntrada = true;
     var original = A.authenticateUserByName;
     A.authenticateUserByName = function (nome, senha) {
+      nome = (nome || '').trim();   /* o teclado do celular deixa um espaco no fim */
       var lp = document.querySelector('#loginPage.pf-lg');
       if (lp) avisoLogin(lp, '');
-      return original.apply(A, arguments).catch(function (erro) {
+      return original.call(A, nome, senha).catch(function (erro) {
         if (!lp || !erro || erro.status !== 401 || !nome || !senha) throw erro;
         return enviarAcesso('/Situacao', { Nome: nome, Senha: senha }).catch(function () { return ''; }).then(function (r) {
           if (r !== 'esperando') throw erro;
@@ -637,7 +648,8 @@
         '<div class="pf-erro" id="pf-er-' + id + '" role="alert"></div></div>';
     };
     c.innerHTML = '<h1>Pedir acesso</h1><p>Preencha e espere a aprovação de quem cuida do ' + esc(CFG.nome) + '.</p><form novalidate>' +
-      campo('nome', 'Usuário', 'type="text" maxlength="40" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"') +
+      campo('nome', 'Usuário', 'type="text" maxlength="40" style="text-transform:lowercase" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"') +
+      '<div class="pf-dica" id="pf-di-nome">De 3 a 16 letras e números, sem espaço nem acento. Também pode usar _ e -</div>' +
       campo('senha', 'Senha', 'type="password" class="pf-ver" maxlength="128" autocomplete="new-password"') +
       campo('repete', 'Repita a senha', 'type="password" maxlength="128" autocomplete="new-password"') +
       campo('quem', 'Quem é você?', 'maxlength="200"', 'textarea') +
@@ -645,6 +657,7 @@
       '<button type="submit" class="pf-bt-lg">Enviar pedido</button><div class="pf-erro" id="pf-er-geral" role="alert" style="text-align:center;margin-top:12px"></div></form>' +
       '<div class="pf-novo">Já tem conta? <button type="button" class="pf-elo">Entrar</button></div>';
     var el = function (id) { return c.querySelector('#pf-ac-' + id); };
+    el('nome').setAttribute('aria-describedby', 'pf-er-nome pf-di-nome');
     var erro = function (id, t) {
       c.querySelector('#pf-er-' + id).textContent = t || '';
       if (el(id)) el(id).setAttribute('aria-invalid', t ? 'true' : 'false');
@@ -658,10 +671,10 @@
     ['nome', 'senha', 'repete', 'quem'].forEach(function (id) { el(id).addEventListener('input', function () { erro(id); erro('geral'); }); });
     c.querySelector('form').onsubmit = function (e) {
       e.preventDefault();
-      var nome = el('nome').value.trim(), senha = el('senha').value, quem = el('quem').value.trim(), bt = c.querySelector('.pf-bt-lg');
+      var nome = el('nome').value.trim().toLowerCase(), senha = el('senha').value, quem = el('quem').value.trim(), bt = c.querySelector('.pf-bt-lg');
       if (bt.disabled) return;
       erro('geral');
-      erro('nome', nome.length < 2 ? 'Escolha um nome de usuário.' : /^[\p{L}\p{M}\p{N}_ \-'.@+]+$/u.test(nome) ? '' : 'Use só letras, números, espaço, ponto, traço e sublinhado.');
+      erro('nome', erroNome(nome));
       erro('senha', senha.length < 6 ? 'A senha precisa ter pelo menos 6 caracteres.' : '');
       erro('repete', el('repete').value !== senha ? 'As senhas estão diferentes.' : '');
       erro('quem', quem.length < 3 ? 'Diga quem você é.' : '');
