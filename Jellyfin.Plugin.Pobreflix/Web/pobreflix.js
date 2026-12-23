@@ -46,11 +46,11 @@
 
   /* ---------- destaque ---------- */
   var CSS_HERO = [
-    '#pf-hero{position:relative;margin-top:-80px;padding:92px 53px 0;isolation:isolate}',
+    '#pf-hero{position:relative;margin-top:-80px;padding:92px var(--pf-pad) 0;isolation:isolate}',
     '#pf-hero .pf-amb{position:absolute;inset:0 0 -180px 0;z-index:-1;overflow:hidden;pointer-events:none}',
     '#pf-hero .pf-amb::before{content:"";position:absolute;inset:-120px;background:var(--pf-img) center/cover;filter:blur(90px) saturate(1.5) brightness(.55);transform:scale(1.1)}',
     '#pf-hero .pf-amb::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,20,20,0) 55%,#141414 100%)}',
-    '#pf-hero .pf-card{position:relative;border-radius:24px;overflow:hidden;height:min(calc((100vw - 106px) * 1119 / 2440),calc(100vh - 152px));min-height:420px;background:#000 var(--pf-img) center 20%/cover no-repeat;box-shadow:0 20px 60px rgba(0,0,0,.45)}',
+    '#pf-hero .pf-card{position:relative;border-radius:24px;overflow:hidden;height:min(calc((100vw - 2 * var(--pf-pad)) * 1119 / 2440),calc(100vh - 152px));min-height:420px;background:#000 var(--pf-img) center 20%/cover no-repeat;box-shadow:0 20px 60px rgba(0,0,0,.45)}',
     '#pf-hero .pf-card::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 32%,rgba(0,0,0,0) 62%),linear-gradient(0deg,rgba(0,0,0,.65) 0%,rgba(0,0,0,0) 45%)}',
     /* se faltar altura (janela baixa, logo muito alto), so o logo encolhe */
     '#pf-hero .pf-in{position:absolute;left:48px;right:48px;bottom:48px;max-height:calc(100% - 60px);display:flex;flex-direction:column;align-items:flex-start}',
@@ -73,10 +73,9 @@
     '#pf-hero .pf-tags{position:absolute;right:48px;bottom:48px;display:flex;gap:8px}',
     '#pf-hero .pf-tag{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);font-size:15px;font-weight:500;color:#fff}',
     '#pf-hero .pf-tag b{color:#e3262f;font-weight:800}',
-    '.homeSectionsContainer>#pf-hero+.verticalSection{margin-top:28px}',
     /* celular: cartao em pe (2:3), tudo empilhado, botoes da largura toda */
     '@media (max-width:899.95px){',
-    '#pf-hero{margin-top:-72px;padding:82px 24px 0}',
+    '#pf-hero{margin-top:-72px;padding:82px var(--pf-pad) 0}',
     '#pf-hero .pf-card{height:auto;aspect-ratio:2/3;min-height:0;border-radius:16px;background-position:center top}',
     '#pf-hero .pf-card::before{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 30%,rgba(0,0,0,0) 62%)}',
     '#pf-hero .pf-in{left:16px;right:16px;bottom:16px;max-height:calc(100% - 28px)}',
@@ -96,7 +95,7 @@
     '}',
     /* tablet em pe e celular deitado: cartao deitado, que cabe inteiro na tela */
     '@media (min-width:600px) and (max-width:899.95px),(min-width:500px) and (max-height:500px){',
-    '#pf-hero .pf-card{aspect-ratio:auto;height:min(calc((100vw - 48px) * 2 / 3),calc(100vh - 100px));min-height:236px;border-radius:16px;background-position:center 20%}',
+    '#pf-hero .pf-card{aspect-ratio:auto;height:min(calc((100vw - 2 * var(--pf-pad)) * 2 / 3),calc(100vh - 100px));min-height:236px;border-radius:16px;background-position:center 20%}',
     '#pf-hero .pf-card::before{background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 40%,rgba(0,0,0,0) 72%),linear-gradient(0deg,rgba(0,0,0,.65) 0%,rgba(0,0,0,0) 50%)}',
     '#pf-hero .pf-in{left:24px;right:24px;bottom:24px;max-height:calc(100% - 40px)}',
     '#pf-hero .pf-logo{max-width:46%;max-height:150px;margin-bottom:14px}',
@@ -2140,23 +2139,29 @@
     }
   }
   /* setas laterais que andam uma "pagina" de cartoes */
-  var SETA = '<svg viewBox="0 0 28 56"><path d="M8 4l16 24L8 52l-4-3 14-21L4 7z"/></svg>';
+  var SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg>';
 
   function atualizarSetas(sec) {
     var sc = sec.querySelector('.emby-scroller');
     var esq = sec.querySelector(':scope > .pf-seta.esq'), dir = sec.querySelector(':scope > .pf-seta.dir');
     if (!sc || !esq || !dir) return;
-    var top = sc.offsetTop + 8, alt = Math.max(0, sc.offsetHeight - 24);
-    [esq, dir].forEach(function (b) { b.style.top = top + 'px'; b.style.height = alt + 'px'; });
+    var um = sc.querySelector('.card');
+    var alt = um ? um.offsetHeight : sc.offsetHeight - 24, meio = sc.offsetTop + 8 + alt / 2;
+    [esq, dir].forEach(function (b) { b.style.top = Math.round(meio - 28) + 'px'; b.style.setProperty('--pf-alt', alt + 'px'); });
     var p = posicao(sc);
     esq.classList.toggle('fim', p <= 4);
-    dir.classList.toggle('fim', p >= sc.scrollWidth - sc.clientWidth - 4);
+    dir.classList.toggle('fim', p >= limite(sc) - 4);
   }
 
   /* o rolador do Jellyfin (emby-scroller) pode mover por transform, nao pela rolagem comum */
   function posicao(sc) { return sc.getScrollPosition ? sc.getScrollPosition() : sc.scrollLeft; }
+  /* movida por transform, a fileira "encolhe" o scrollWidth no tanto que ja andou: soma de volta */
+  function limite(sc) {
+    var dentro = sc.querySelector('.scrollSlider, .itemsContainer'), m = dentro ? getComputedStyle(dentro).transform : 'none';
+    return sc.scrollWidth - sc.clientWidth + (m && m !== 'none' ? Math.max(0, -new DOMMatrix(m).m41) : 0);
+  }
   function irPara(sc, p) {
-    p = Math.max(0, Math.min(p, sc.scrollWidth - sc.clientWidth));
+    p = Math.max(0, Math.min(p, limite(sc)));
     if (sc.scrollToPosition) sc.scrollToPosition(p, false); else sc.scrollTo({ left: p, behavior: 'smooth' });
   }
 
