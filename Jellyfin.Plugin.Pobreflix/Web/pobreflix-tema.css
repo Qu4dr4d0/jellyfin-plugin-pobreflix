@@ -582,6 +582,7 @@ header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::aft
 .pf-ep-txt { flex: 1; min-width: 0; }
 .pf-ep-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 16px 8px; font-size: 16px; }
 .pf-ep-top b { font-weight: 700; overflow-wrap: anywhere; }
+.pf-ep-num { display: none; font-style: normal; }
 .pf-ep-top span { flex: none; }
 .pf-ep-txt p { margin: 0; padding: 0 14px 0 16px; font-size: 14px; line-height: 20px; color: #d2d2d2;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -636,8 +637,11 @@ header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::aft
   .pf-pn-corpo section h3, .pf-pn-cab { margin-top: 32px; }
   .pf-pn-corpo section h3 { font-size: 20px; }
   .pf-tsel-bt { min-width: 150px; font-size: 15px; height: 38px; }
-  .pf-ep { flex-wrap: wrap; padding: 12px 0; min-height: 0; }
+  /* a caixa passa 12px para cada lado: a imagem segue alinhada com o resto e nao encosta na borda */
+  .pf-ep { flex-wrap: wrap; margin: 0 -12px; padding: 12px; min-height: 0; }
+  .pf-ep.atual { border-radius: 8px; }
   .pf-ep-n { display: none; }
+  .pf-ep-num { display: inline; }
   .pf-ep-img { flex-basis: 40%; }
   .pf-ep-top { flex-direction: column; gap: 2px; padding: 0 0 0 12px; font-size: 15px; }
   .pf-ep-top span { color: #bcbcbc; font-size: 13px; }
@@ -728,6 +732,7 @@ html.pf-meu-on .pf-meu-tab > :not(#pf-meu) { display: none !important; }
 @media (max-width: 899.95px) { #pf-meu { padding-top: 8px; } }
 /* barra do PC: pagina pessoal entre as bibliotecas e o Pedidos */
 header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"] { order: 1; }
+html.pf-sem-meu header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"] { display: none !important; }
 header.MuiAppBar-root .MuiStack-root > a.pf-ped { order: 2; }
 /* fileiras da pagina pessoal: mesma rolagem lateral das paginas de biblioteca */
 #pf-meu .emby-scroller.pf-rolar { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
@@ -952,7 +957,7 @@ html:has(#pf-painel) :is(.dialogContainer, .dialogBackdrop) { z-index: 1310 !imp
   .pf-indisp { top: 6px; padding: 2px 6px; font-size: 11px; line-height: 15px; }
   .pf-pn-play em { display: none; }
   .pf-ep-dir { display: block; }
-  .pf-ep-info { position: absolute; right: -8px; top: 8px; width: 40px; height: 40px; margin: 0; }
+  .pf-ep-info { position: absolute; right: 4px; top: 8px; width: 40px; height: 40px; margin: 0; }
   .pf-ep-top:has(.pf-ep-info) { padding-right: 34px; }
 }
 @media (max-width: 359.95px) { .pf-pn-bts { gap: 8px; } .pf-pn-play.pf-off { gap: 6px; padding: 0 8px; } .pf-pn-play.pf-off svg { margin: 0; } }
@@ -1026,11 +1031,35 @@ html.layout-tv #pf-app { display: none; }
 header.MuiAppBar-root [aria-controls="app-user-menu"] { position: relative; }
 .pf-acn { position: absolute; top: -2px; left: 24px; display: grid; place-items: center; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e50914; color: #fff; font: 700 11px/18px sans-serif; pointer-events: none; }
 .pf-acm { color: inherit !important; text-decoration: none !important; }
-.pf-acm .pf-aci { flex: none; display: inline-flex; min-width: 36px; }
-.pf-acm .pf-aci svg { width: 20px; height: 20px; }
-.pf-acm b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 10px; background: #e50914; color: #fff; font-size: 12px; }
+.pf-acm .pf-aci { display: inline-flex; }
+.pf-acm b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 10px; background: #e50914; color: #fff; font: 700 12px/20px sans-serif; }
 .pf-acm b:empty { display: none; }
 
+/* ===== menu do usuario: caixa escura, icones de contorno e Sair separado por uma linha ===== */
+#app-user-menu .MuiPaper-root { box-sizing: border-box; min-width: 250px; max-width: calc(100vw - 24px); margin-top: 8px; border: 1px solid rgba(255,255,255,.04); border-radius: 12px; background: #232323 !important; box-shadow: 0 2px 8px rgba(0,0,0,.4) !important; color: #fff; }
+#app-user-menu .MuiMenu-list { padding: 4px; }
+#app-user-menu hr { display: none; }
+#app-user-menu [role="menuitem"] { box-sizing: border-box; min-height: 48px; margin: 0 0 4px; padding: 8px 12px; border-radius: 8px; color: #fff; font-size: 16px; line-height: 24px; }
+#app-user-menu [role="menuitem"]:last-child { margin-bottom: 0; }
+#app-user-menu [role="menuitem"]:is(:hover, .Mui-focusVisible) { background: rgba(128,128,128,.4); }
+#app-user-menu .MuiListItemText-root { margin: 0; }
+#app-user-menu .MuiListItemText-primary { font-size: inherit; line-height: inherit; }
+#app-user-menu :is(.MuiListItemIcon-root, .pf-aci) { flex: none; min-width: 0; margin-right: 12px; color: rgba(255,255,255,.7); }
+#app-user-menu :is(.MuiListItemIcon-root, .pf-aci) svg { width: 24px; height: 24px; }
+#app-user-menu svg:is([data-testid="AccountCircleIcon"], [data-testid="SettingsIcon"], [data-testid="DashboardIcon"], [data-testid="EditIcon"], [data-testid="PhonelinkLockIcon"], [data-testid="AppSettingsAltIcon"], [data-testid="StorageIcon"], [data-testid="CloseIcon"]) { background: currentColor; -webkit-mask: var(--pf-ic) center / 24px no-repeat; mask: var(--pf-ic) center / 24px no-repeat; }
+#app-user-menu svg:is([data-testid="AccountCircleIcon"], [data-testid="SettingsIcon"], [data-testid="DashboardIcon"], [data-testid="EditIcon"], [data-testid="PhonelinkLockIcon"], [data-testid="AppSettingsAltIcon"], [data-testid="StorageIcon"], [data-testid="CloseIcon"]) > * { display: none; }
+#app-user-menu [data-testid="AccountCircleIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224.2%22%2F%3E%3Cpath%20d%3D%22M3.8%2021.2v-1.4a5%205%200%200%201%205-5h6.4a5%205%200%200%201%205%205v1.4z%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [data-testid="SettingsIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.1%204.9L10.4%202.4L13.6%202.4L13.9%204.9L15.6%205.7L17.6%204.1L19.9%206.4L18.3%208.4L19.1%2010.1L21.6%2010.4L21.6%2013.6L19.1%2013.9L18.3%2015.6L19.9%2017.6L17.6%2019.9L15.6%2018.3L13.9%2019.1L13.6%2021.6L10.4%2021.6L10.1%2019.1L8.4%2018.3L6.4%2019.9L4.1%2017.6L5.7%2015.6L4.9%2013.9L2.4%2013.6L2.4%2010.4L4.9%2010.1L5.7%208.4L4.1%206.4L6.4%204.1L8.3%205.7z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.2%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [data-testid="DashboardIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%222.9%22%20y%3D%222.9%22%20width%3D%227.4%22%20height%3D%229.6%22%20rx%3D%221.4%22%2F%3E%3Crect%20x%3D%2213.7%22%20y%3D%222.9%22%20width%3D%227.4%22%20height%3D%225.6%22%20rx%3D%221.4%22%2F%3E%3Crect%20x%3D%222.9%22%20y%3D%2215.5%22%20width%3D%227.4%22%20height%3D%225.6%22%20rx%3D%221.4%22%2F%3E%3Crect%20x%3D%2213.7%22%20y%3D%2211.5%22%20width%3D%227.4%22%20height%3D%229.6%22%20rx%3D%221.4%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [data-testid="EditIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2021l1.2-5.4L16.3%203.5a2%202%200%200%201%202.8%200l1.4%201.4a2%202%200%200%201%200%202.8L8.4%2019.8zM13.7%206.1l4.2%204.2M4.2%2015.6l4.2%204.2%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [data-testid="PhonelinkLockIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225.5%22%20y%3D%222.2%22%20width%3D%2213%22%20height%3D%2219.6%22%20rx%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M12.9%206.8l-3.4%205.4h5l-3.4%205.4%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [data-testid="AppSettingsAltIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225.5%22%20y%3D%222.2%22%20width%3D%2213%22%20height%3D%2219.6%22%20rx%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M8.8%209.2h6.4M8.8%2014.8h6.4M10.6%207.4v3.6M13.4%2013v3.6%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [data-testid="StorageIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%222.9%22%20y%3D%223.4%22%20width%3D%2218.2%22%20height%3D%227.2%22%20rx%3D%221.8%22%2F%3E%3Crect%20x%3D%222.9%22%20y%3D%2213.4%22%20width%3D%2218.2%22%20height%3D%227.2%22%20rx%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M6.6%207h.1M6.6%2017h.1M10%207h.1M10%2017h.1%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [data-testid="CloseIcon"] { --pf-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.3%22%2F%3E%3Cpath%20d%3D%22M8.6%208.6l6.8%206.8M15.4%208.6l-6.8%206.8%22%2F%3E%3C%2Fsvg%3E"); }
+#app-user-menu [role="menuitem"]:has([data-testid="LogoutIcon"]) { position: relative; margin-top: 9px; }
+#app-user-menu [role="menuitem"]:has([data-testid="LogoutIcon"])::before { content: ""; position: absolute; left: -4px; right: -4px; top: -5px; border-top: 1px solid rgba(128,128,128,.2); }
+#app-user-menu .MuiListItemIcon-root:has([data-testid="LogoutIcon"]) { display: none; }
+html:has(#app-user-menu:not(.MuiModal-hidden)) header.MuiAppBar-root .MuiToolbar-root > div:last-child [aria-controls="app-user-menu"]::after { border-top-color: transparent !important; border-bottom-color: #fff !important; margin-top: -4px !important; }
 /* baixar: icone redondo; no celular em pe, botao largo abaixo do Assistir. Em cada episodio, um icone */
 .pf-pn-baixar span { display: none; }
 .pf-ep-bx + .pf-ep-mid { margin-left: -6px; }

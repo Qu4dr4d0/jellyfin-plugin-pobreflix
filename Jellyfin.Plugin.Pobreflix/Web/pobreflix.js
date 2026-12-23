@@ -9,11 +9,11 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', marca: '', logo: 0, icone: false, app: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
+  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
 
-  /* ---------- marca de quem instalou (Plugins > Pobreflix > Sua marca) ----------
+  /* ---------- marca de quem instalou (Plugins > Pobreflix) ----------
      O plugin nao traz logo: sem um escolhido aparece o nome, e sem nome vale o do servidor. */
   function pecaMarca(p) { return BASE.replace(/web\/$/, 'Marca/') + p + '?v=' + CFG.marca; }
   function textoCss(s) { return '"' + String(s).replace(/[\\"]/g, '\\$&').replace(/[\r\n\f]+/g, ' ') + '"'; }
@@ -23,6 +23,7 @@
     return [Math.round(a * CFG.logo), Math.round(a)];
   }
   (function () {
+    document.documentElement.classList.toggle('pf-sem-meu', !CFG.pagina);
     /* nome comprido: letra menor, ate um limite */
     var letra = Math.max(17, Math.min(26, 430 / CFG.nome.length));
     var v = ['--pf-nome:' + textoCss(CFG.nome), '--pf-nome-t:' + letra.toFixed(1) + 'px', '--pf-meu:' + textoCss(CFG.meu)];
@@ -320,7 +321,7 @@
           var h = t === 'movies' ? '#/movies' + q : t === 'tvshows' ? '#/tv' + q : t === 'boxsets' ? '#/boxsets' + q
             : t === 'music' ? '#/music' + q : '#/list?parentId=' + v.Id + '&serverId=' + A.serverId();
           return { n: v.Name, h: h, id: v.Id };
-        }), [{ n: CFG.meu, h: '#/home?tab=1', id: '' }]);
+        }), CFG.pagina ? [{ n: CFG.meu, h: '#/home?tab=1', id: '' }] : []);
       }
       if (tb.querySelector(':scope > #pf-mob')) return;
       var box = document.createElement('div');
@@ -503,7 +504,8 @@
     L + ' .pf-erro{margin:6px 0 0;font-size:13px;line-height:18px;color:#ff7a80}',
     L + ' .pf-erro:empty{display:none}',
     L + ' .pf-dica{margin:-4px 0 0;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)}',
-    L + ' #pf-di-nome{margin:-6px 0 14px}',
+    L + ' #pf-di-nome{display:none;margin:-6px 0 14px}',
+    L + ' .pf-cp:has([aria-invalid="true"]) + #pf-di-nome{display:block}',
     L + ' .pf-bt-lg{box-sizing:border-box;display:block;width:100%;height:48px;margin:24px 0 0;padding:0 16px;border:0;border-radius:4px;background:#e50914;color:#fff;font-family:inherit;font-size:18px;font-weight:500;cursor:pointer;transition:background .2s}',
     L + ' .pf-bt-lg:hover{background:#c11119}',
     L + ' .pf-bt-lg:disabled{opacity:.6;cursor:default}',
@@ -647,7 +649,7 @@
         '<label for="pf-ac-' + id + '">' + rotulo + '</label>' + (id === 'senha' ? '<button type="button" class="pf-elo" aria-pressed="false">Mostrar</button>' : '') +
         '<div class="pf-erro" id="pf-er-' + id + '" role="alert"></div></div>';
     };
-    c.innerHTML = '<h1>Pedir acesso</h1><p>Preencha e espere a aprovação de quem cuida do ' + esc(CFG.nome) + '.</p><form novalidate>' +
+    c.innerHTML = '<h1>Pedir acesso</h1><p>Preencha e espere a aprovação.</p><form novalidate>' +
       campo('nome', 'Usuário', 'type="text" maxlength="40" style="text-transform:lowercase" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"') +
       '<div class="pf-dica" id="pf-di-nome">De 3 a 16 letras e números, sem espaço nem acento. Também pode usar _ e -</div>' +
       campo('senha', 'Senha', 'type="password" class="pf-ver" maxlength="128" autocomplete="new-password"') +
@@ -668,7 +670,12 @@
       this.textContent = v ? 'Esconder' : 'Mostrar'; this.setAttribute('aria-pressed', v);
     };
     c.querySelector('.pf-novo .pf-elo').onclick = function () { fecharPedido(); };
-    ['nome', 'senha', 'repete', 'quem'].forEach(function (id) { el(id).addEventListener('input', function () { erro(id); erro('geral'); }); });
+    ['nome', 'senha', 'repete', 'quem'].forEach(function (id) {
+      el(id).addEventListener('input', function () { erro(id); erro('geral'); });
+      /* passou para o proximo campo com um usuario invalido: avisa logo. So ao entrar em outro campo:
+         num botao, o aviso empurraria a tela e o toque se perderia */
+      if (id !== 'nome') el(id).addEventListener('focus', function () { var n = el('nome').value.trim().toLowerCase(); if (n) erro('nome', erroNome(n)); });
+    });
     c.querySelector('form').onsubmit = function (e) {
       e.preventDefault();
       var nome = el('nome').value.trim().toLowerCase(), senha = el('senha').value, quem = el('quem').value.trim(), bt = c.querySelector('.pf-bt-lg');
@@ -740,7 +747,7 @@
       it = document.createElement('a');
       it.className = igual.className.replace(/\bMui-(selected|focusVisible)\b/g, '') + ' pf-acm';
       it.setAttribute('role', 'menuitem'); it.tabIndex = -1; it.href = '#/configurationpage?name=PobreflixAcesso';
-      it.innerHTML = '<span class="pf-aci"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></span><span>Pedidos de acesso</span><b></b>';
+      it.innerHTML = '<span class="pf-aci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.2" cy="7" r="4.2"/><path d="M1.6 21.2v-1.4a5 5 0 0 1 5-5h5.2a5 5 0 0 1 5 5v1.4zM19.4 5.4v6.4M16.2 8.6h6.4"/></svg></span><span>Pedidos de acesso</span><b></b>';
       it.onclick = function () { var f = document.querySelector('#app-user-menu .MuiBackdrop-root'); if (f) f.click(); };
       igual.after(it);
     }
@@ -3052,7 +3059,7 @@
           '<div class="pf-ep-img"' + (pic ? ' style="background-image:url(&quot;' + esc(pic) + '&quot;)"' : '') + '>' +
           '<span class="pf-play-circ">' + ICO.play + '</span>' +
           (pct ? '<div class="pf-ep-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '</div>' +
-          '<div class="pf-ep-txt"><div class="pf-ep-top"><b>' + esc(e.Name || '') + '</b>' +
+          '<div class="pf-ep-txt"><div class="pf-ep-top"><b>' + (e.IndexNumber != null ? '<i class="pf-ep-num">' + e.IndexNumber + '. </i>' : '') + esc(e.Name || '') + '</b>' +
           '<div class="pf-ep-dir">' + (e.RunTimeTicks ? '<span>' + duracao(e.RunTimeTicks) + '</span>' : '') +
           (podeBaixar(e) ? '<button type="button" class="pf-ep-info pf-ep-bx" aria-label="Baixar o episódio ' + (e.IndexNumber != null ? e.IndexNumber : '') + '" data-dica="Baixar">' + ICO_BAIXAR + '</button>' : '') +
           (admin ? '<button type="button" class="pf-ep-info pf-ep-mid" aria-label="Informações de mídia do episódio ' + (e.IndexNumber != null ? e.IndexNumber : '') + '" data-dica="Informações de mídia">' + ICO_PONTOS + '</button>' : '') + '</div></div>' +
