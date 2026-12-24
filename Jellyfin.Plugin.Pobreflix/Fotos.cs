@@ -11,6 +11,8 @@ using MediaBrowser.Controller.Providers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -295,6 +297,29 @@ public class ContaNova(Fotos fotos) : IEventConsumer<UserCreatedEventArgs>
         }
 
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// Com a opção ligada, só valem as fotos prontas: o Jellyfin deixa de aceitar o envio e a remoção de foto
+/// de perfil, por qualquer app ou endereço. As fotos que já existem ficam.
+/// </summary>
+public sealed class SoFotosProntas : IActionFilter
+{
+    public void OnActionExecuting(ActionExecutingContext context)
+    {
+        if (Fotos.Ligado
+            && context.ActionDescriptor is ControllerActionDescriptor { ControllerName: "Image" } acao
+            && acao.ActionName.Contains("UserImage", StringComparison.Ordinal)
+            && !HttpMethods.IsGet(context.HttpContext.Request.Method)
+            && !HttpMethods.IsHead(context.HttpContext.Request.Method))
+        {
+            context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
+        }
+    }
+
+    public void OnActionExecuted(ActionExecutedContext context)
+    {
     }
 }
 

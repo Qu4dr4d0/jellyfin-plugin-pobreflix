@@ -7,6 +7,7 @@ using MediaBrowser.Controller.Plugins;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jellyfin.Plugin.Pobreflix;
@@ -29,7 +30,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Mostra uma vez, em cada aparelho, o aviso para instalar o site como aplicativo.</summary>
     public bool SugerirApp { get; set; } = true;
 
-    /// <summary>Fotos de perfil prontas: sorteia para quem está sem foto e quem é novo escolhe no primeiro acesso.</summary>
+    /// <summary>Fotos de perfil prontas: sorteia para quem está sem foto e quem é novo escolhe no primeiro acesso. Só elas valem.</summary>
     public bool SugerirFoto { get; set; }
 
     /// <summary>Endereço do Seerr/Jellyseerr. Vazio esconde o botão Pedidos.</summary>
@@ -116,6 +117,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Marca>();
         serviceCollection.AddSingleton<Acesso>();
         serviceCollection.AddSingleton<Fotos>();
+        serviceCollection.Configure<MvcOptions>(o => o.Filters.Add(new SoFotosProntas()));
         serviceCollection.AddScoped<IEventConsumer<UserCreatedEventArgs>, ContaNova>();
         serviceCollection.AddHostedService(s => s.GetRequiredService<Fotos>());
         serviceCollection.AddHostedService<Observador>();
