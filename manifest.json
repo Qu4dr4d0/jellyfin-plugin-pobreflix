@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.16.0.0",
+        "changelog": "Português primeiro: a legenda em português que o Jellyfin não reconhecia (arquivo .srt sem idioma no nome, ou .pt-BR.srt) volta a abrir sozinha no que está em outra língua. Se o arquivo não diz o idioma do áudio e ele pode ser dublado, a legenda fica no menu do player. As contas novas já começam em português. Nenhum arquivo é alterado, e dá para desligar nas opções do plugin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.16.0.0.zip",
+        "checksum": "df11982074bd49bb7117c2ff7d155389",
+        "timestamp": "2026-12-24T15:13:48Z"
+      },
+      {
         "version": "1.15.0.0",
         "changelog": "Novo item Apoie no menu, opcional: abre no meio da tela o QR code do Pix de quem cuida do servidor e, no celular, copia o código. Vem desligado e sem chave; cada servidor preenche a sua nas opções do plugin.",
         "targetAbi": "12.4.0.0",

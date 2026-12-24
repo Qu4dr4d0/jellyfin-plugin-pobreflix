@@ -18,6 +18,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Remover de Continuar assistindo, com Desfazer
 - Busca própria: resultados enquanto digita, por título, pessoa ou gênero, com sugestões
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
+- Português primeiro: reconhece a legenda em português mesmo quando o arquivo não diz o idioma, e as contas novas já começam em português
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Fotos de perfil prontas, opcional: quem está sem foto recebe uma, e quem é novo escolhe a sua no primeiro acesso
 - Página *Editar perfil*: foto, nome e troca de senha na mesma tela
@@ -54,6 +55,19 @@ O plugin não traz logo: ele entrega o visual, e a marca é sua. Em *Painel › 
 - **Página pessoal no menu**: ligada ou desligada, com o nome que você quiser (por exemplo, Meu Cinema)
 
 As imagens ficam na pasta de dados do Jellyfin (`data/pobreflix/marca`) e continuam lá quando o plugin é atualizado.
+
+## Português primeiro
+
+O Jellyfin só trata como português a legenda marcada como `por`. A que vem como `Filme.pt-BR.srt`, ou só `Filme.srt`, fica de fora, e o filme abre sem ela. Com a opção ligada (já vem assim):
+
+- As duas passam a contar como português. Na que não diz o idioma, o plugin lê o começo do texto para saber
+- Áudio que não diz o idioma, mas tem nome como *Português-BR* ou *Dublado*, também conta como português
+- Quando nada diz o idioma do áudio, o filme pode ser dublado. Nessa dúvida só abre sozinha a legenda `Filme.srt`, quando há um áudio só e nenhuma `Filme.pt-BR.srt` junto, o jeito comum de um filme legendado. As outras ficam no menu do player
+- Conta nova já nasce assim: o que é dublado abre dublado e sem legenda; o que não é abre com a legenda em português
+
+Nenhum arquivo é alterado, nem o que o Jellyfin guarda sobre ele: desligar a opção volta tudo ao que era. Vale para todos os apps, inclusive os de TV.
+
+As contas que já existem ficam como estão. Para mudar uma delas, use nas configurações da pessoa: áudio e legenda em *Portuguese*, modo de legenda *Inteligente* e *Reproduzir a faixa de áudio padrão* desmarcado.
 
 ## Pedidos de acesso
 
