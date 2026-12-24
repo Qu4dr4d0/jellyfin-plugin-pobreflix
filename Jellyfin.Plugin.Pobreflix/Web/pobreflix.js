@@ -717,7 +717,7 @@
      As fotos prontas vem do servidor. Quem e novo escolhe a sua no primeiro acesso: a tela nao tem
      como fechar. Os outros trocam quando quiserem, no menu do usuario. Funciona com o controle da TV:
      setas e OK. As regras de estilo evitam recursos novos, porque o navegador das TVs e antigo. */
-  var FOTO = { uid: null, em: 0, dados: null, nova: null, antiga: null }, fotoHist = false;
+  var FOTO = { uid: null, em: 0, dados: null, nova: null }, fotoHist = false;
   var CSS_FOTO = [
     '#pf-fotos{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1500;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#141414;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,sans-serif;outline:0;animation:pf-fotos .2s}',
     '@keyframes pf-fotos{from{opacity:0}}',
@@ -755,7 +755,7 @@
   function verFoto() {
     if (!CFG.foto) return;
     var uid = ultimoUsuario, A = window.ApiClient;
-    if (FOTO.uid !== uid) { FOTO = { uid: uid, em: 0, dados: null, nova: null, antiga: null }; fecharFotos('navegou'); }
+    if (FOTO.uid !== uid) { FOTO = { uid: uid, em: 0, dados: null, nova: null }; fecharFotos('navegou'); }
     if (!FOTO.dados && Date.now() - FOTO.em > 15000) {
       FOTO.em = Date.now();
       A.getJSON(A.getUrl('Pobreflix/Fotos')).then(function (r) {
@@ -764,13 +764,50 @@
       }).catch(function (e) { console.warn('[pobreflix] fotos', e); });
     }
     if (FOTO.dados && FOTO.dados.Precisa && !document.getElementById('pf-fotos') && !/^#\/video/.test(location.hash)) abrirFotos(true);
-    /* o topo do Jellyfin guarda a foto antiga ate recarregar a pagina */
-    var im = FOTO.nova && document.querySelector('header.MuiAppBar-root [aria-controls="app-user-menu"] img');
-    if (im) {
-      var src = im.getAttribute('src');
-      if (!FOTO.antiga && src !== urlFoto(FOTO.nova)) FOTO.antiga = src;
-      if (src === FOTO.antiga) im.setAttribute('src', urlFoto(FOTO.nova));
+    fotoNoTopo();
+    fotoNoPerfil(uid);
+  }
+
+  /* o topo do Jellyfin guarda a foto com que a pagina abriu ate recarregar: poe a que vale agora */
+  function fotoNoTopo() {
+    /* na TV e no visual antigo o topo e outro */
+    var bt = document.querySelector('.headerUserButton'), f = bt && bt.querySelector('.headerUserButtonRound'), tv = FOTO.nova || !f && FOTO.dados && FOTO.dados.Atual;
+    if (bt && tv && !(f && f.style.backgroundImage.indexOf(urlFoto(tv)) > -1)) {
+      bt.classList.add('headerUserButtonRound');
+      bt.innerHTML = '<div class="headerButton headerButtonRight paper-icon-button-light headerUserButtonRound"></div>';
+      bt.firstChild.style.backgroundImage = 'url("' + urlFoto(tv) + '")';
     }
+    var av = document.querySelector('header.MuiAppBar-root [aria-controls="app-user-menu"] .MuiAvatar-root');
+    if (!av) return;
+    var im = av.querySelector('img'), id = FOTO.nova || !im && FOTO.dados && FOTO.dados.Atual;
+    if (!id) return;
+    if (!im) {
+      /* entrou antes de receber a foto: o Jellyfin mostra um boneco no lugar */
+      im = document.createElement('img');
+      im.className = 'MuiAvatar-img pf-fav'; im.alt = '';
+      av.appendChild(im);
+    }
+    if (im.getAttribute('src') !== urlFoto(id)) im.setAttribute('src', urlFoto(id));
+  }
+
+  /* pagina Perfil: no lugar de enviar ou apagar uma imagem, a mesma tela de escolha */
+  function fotoNoPerfil(uid) {
+    var h = document.documentElement;
+    h.classList.add('pf-prontas');
+    if (FOTO.nova) h.style.setProperty('--pf-foto', 'url("' + urlFoto(FOTO.nova) + '")'); else h.style.removeProperty('--pf-foto');
+    var p = document.getElementById('userProfilePage'), add = p && p.querySelector('#btnAddImage');
+    if (!add) return;
+    /* o administrador tambem abre o perfil dos outros */
+    var de = (/[?&]userId=([^&]+)/i.exec(location.hash) || [])[1] || '', limpo = function (s) { return String(s).replace(/-/g, '').toLowerCase(); };
+    var meu = limpo(de) === limpo(uid), b = p.querySelector('.pf-trocar'), foto = p.querySelector('.imagePlaceHolder');
+    p.toggleAttribute('data-pf-foto', meu && !!FOTO.nova);
+    if (!meu || !FOTO.dados || !FOTO.dados.Pode) { if (b) b.remove(); foto.onclick = null; foto.style.cursor = ''; return; }
+    if (b) return;
+    b = document.createElement('button');
+    b.type = 'button'; b.className = 'emby-button raised button-submit pf-trocar'; b.innerHTML = '<span>Trocar foto</span>';
+    foto.onclick = b.onclick = function () { abrirFotos(false); };
+    foto.style.cursor = 'pointer';
+    add.after(b);
   }
 
   function abrirFotos(obrigatoria) {

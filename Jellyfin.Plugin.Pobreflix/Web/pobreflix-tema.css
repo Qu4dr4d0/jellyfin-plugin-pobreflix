@@ -1078,6 +1078,10 @@ html:has(#app-user-menu:not(.MuiModal-hidden)) header.MuiAppBar-root .MuiToolbar
 
 /* ===== pagina Perfil: a foto como nas outras telas e, no celular, o nome e o botao cabem ao lado dela ===== */
 #userProfilePage #image { border-radius: 8px !important; }
+#userProfilePage[data-pf-foto] #image { background-image: var(--pf-foto) !important; }
+html.pf-prontas #userProfilePage :is(#uploadImage, #btnAddImage, #btnDeleteImage) { display: none !important; }
+header.MuiAppBar-root .MuiAvatar-root:has(> .pf-fav) > :not(.pf-fav) { display: none; }
+header.MuiAppBar-root .MuiAvatar-root > .pf-fav { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 899.95px) {
   #userProfilePage .readOnlyContent { gap: 16px; padding: 0 !important; }
   #userProfilePage .imagePlaceHolder { flex: none; }
