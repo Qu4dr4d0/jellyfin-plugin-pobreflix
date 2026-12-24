@@ -765,7 +765,7 @@
     }
     if (FOTO.dados && FOTO.dados.Precisa && !document.getElementById('pf-fotos') && !/^#\/video/.test(location.hash)) abrirFotos(true);
     fotoNoTopo();
-    fotoNoPerfil(uid);
+    montarPerfil();
   }
 
   /* o topo do Jellyfin guarda a foto com que a pagina abriu ate recarregar: poe a que vale agora */
@@ -790,26 +790,144 @@
     if (im.getAttribute('src') !== urlFoto(id)) im.setAttribute('src', urlFoto(id));
   }
 
-  /* pagina Perfil: no lugar de enviar ou apagar uma imagem, a mesma tela de escolha */
-  function fotoNoPerfil(uid) {
-    var h = document.documentElement;
-    h.classList.add('pf-prontas');
-    if (FOTO.nova) h.style.setProperty('--pf-foto', 'url("' + urlFoto(FOTO.nova) + '")'); else h.style.removeProperty('--pf-foto');
-    var p = document.getElementById('userProfilePage'), add = p && p.querySelector('#btnAddImage');
-    if (!add) return;
-    /* o administrador tambem abre o perfil dos outros */
-    var de = (/[?&]userId=([^&]+)/i.exec(location.hash) || [])[1] || '', limpo = function (s) { return String(s).replace(/-/g, '').toLowerCase(); };
-    var meu = limpo(de) === limpo(uid), b = p.querySelector('.pf-trocar'), foto = p.querySelector('.imagePlaceHolder');
-    p.toggleAttribute('data-pf-foto', meu && !!FOTO.nova);
-    if (!meu || !FOTO.dados || !FOTO.dados.Pode) { if (b) b.remove(); foto.onclick = null; foto.style.cursor = ''; return; }
-    if (b) return;
-    b = document.createElement('button');
-    b.type = 'button'; b.className = 'emby-button raised button-submit pf-trocar'; b.innerHTML = '<span>Trocar foto</span>';
-    foto.onclick = b.onclick = function () { abrirFotos(false); };
-    foto.style.cursor = 'pointer';
-    add.after(b);
-  }
+  /* ---------- pagina Perfil: "Editar perfil" ----------
+     A pagina do Jellyfin continua por baixo, escondida. Quando o administrador abre o perfil de outra
+     pessoa, fica a do Jellyfin. */
+  var PERFIL = { uid: null, em: 0, u: null };
+  var OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="r" d="M4 20 20 4" stroke-linecap="round"/></svg>';
+  var LAPIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.1-5.2L16.2 3.7a2 2 0 0 1 2.8 0l1.3 1.3a2 2 0 0 1 0 2.8L8.7 19.4zM13.9 6l4.1 4.1M4.6 15.3l4.1 4.1"/></svg>';
 
+  function montarPerfil() {
+    var uid = ultimoUsuario, A = window.ApiClient, h = document.documentElement;
+    if (!uid || !A) return;
+    h.classList.add('pf-editar'); h.classList.toggle('pf-prontas', !!CFG.foto);
+    var p = document.getElementById('userProfilePage'), dentro = p && p.firstElementChild;
+    if (!dentro) return;
+    var limpo = function (s) { return String(s).replace(/-/g, '').toLowerCase(); };
+    var de = (/[?&]userId=([^&]+)/i.exec(location.hash) || [])[1] || '', bloco = p.querySelector('.pf-ed');
+    if (limpo(de) !== limpo(uid)) { if (bloco) bloco.remove(); p.setAttribute('data-pf-ed', 'outro'); return; }
+    if (PERFIL.uid !== uid) PERFIL = { uid: uid, em: 0, u: null };
+    if (!PERFIL.u) {
+      if (Date.now() - PERFIL.em < 5000) return;
+      PERFIL.em = Date.now();
+      A.getUser(uid).then(function (r) { if (uid === ultimoUsuario) { PERFIL.u = r; montarPerfil(); } })
+        .catch(function (e) { console.warn('[pobreflix] perfil', e); p.setAttribute('data-pf-ed', 'outro'); });
+      return;
+    }
+    if (!bloco) {
+      bloco = criarPerfil(p, PERFIL.u);
+      /* quando a pagina reaparece, o pedido ao servidor garante que "tem senha" e as permissoes estao em dia */
+      dentro.appendChild(bloco);
+    }
+    p.setAttribute('data-pf-ed', 'meu');
+    /* a mesma imagem que o Jellyfin mostra, ou a que acabou de ser escolhida */
+    var im = bloco.querySelector('.pf-ed-foto span'), dele = p.querySelector('#image');
+    var fundo = FOTO.nova ? 'url("' + urlFoto(FOTO.nova) + '")' : dele ? dele.style.backgroundImage : '';
+    if (im.getAttribute('data-f') !== fundo) { im.setAttribute('data-f', fundo); im.style.backgroundImage = fundo; }
+    /* sem a sugestao de foto quem troca e o Jellyfin, que nao atualiza a do topo */
+    var topo = !CFG.foto && document.querySelector('header.MuiAppBar-root [aria-controls="app-user-menu"] .MuiAvatar-root img'), url = topo && (/^url\(["']?(.*?)["']?\)$/.exec(fundo) || [])[1];
+    if (url && im.pfTopo !== undefined && im.pfTopo !== url) topo.setAttribute('src', url);
+    if (url) im.pfTopo = url;
+    var pode = CFG.foto ? !!(FOTO.dados && FOTO.dados.Pode) : podeMudar(PERFIL.u) && !h.classList.contains('layout-tv');
+    var bf = bloco.querySelector('.pf-ed-foto');
+    if (bf.disabled === pode) bf.disabled = !pode;
+    var tira = bloco.querySelector('.pf-ed-tirar'), apagar = p.querySelector('#btnDeleteImage');
+    tira.hidden = CFG.foto || !pode || !apagar || apagar.classList.contains('hide');
+    if (h.classList.contains('layout-tv') && !bloco.pfFoco) { bloco.pfFoco = true; focarPerfil(bloco, 0); }
+  }
+  /* na TV o controle precisa de um ponto de partida; o Jellyfin mexe no foco enquanto abre a pagina, por isso insiste um pouco */
+  function focarPerfil(b, n) {
+    var a = document.activeElement, livre = !a || a === document.body || (!a.offsetParent && !b.contains(a));
+    if (!b.isConnected || n > 12) return;
+    if (livre && !document.getElementById('pf-fotos')) {
+      var f = b.querySelector('.pf-ed-foto'), alvo = f.disabled ? b.querySelector('.senha') : f;
+      if (alvo) alvo.focus();
+    }
+    setTimeout(function () { focarPerfil(b, n + 1); }, 250);
+  }
+  /* o administrador pode impedir alguem de mudar o proprio perfil */
+  function podeMudar(u) { return !!u.Policy && (u.Policy.IsAdministrator || u.Policy.EnableUserPreferenceAccess); }
+
+  function criarPerfil(p, u) {
+    var b = document.createElement('div'), campo = function (n, rot, ac) {
+      return '<label class="pf-ed-c" data-c="' + n + '"><small>' + rot + '</small><input type="password" name="' + n + '" autocomplete="' + ac + '" maxlength="128" autocapitalize="off" spellcheck="false"><button type="button" class="olho" aria-label="Mostrar senha">' + OLHO + '</button></label>';
+    };
+    b.className = 'pf-ed';
+    b.innerHTML = '<h1>Editar perfil</h1><div class="pf-ed-l"><div class="pf-ed-f"><button type="button" class="pf-ed-foto" aria-label="Trocar foto"><span></span><i>' + LAPIS + '</i></button><button type="button" class="pf-ed-tirar" hidden>Remover foto</button></div>' +
+      '<div class="pf-ed-d"><div class="pf-ed-c nome"><small>Nome do perfil</small><b>' + esc(u.Name) + '</b></div>' +
+      (podeMudar(u) ? '<button type="button" class="pf-ed-c senha"><span><small>Senha</small><b></b></span><span class="tr"><em></em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>' +
+        '<form hidden novalidate><input type="text" name="username" autocomplete="username" value="' + esc(u.Name) + '" tabindex="-1" aria-hidden="true" readonly hidden>' +
+        campo('atual', 'Senha atual', 'current-password') + campo('nova', 'Nova senha', 'new-password') + campo('de-novo', 'Confirmar nova senha', 'new-password') +
+        '<p class="erro" role="alert"></p><div class="bts"><button type="submit" class="ok">Salvar</button><button type="button" class="nao">Cancelar</button></div></form>' : '') +
+      '<p class="feito" role="status"></p></div></div>';
+    b.querySelector('.pf-ed-foto').onclick = function () {
+      if (CFG.foto) abrirFotos(false);
+      else { var env = p.querySelector('#uploadImage'); if (env) { env.value = ''; env.click(); } }
+    };
+    b.querySelector('.pf-ed-tirar').onclick = function () { var x = p.querySelector('#btnDeleteImage'); if (x) x.click(); };
+    var linha = b.querySelector('.senha'), form = b.querySelector('form');
+    if (!form) return b;
+    var erro = form.querySelector('.erro'), feito = b.querySelector('.feito'), ok = form.querySelector('.ok'), c = form.elements, salvando = false;
+    function resumo() {
+      var tem = u.HasConfiguredPassword !== false && u.HasPassword !== false;
+      linha.querySelector('b').textContent = tem ? '••••••••' : 'Sem senha';
+      linha.querySelector('b').className = tem ? 'pts' : '';
+      linha.querySelector('em').textContent = tem ? 'Trocar senha' : 'Criar senha';
+      form.querySelector('[data-c="atual"]').hidden = !tem;
+      return tem;
+    }
+    function falha(t, onde) {
+      erro.textContent = t;
+      form.querySelectorAll('.pf-ed-c').forEach(function (x) { x.classList.toggle('mal', !!onde && x.getAttribute('data-c') === onde); });
+      if (onde) c[onde].focus();
+    }
+    function fechar(foco) {
+      form.reset(); falha('');
+      form.querySelectorAll('.olho.sim').forEach(function (o) { o.click(); });
+      form.hidden = true; linha.hidden = false;
+      if (foco) linha.focus();
+    }
+    resumo();
+    linha.onclick = function () {
+      feito.textContent = ''; linha.hidden = true; form.hidden = false;
+      c[resumo() ? 'atual' : 'nova'].focus();
+    };
+    form.querySelector('.nao').onclick = function () { if (!salvando) fechar(true); };
+    form.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !salvando) { e.stopPropagation(); fechar(true); } });
+    form.addEventListener('input', function () { if (erro.textContent) falha(''); });
+    form.querySelectorAll('.olho').forEach(function (o) {
+      o.onclick = function (e) {
+        e.preventDefault();
+        var sim = o.classList.toggle('sim');
+        o.previousElementSibling.type = sim ? 'text' : 'password';
+        o.setAttribute('aria-label', sim ? 'Esconder senha' : 'Mostrar senha');
+      };
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (salvando) return;
+      var tem = resumo(), nova = c.nova.value, uid = ultimoUsuario;
+      /* sem a senha atual o servidor decide: ha contas antigas sem senha nenhuma */
+      if (nova.length < 6) return falha('A nova senha precisa ter pelo menos 6 caracteres.', 'nova');
+      if (nova !== c['de-novo'].value) return falha('As senhas não são iguais.', 'de-novo');
+      salvando = true; ok.disabled = true; ok.textContent = 'Salvando…'; falha('');
+      Promise.resolve(window.ApiClient.updateUserPassword(uid, tem ? c.atual.value : '', nova)).then(function () {
+        u.HasConfiguredPassword = u.HasPassword = true;
+        resumo(); fechar(true);
+        feito.textContent = tem ? 'Senha alterada. Nos outros aparelhos, entre com a senha nova.' : 'Senha criada.';
+      }).catch(function (x) {
+        console.warn('[pobreflix] senha', x && x.status);
+        if (tem && x && (x.status === 401 || x.status === 403)) falha(c.atual.value ? 'A senha atual não está certa.' : 'Digite a senha atual.', 'atual');
+        else falha('Não foi possível salvar. Tente de novo.');
+      }).then(function () { salvando = false; ok.disabled = false; ok.textContent = 'Salvar'; });
+    });
+    return b;
+  }
+  /* a pagina do Jellyfin nao pode aparecer antes da nossa */
+  window.addEventListener('hashchange', function () {
+    if (/^#\/userprofile/i.test(location.hash)) [30, 100, 200, 350].forEach(function (ms) { setTimeout(montarPerfil, ms); });
+    else if (PERFIL.u) { PERFIL.u = null; PERFIL.em = 0; }
+  });
   function abrirFotos(obrigatoria) {
     if (document.getElementById('pf-fotos') || !FOTO.dados) return;
     if (!document.getElementById('pf-fotos-css')) {
@@ -2244,7 +2362,12 @@
   }
   var ICO_COMPARTILHAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>';
 
+  /* painel do servidor, paginas de plugins e gerenciador de metadados: tem menu lateral proprio */
+  function marcarGerencia() { document.documentElement.classList.toggle('pf-gerencia', /^#\/(dashboard|configurationpage|metadata)\b/i.test(location.hash)); }
+  window.addEventListener('hashchange', marcarGerencia);
+
   function sincronizar() {
+    marcarGerencia();
     /* o Jellyfin escreve o nome do servidor na aba do navegador */
     if (CFG.nome !== CFG.servidor && document.title === CFG.servidor) document.title = CFG.nome;
     try { if (CFG.login) montarLogin(); } catch (e) { console.warn('[pobreflix] login', e); }
@@ -2277,6 +2400,7 @@
     montarPedidos();
     caberNoTopo();
     montarOpcoes();
+    try { montarPerfil(); } catch (e) { console.warn('[pobreflix] perfil', e); }
     try { verFoto(); marcarMenu(); verAcesso(); } catch (e) { console.warn('[pobreflix] foto e pedidos de acesso', e); }
     try { montarBib(); } catch (e) { console.warn('[pobreflix] biblioteca', e); }
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
