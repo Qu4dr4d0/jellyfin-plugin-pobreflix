@@ -153,6 +153,10 @@
           <div class="fieldDescription checkboxFieldDescription">Depois de 3 episódios seguidos sem ninguém mexer, o vídeo pausa e mostra Continuar assistindo, Assistir desde o início e Voltar à navegação. Vale para o player do Pobreflix.</div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="PortuguesPrimeiro"><span>Português primeiro</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Reconhece a legenda em português mesmo quando o arquivo não diz o idioma. As contas novas já começam em português.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Busca"><span>Busca no estilo Pobreflix</span></label>
           <div class="fieldDescription checkboxFieldDescription">Desmarque para voltar à busca padrão do Jellyfin.</div>
         </div>
@@ -176,7 +180,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
+      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'PortuguesPrimeiro', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
       var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo', 'ApoioPix', 'ApoioNome', 'ApoioCidade'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
