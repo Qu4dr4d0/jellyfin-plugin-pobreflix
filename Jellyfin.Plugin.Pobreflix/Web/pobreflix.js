@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, foto: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true };
+  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, foto: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true, apoio: false };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
 
@@ -1013,6 +1013,146 @@
     var para = i + { e: -1, d: 1, c: -col, b: col }[k];
     if (fotos[para]) focarFoto(t, fotos[para]);
     return true;
+  }
+
+  /* ---------- Apoie: o Pix de quem cuida do servidor ----------
+     A chave so vem do servidor para quem ja entrou. O QR e para quem ve em outra tela; no
+     proprio celular, o botao copia o codigo para colar no aplicativo do banco. */
+  var apoioHist = false, apoioDe = null;
+  var CSS_APOIO = [
+    '#pf-apoio{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,sans-serif;outline:0;animation:pf-apoio .2s;--w:min(1040px,calc(100vw - 48px),calc((100vh - 72px) * 2));--u:calc(var(--w) / 100)}',
+    '@keyframes pf-apoio{from{opacity:0}}',
+    '#pf-apoio *{box-sizing:border-box}',
+    '#pf-apoio button{margin:0;border:0;color:inherit;font-family:inherit;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}',
+    '#pf-apoio .x{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));right:20px;width:44px;height:44px;padding:10px;border-radius:50%;background:rgba(60,60,60,.85)}',
+    '#pf-apoio .x svg{display:block;width:24px;height:24px}',
+    '#pf-apoio.tec .x:focus,#pf-apoio.tec .cp:focus{box-shadow:0 0 0 3px #141414,0 0 0 6px #fff}',
+    '#pf-apoio .ct{display:flex;align-items:center;gap:calc(var(--u) * 6.875);width:var(--w);min-height:calc(var(--u) * 50);padding:0 calc(var(--u) * 6.875);border-radius:16px;background:radial-gradient(calc(var(--u) * 56) calc(var(--u) * 44) at 22% 50%,rgba(229,9,20,.3),rgba(229,9,20,0) 70%),#141414;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 90px rgba(0,0,0,.8)}',
+    '#pf-apoio .qr{flex:none;width:calc(var(--u) * 32.5);padding:calc(var(--u) * 2.75);padding-bottom:calc(var(--u) * 1.9);border-radius:calc(var(--u) * 1.75);background:#fff;color:#141414;text-align:center}',
+    '#pf-apoio .qr div{position:relative;width:100%;height:0;padding-bottom:100%}',
+    '#pf-apoio .qr svg,#pf-apoio .qr img{position:absolute;top:0;left:0;display:block;width:100%;height:100%}',
+    '#pf-apoio .qr img{top:50%;left:50%;transform:translate(-50%,-50%);border-radius:18%;object-fit:contain}',
+    '#pf-apoio .qr p{margin:calc(var(--u) * 1.6) 0 0;font-size:calc(var(--u) * 1.625);line-height:1.2;font-weight:700}',
+    '#pf-apoio .tx{flex:1;min-width:0}',
+    '#pf-apoio .lg{display:block;max-width:calc(var(--u) * 20.6);max-height:calc(var(--u) * 9);margin-bottom:calc(var(--u) * 3.25);object-fit:contain;object-position:left center}',
+    '#pf-apoio strong.lg{max-width:100%;color:#e3262f;font-size:calc(var(--u) * 3.6);line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+    '#pf-apoio h1{margin:0 0 calc(var(--u) * 1.625);font-size:calc(var(--u) * 5.75);line-height:1.04;font-weight:700;letter-spacing:-.025em}',
+    '#pf-apoio .s{margin:0;font-size:calc(var(--u) * 2.3125);line-height:1.35;color:#d2d2d2;overflow-wrap:anywhere}',
+    '#pf-apoio .f{display:flex;align-items:center;gap:calc(var(--u) * .75);margin-top:calc(var(--u) * 3.375);font-size:calc(var(--u) * 1.75);font-weight:700}',
+    '#pf-apoio .f img{display:block;width:calc(var(--u) * 4.5);height:calc(var(--u) * 4.5);border-radius:16%}',
+    '#pf-apoio .f span{margin-left:calc(var(--u) * .9)}',
+    '#pf-apoio .cp{display:none;flex:none;width:min(var(--w),400px);min-height:48px;padding:0 16px;border-radius:4px;background:#fff;color:#141414;font-size:17px;font-weight:700}',
+    '#pf-apoio .cd{width:min(var(--w),400px);max-height:96px;padding:10px 12px;border-radius:4px;background:#262626;overflow:auto;font-size:13px;line-height:18px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}',
+    /* telas de toque: quem esta no proprio celular nao tem como apontar a camera para ele */
+    '@media (hover:none){html:not(.layout-tv) #pf-apoio{--w:min(1040px,calc(100vw - 48px),calc((100vh - 112px) * 2))}html:not(.layout-tv) #pf-apoio .cp{display:block}}',
+    '@media (max-width:599.95px) and (orientation:portrait){html:not(.layout-tv) #pf-apoio{--w:min(400px,calc(100vw - 32px),calc((100vh - 190px) / 1.31))}#pf-apoio .x{top:calc(12px + env(safe-area-inset-top,0px));right:12px}',
+    '#pf-apoio .ct{flex-direction:column;gap:calc(var(--u) * 5.5);padding:calc(var(--u) * 7.5) calc(var(--u) * 6.5);text-align:center;background:radial-gradient(calc(var(--u) * 95) calc(var(--u) * 80) at 50% 62%,rgba(229,9,20,.32),rgba(229,9,20,0) 72%),#141414}',
+    '#pf-apoio .tx{display:contents}#pf-apoio .lg{order:1;max-width:calc(var(--u) * 36);max-height:calc(var(--u) * 14);margin:0;object-position:center}#pf-apoio strong.lg{font-size:calc(var(--u) * 6.4);max-width:100%}',
+    '#pf-apoio h1{order:2;margin:0;font-size:calc(var(--u) * 8.75)}#pf-apoio .s{order:3;margin-top:calc(var(--u) * -3.2);font-size:calc(var(--u) * 4.25)}',
+    '#pf-apoio .qr{order:4;width:calc(var(--u) * 60);padding:calc(var(--u) * 4.75);border-radius:calc(var(--u) * 3.25)}#pf-apoio .qr p{display:none}',
+    '#pf-apoio .f{order:5;gap:calc(var(--u) * 1.5);margin:0;font-size:calc(var(--u) * 3.75)}#pf-apoio .f img{width:calc(var(--u) * 8.5);height:calc(var(--u) * 8.5)}#pf-apoio .f span{margin-left:calc(var(--u) * 1.5)}}',
+    'html.layout-tv #pf-apoio{--w:min(82vw,calc(82vh * 2))}',
+    '@media (prefers-reduced-motion:reduce){#pf-apoio{animation:none}}'
+  ].join('\n');
+
+  function abrirApoio() {
+    if (document.getElementById('pf-apoio')) return;
+    if (!document.getElementById('pf-apoio-css')) {
+      var st = document.createElement('style');
+      st.id = 'pf-apoio-css'; st.textContent = CSS_APOIO; document.head.appendChild(st);
+    }
+    var t = document.createElement('div'), codigo = '';
+    apoioDe = document.activeElement;
+    t.id = 'pf-apoio'; t.tabIndex = -1; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-labelledby', 'pf-apoio-t');
+    t.innerHTML = '<button type="button" class="x" aria-label="Fechar">' + ICO_X + '</button><div class="ct"><div class="qr"><div></div><p>Aponte a câmera do celular</p></div><div class="tx">' +
+      (CFG.logo ? '<img class="lg" alt="' + esc(CFG.nome) + '" src="' + pecaMarca('logo') + '">' : '<strong class="lg">' + esc(CFG.nome) + '</strong>') +
+      '<h1 id="pf-apoio-t">Gostou do projeto?</h1><p class="s" role="status">Ajude o ' + esc(CFG.nome) + ' a se manter e a ganhar novidades. Qualquer valor faz diferença.</p>' +
+      '<div class="f">' + ['apaixonado', 'sorrisao', 'oculos-3d'].map(function (f) { return '<img alt="" src="' + urlFoto(f) + '">'; }).join('') + '<span>Obrigado pelo apoio!</span></div></div></div>' +
+      '<button type="button" class="cp" disabled>Copiar código Pix</button>';
+    var bt = t.querySelector('.cp');
+    t.addEventListener('click', function (e) { if (e.target === t || e.target.closest('.x')) fecharApoio(); });
+    bt.onclick = function () {
+      copiarTexto(codigo, t).then(function () { bt.textContent = 'Copiado. Cole no app do banco'; }, function () {
+        /* sem permissao para copiar: mostra o codigo para a pessoa selecionar */
+        if (t.querySelector('.cd')) return;
+        var c = document.createElement('div'); c.className = 'cd'; c.textContent = codigo; bt.after(c);
+        bt.textContent = 'Segure o código para copiar';
+      });
+    };
+    document.body.appendChild(t);
+    document.documentElement.classList.add('pf-escolhendo');
+    try { history.pushState(history.state, '', location.href); apoioHist = true; } catch (e) { /* sem passo no historico */ }
+    if (document.documentElement.classList.contains('layout-tv')) { t.classList.add('tec'); t.querySelector('.x').focus(); } else t.focus({ preventScroll: true });
+    window.ApiClient.getJSON(window.ApiClient.getUrl('Pobreflix/Apoio')).then(function (r) {
+      codigo = r.Codigo; bt.disabled = false;
+      t.querySelector('.qr div').innerHTML = '<svg viewBox="0 0 ' + r.Lado + ' ' + r.Lado + '" role="img" aria-label="QR code do Pix"><path shape-rendering="crispEdges" fill="#141414" d="' + esc(r.Traco) + '"/></svg>' +
+        (r.Miolo ? '<img alt="" src="' + pecaMarca('icone-180') + '" style="width:' + ((r.Miolo - 1.6) / r.Lado * 100).toFixed(2) + '%;height:' + ((r.Miolo - 1.6) / r.Lado * 100).toFixed(2) + '%">' : '');
+    }).catch(function (e) {
+      console.warn('[pobreflix] apoio', e);
+      t.querySelector('.s').textContent = 'Não foi possível abrir o Pix agora. Tente de novo mais tarde.';
+    });
+  }
+
+  function copiarTexto(s, onde) {
+    var antigo = function () {
+      var a = document.createElement('textarea');
+      a.value = s; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      onde.appendChild(a); a.select(); a.setSelectionRange(0, s.length);
+      var foi = false;
+      try { foi = document.execCommand('copy'); } catch (e) { /* tratado abaixo */ }
+      a.remove();
+      if (!foi) throw new Error('sem copia');
+    };
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(s).catch(antigo) : new Promise(function (ok) { antigo(); ok(); });
+  }
+
+  function fecharApoio(modo) {
+    var t = document.getElementById('pf-apoio');
+    if (apoioHist) { apoioHist = false; if (!modo) { esperandoPop = function () {}; history.back(); } }
+    if (!t) return;
+    t.id = ''; t.remove();
+    document.documentElement.classList.remove('pf-escolhendo');
+    if (modo !== 'navegou' && apoioDe && apoioDe.isConnected) apoioDe.focus({ preventScroll: true });
+    apoioDe = null;
+  }
+
+  function teclaApoio(e) {
+    var t = document.getElementById('pf-apoio');
+    if (!t || e.ctrlKey || e.altKey || e.metaKey) return false;
+    var voltar = /^(27|461|10009)$/.test(e.keyCode) || e.key === 'GoBack' || e.key === 'BrowserBack', andar = /^(9|37|38|39|40)$/.test(e.keyCode), ok = e.keyCode === 13 || e.keyCode === 32;
+    if (!voltar && !andar && !ok) return false;
+    e.stopPropagation();
+    if (ok && t.contains(document.activeElement) && document.activeElement !== t) return true;
+    e.preventDefault();
+    if (voltar) { fecharApoio(); return true; }
+    var b = [].slice.call(t.querySelectorAll('button')).filter(function (x) { return x.offsetWidth && !x.disabled; });
+    t.classList.add('tec');
+    b[(b.indexOf(document.activeElement) + 1) % b.length].focus();
+    return true;
+  }
+
+  /* ultimo item: no Mais do celular e na barra do computador */
+  function montarApoio() {
+    if (!CFG.apoio) return;
+    var clicar = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var m = document.getElementById('pf-mob'); if (m) m.classList.remove('open');
+      abrirApoio();
+    };
+    var menu = document.querySelector('#pf-mob .pf-menu');
+    if (menu && !menu.querySelector('.pf-map')) {
+      var a = document.createElement('a');
+      a.className = 'pf-map' + (PEDIDOS ? '' : ' pf-mped'); a.href = '#'; a.setAttribute('role', 'menuitem'); a.textContent = 'Apoie'; a.onclick = clicar;
+      menu.appendChild(a);
+    }
+    var stk = document.querySelector('header.MuiAppBar-root .MuiToolbar-root .MuiStack-root');
+    if (!stk || stk.querySelector(':scope > .pf-apo')) return;
+    var itens = [].slice.call(stk.querySelectorAll(':scope > a')), ult = itens[itens.length - 1];
+    if (!ult || itens.length < 2) return;
+    var d = document.createElement('a');
+    d.className = ult.className.replace(/\bMui-selected\b|\bMui-focusVisible\b|\bpf-ped\b/g, '') + ' pf-apo';
+    d.href = '#'; d.textContent = 'Apoie'; d.onclick = clicar;
+    stk.appendChild(d);
   }
 
   /* itens nossos no menu do usuario, logo depois de Perfil */
@@ -2338,7 +2478,7 @@
     var v = document.getElementById('pf-app');
     if (!home) { APP.desde = 0; if (v) fecharApp(); return; }
     if (v || APP.visto || !CFG.app || !(APP.pedido || APP.apple)) return;
-    if (!home.querySelector('.verticalSection') || document.querySelector('#pf-painel, #pf-menuct, #pf-fotos, .dialogContainer .dialog')) { APP.desde = 0; return; }
+    if (!home.querySelector('.verticalSection') || document.querySelector('#pf-painel, #pf-menuct, #pf-fotos, #pf-apoio, .dialogContainer .dialog')) { APP.desde = 0; return; }
     if (!APP.desde) APP.desde = Date.now();
     if (Date.now() - APP.desde < 5000) return;
     var cel = matchMedia('(hover: none)').matches;
@@ -2392,12 +2532,13 @@
       var h = document.getElementById('pf-hero'); if (h) h.remove();
       var mb = document.getElementById('pf-mob'); if (mb) mb.remove();
       var po = document.getElementById('pf-op'); if (po) po.remove();
-      escolha = null; bibliotecas = null; FOTO.uid = null; fecharFotos('navegou');
+      escolha = null; bibliotecas = null; FOTO.uid = null; fecharFotos('navegou'); fecharApoio('navegou');
       return;
     }
     carregarPlayer();
     montarMenu();
     montarPedidos();
+    montarApoio();
     caberNoTopo();
     montarOpcoes();
     try { montarPerfil(); } catch (e) { console.warn('[pobreflix] perfil', e); }
@@ -3143,6 +3284,7 @@
   window.addEventListener('popstate', function (e) {
     if (pedidoHist && document.querySelector('#loginPage.pf-pedindo')) { e.stopImmediatePropagation(); fecharPedido('voltou'); return; }
     if (esperandoPop) { var r = esperandoPop; esperandoPop = null; e.stopImmediatePropagation(); r(); return; }
+    if (apoioHist && document.getElementById('pf-apoio')) { e.stopImmediatePropagation(); fecharApoio('voltou'); return; }
     if (fotoHist && document.getElementById('pf-fotos')) { e.stopImmediatePropagation(); fecharFotos('voltou'); return; }
     if (menuHist && document.getElementById('pf-menuct')) { e.stopImmediatePropagation(); fecharMenuCont('voltou'); return; }
     if (painelHist && document.getElementById('pf-painel')) {
@@ -3755,7 +3897,7 @@
     abrirPainel(id);
   }, true);
   document.addEventListener('keydown', function (e) {
-    if (teclaFotos(e)) return;
+    if (teclaApoio(e) || teclaFotos(e)) return;
     var info = e.key === 'Escape' && document.querySelector('.pf-info .btnCancel');
     if (info) { e.stopPropagation(); info.click(); return; }
     if (e.key === 'Escape' && document.getElementById('pf-menuct')) { e.stopPropagation(); fecharMenuCont(); return; }

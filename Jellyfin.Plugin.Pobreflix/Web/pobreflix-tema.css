@@ -739,6 +739,7 @@ html.pf-meu-on .pf-meu-tab > :not(#pf-meu) { display: none !important; }
 header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"] { order: 1; }
 html.pf-sem-meu header.MuiAppBar-root .MuiStack-root > a[href="#/home?tab=1"] { display: none !important; }
 header.MuiAppBar-root .MuiStack-root > a.pf-ped { order: 2; }
+header.MuiAppBar-root .MuiStack-root > a.pf-apo { order: 3; }
 /* fileiras da pagina pessoal: mesma rolagem lateral das paginas de biblioteca */
 #pf-meu .emby-scroller.pf-rolar { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
 #pf-meu .emby-scroller.pf-rolar::-webkit-scrollbar { display: none; }
