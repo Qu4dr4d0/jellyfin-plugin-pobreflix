@@ -282,16 +282,26 @@ public sealed class Fotos : IHostedService, IDisposable
     }
 }
 
-/// <summary>Conta nova: espera ela ficar pronta (nome, senha e permissões) e dá a foto.</summary>
-public class ContaNova(Fotos fotos) : IEventConsumer<UserCreatedEventArgs>
+/// <summary>Conta nova: espera ela ficar pronta (nome, senha e permissões), põe em português e dá a foto.</summary>
+public class ContaNova(Fotos fotos, IUserManager usuarios, ILogger<ContaNova> logger) : IEventConsumer<UserCreatedEventArgs>
 {
     public Task OnEvent(UserCreatedEventArgs eventArgs)
     {
-        if (Fotos.Ligado)
+        if (Fotos.Ligado || Idioma.Ligado)
         {
+            var id = eventArgs.Argument.Id;
             _ = Task.Run(async () =>
             {
                 await Task.Delay(TimeSpan.FromSeconds(4)).ConfigureAwait(false);
+                try
+                {
+                    await Idioma.Preferir(usuarios, id).ConfigureAwait(false);
+                }
+                catch (Exception e)
+                {
+                    logger.LogWarning(e, "Pobreflix: idioma da conta nova");
+                }
+
                 await fotos.Conferir().ConfigureAwait(false);
             });
         }

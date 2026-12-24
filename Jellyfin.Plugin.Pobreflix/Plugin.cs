@@ -72,6 +72,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta.</summary>
     public bool AindaAssistindo { get; set; } = true;
 
+    /// <summary>Reconhece legenda em português sem idioma no nome e cria as contas novas já em português.</summary>
+    public bool PortuguesPrimeiro { get; set; } = true;
+
     /// <summary>Junta as cópias do mesmo filme ou episódio num título só.</summary>
     public bool UnirVersoes { get; set; } = true;
 
@@ -132,5 +135,6 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddHostedService(s => s.GetRequiredService<Fotos>());
         serviceCollection.AddHostedService<Observador>();
         serviceCollection.AddHostedService<UniaoAutomatica>();
+        Idioma.Registrar(serviceCollection);
     }
 }
