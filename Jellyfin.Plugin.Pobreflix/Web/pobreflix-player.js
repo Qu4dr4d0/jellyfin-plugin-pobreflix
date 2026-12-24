@@ -172,7 +172,7 @@
   function rotulos(lista) {
     var l = lista.map(function (s) {
       var tit = s.Title || '', n = idioma(s.Language) || tit || (s.Type === 'Audio' ? '\u00c1udio' : s.IsExternal ? 'Legenda externa' : 'Legenda');
-      if (/bra[sz]il/i.test(tit) && !/brasil/i.test(n)) n += ' (Brasil)';
+      if (/bra[sz]il/i.test(tit + ' ' + (s.LocalizedLanguage || '')) && !/brasil/i.test(n)) n += ' (Brasil)';
       if (s.IsForced && s.Type === 'Subtitle') n += ' (forçadas)';
       if (s.IsHearingImpaired) n += ' (CC)';
       if (/coment|comment/i.test(tit) && n !== tit) n += ' - Comentários';
