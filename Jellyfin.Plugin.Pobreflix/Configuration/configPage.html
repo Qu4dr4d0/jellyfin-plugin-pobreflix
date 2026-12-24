@@ -30,6 +30,10 @@
     #PobreflixConfigPage .pfm-obs:empty { display: none; }
     #PobreflixConfigPage .pfm-fotos { display: flex; flex-wrap: wrap; gap: 8px; }
     #PobreflixConfigPage .pfm-fotos img { display: block; width: 48px; height: 48px; border-radius: 6px; }
+    #PobreflixConfigPage .pfm-qr { position: relative; box-sizing: border-box; width: 200px; padding: 12px; border-radius: 10px; background: #fff; }
+    #PobreflixConfigPage .pfm-qr div { position: relative; }
+    #PobreflixConfigPage .pfm-qr img { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 18%; }
+    #PobreflixConfigPage .pfm-qr svg { display: block; width: 100%; height: auto; }
     @media (max-width: 480px) { #PobreflixConfigPage .pfm-quadro { padding: 14px 16px; gap: 16px; } #PobreflixConfigPage .pfm-itens i:last-child { display: none; } }
   </style>
   <div data-role="content">
@@ -84,6 +88,27 @@
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="SugerirApp"><span>Avisar que dá para instalar como aplicativo</span></label>
           <div class="fieldDescription checkboxFieldDescription">Um aviso pequeno na tela inicial, uma vez em cada aparelho. Só aparece em endereço https e nunca dentro dos apps do Jellyfin.</div>
+        </div>
+
+        <h2>Apoio</h2>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Apoio"><span>Mostrar Apoie no menu</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Abre um QR code do seu Pix. Só aparece para quem já entrou.</div>
+        </div>
+        <div id="pfmApoio">
+          <div class="inputContainer">
+            <input is="emby-input" type="text" id="ApoioPix" label="Chave Pix" autocomplete="off" spellcheck="false">
+            <div class="fieldDescription">Prefira uma chave aleatória. Também serve um código Pix Copia e Cola, sem valor.</div>
+          </div>
+          <div id="pfmApoioDe">
+            <div class="inputContainer"><input is="emby-input" type="text" id="ApoioNome" label="Nome de quem recebe" maxlength="60" autocomplete="off"></div>
+            <div class="inputContainer"><input is="emby-input" type="text" id="ApoioCidade" label="Cidade" maxlength="40" autocomplete="off"></div>
+          </div>
+          <div class="pfm-bloco">
+            <div class="pfm-qr"><div id="pfmQr"></div></div>
+            <div class="fieldDescription" id="pfmQrObs">Teste antes de divulgar: leia com o aplicativo do banco e confira o nome que aparece.</div>
+            <p class="pfm-obs" id="pfmObsApoio" role="status"></p>
+          </div>
         </div>
 
         <h2>Visual</h2>
@@ -151,8 +176,8 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin'];
-      var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo'];
+      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
+      var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo', 'ApoioPix', 'ApoioNome', 'ApoioCidade'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
 
@@ -313,6 +338,28 @@
       el('PaginaPessoal').addEventListener('change', mostrarNome);
       el('SugerirFoto').addEventListener('change', mostrarFotos);
 
+      /* ---------- apoio: o servidor confere a chave e desenha o QR ---------- */
+      var apoioVez = 0, apoioEspera = 0;
+      function conferirApoio() {
+        var sim = el('Apoio').checked, pix = el('ApoioPix').value.trim(), vez = ++apoioVez;
+        el('pfmApoio').style.display = sim ? '' : 'none';
+        el('pfmApoioDe').style.display = /^0002/.test(pix) ? 'none' : '';
+        if (!sim) return Promise.resolve(true);
+        return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Pobreflix/Apoio/Conferir'), contentType: 'application/json', dataType: 'json', data: JSON.stringify({ Pix: pix, Nome: el('ApoioNome').value, Cidade: el('ApoioCidade').value }) }).then(function (r) {
+          if (vez === apoioVez) {
+            el('pfmQr').parentNode.style.display = el('pfmQrObs').style.display = r.Erro ? 'none' : '';
+            el('pfmQr').innerHTML = r.Erro ? '' : '<svg viewBox="0 0 ' + r.Lado + ' ' + r.Lado + '"><path shape-rendering="crispEdges" fill="#141414" d="' + r.Traco + '"/></svg>' + (r.Miolo ? '<img alt="" src="' + endereco('icone-180') + '" style="width:' + (r.Miolo - 1.6) / r.Lado * 100 + '%">' : '');
+            el('pfmObsApoio').textContent = r.Erro;
+          }
+          return !r.Erro;
+        });
+      }
+      function mostrarApoio() { conferirApoio().catch(function (e) { console.warn('[pobreflix] apoio', e); }); }
+      el('Apoio').addEventListener('change', mostrarApoio);
+      ['ApoioPix', 'ApoioNome', 'ApoioCidade'].forEach(function (id) {
+        el(id).addEventListener('input', function () { clearTimeout(apoioEspera); apoioEspera = setTimeout(mostrarApoio, 500); });
+      });
+
       function enviarImagens() {
         return Promise.all(Object.keys(novas).map(function (tipo) {
           var url = ApiClient.getUrl('Pobreflix/Marca/' + tipo);
@@ -327,19 +374,23 @@
         Promise.all([ApiClient.getPluginConfiguration(ID).then(function (c) {
           CAIXAS.forEach(function (k) { el(k).checked = !!c[k]; });
           TEXTOS.forEach(function (k) { el(k).value = c[k] || ''; });
-          mostrarFotos();
+          mostrarFotos(); mostrarApoio();
         }), carregarMarca()]).then(mostrarNome).catch(function (e) { console.warn('[pobreflix] opcoes', e); }).then(function () { Dashboard.hideLoadingMsg(); });
       });
       el('PobreflixForm').addEventListener('submit', function (e) {
         e.preventDefault();
         Dashboard.showLoadingMsg();
-        enviarImagens().then(function () { return ApiClient.getPluginConfiguration(ID); }).then(function (c) {
+        conferirApoio().then(function (certo) {
+          if (!certo) { var x = new Error('pix'); x.pix = true; throw x; }
+          return enviarImagens();
+        }).then(function () { return ApiClient.getPluginConfiguration(ID); }).then(function (c) {
           CAIXAS.forEach(function (k) { c[k] = el(k).checked; });
           TEXTOS.forEach(function (k) { c[k] = el(k).value.trim(); });
           return ApiClient.updatePluginConfiguration(ID, c);
         }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); return carregarMarca(); }).catch(function (er) {
           console.warn('[pobreflix] salvar', er);
           Dashboard.hideLoadingMsg();
+          if (er && er.pix) { el('pfmObsApoio').scrollIntoView({ block: 'center' }); return; }
           el('pfmObsLogo').textContent = 'Não foi possível salvar. Tente de novo.';
           el('pfmObsLogo').scrollIntoView({ block: 'center' });
         });
