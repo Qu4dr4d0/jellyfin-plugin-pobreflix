@@ -36,6 +36,16 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Endereço do Seerr/Jellyseerr. Vazio esconde o botão Pedidos.</summary>
     public string PedidosUrl { get; set; } = string.Empty;
 
+    /// <summary>Mostra "Apoie" no menu, com o Pix abaixo. Só para quem já entrou.</summary>
+    public bool Apoio { get; set; }
+
+    /// <summary>Chave Pix ou um código Copia e Cola pronto.</summary>
+    public string ApoioPix { get; set; } = string.Empty;
+
+    public string ApoioNome { get; set; } = string.Empty;
+
+    public string ApoioCidade { get; set; } = string.Empty;
+
     public bool TelaLogin { get; set; } = true;
 
     public bool PaginasBiblioteca { get; set; } = true;

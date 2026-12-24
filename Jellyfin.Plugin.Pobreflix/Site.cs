@@ -134,7 +134,8 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             busca = cfg.Busca,
             novidades = cfg.Novidades,
             sagas = cfg.Sagas,
-            ainda = cfg.AindaAssistindo
+            ainda = cfg.AindaAssistindo,
+            apoio = ApoioController.Aberto
         });
         return $"<script defer src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>";
     }
