@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.14.0.0",
+        "changelog": "Página Perfil refeita: Editar perfil, com lápis sobre a foto e a troca de senha na própria tela, em celular, tablet, computador e TV. No celular, o menu lateral do Painel voltou a aparecer e o Mais saiu de lá.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.14.0.0.zip",
+        "checksum": "6d8ad72a7bcb2299dec3398228d4643c",
+        "timestamp": "2026-12-24T01:30:08Z"
+      },
+      {
         "version": "1.13.1.0",
         "changelog": "A foto nova aparece na hora, em todas as telas, quantas vezes a pessoa trocar. Com a sugestão de foto ligada, só as fotos prontas podem ser usadas: a página Perfil abre a mesma tela de escolha, e o servidor não aceita enviar nem apagar foto por nenhum app.",
         "targetAbi": "12.4.0.0",

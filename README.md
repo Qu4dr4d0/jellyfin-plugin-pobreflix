@@ -20,6 +20,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Fotos de perfil prontas, opcional: quem está sem foto recebe uma, e quem é novo escolhe a sua no primeiro acesso
+- Página *Editar perfil*: foto, nome e troca de senha na mesma tela
 - Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
 - Pedir acesso na tela de login, opcional: a pessoa escolhe usuário (de 3 a 16 letras, números, _ e -) e senha, e a conta só é criada quando um administrador aprova
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
@@ -65,7 +66,7 @@ Vem desligado. Em *Painel › Plugins › Pobreflix*, marque *Ativar sugestão d
 
 - Quem já tem conta e está sem foto recebe uma sorteada. Quem já tem foto fica com a sua
 - Quem for criado depois também recebe uma e, no primeiro acesso, escolhe entre as 24 antes de continuar
-- Para mudar depois: *Trocar foto*, no menu do usuário ou na página *Perfil*
+- Para mudar depois: *Trocar foto*, no menu do usuário, ou o lápis sobre a foto na página *Perfil*
 - Só essas fotos podem ser usadas: enquanto a opção está ligada, ninguém envia nem apaga foto de perfil, por nenhum app
 
 Apps de TV com tela própria não abrem o site: ali aparece a foto sorteada, e a escolha fica para o primeiro acesso no celular, no computador ou na TV LG. Quem não tem permissão para mudar o próprio perfil no Jellyfin só recebe a sorteada.
