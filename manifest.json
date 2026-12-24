@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.13.1.0",
+        "changelog": "A foto nova aparece na hora, em todas as telas, quantas vezes a pessoa trocar. Com a sugestão de foto ligada, só as fotos prontas podem ser usadas: a página Perfil abre a mesma tela de escolha, e o servidor não aceita enviar nem apagar foto por nenhum app.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.13.1.0.zip",
+        "checksum": "817e88153bcea3daea0c8a03b65a1cfc",
+        "timestamp": "2026-12-24T00:47:09Z"
+      },
+      {
         "version": "1.13.0.0",
         "changelog": "Fotos de perfil prontas (opcional, desligado): quem está sem foto recebe uma e quem é novo escolhe a sua no primeiro acesso. Trocar foto no menu do usuário. Menu do usuário e página Perfil cabem inteiros no celular com letra grande.",
         "targetAbi": "12.4.0.0",

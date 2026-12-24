@@ -65,7 +65,8 @@ Vem desligado. Em *Painel › Plugins › Pobreflix*, marque *Ativar sugestão d
 
 - Quem já tem conta e está sem foto recebe uma sorteada. Quem já tem foto fica com a sua
 - Quem for criado depois também recebe uma e, no primeiro acesso, escolhe entre as 24 antes de continuar
-- Para mudar depois: *Trocar foto*, no menu do usuário
+- Para mudar depois: *Trocar foto*, no menu do usuário ou na página *Perfil*
+- Só essas fotos podem ser usadas: enquanto a opção está ligada, ninguém envia nem apaga foto de perfil, por nenhum app
 
 Apps de TV com tela própria não abrem o site: ali aparece a foto sorteada, e a escolha fica para o primeiro acesso no celular, no computador ou na TV LG. Quem não tem permissão para mudar o próprio perfil no Jellyfin só recebe a sorteada.
 
