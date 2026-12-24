@@ -23,6 +23,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Página *Editar perfil*: foto, nome e troca de senha na mesma tela
 - Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
 - Pedir acesso na tela de login, opcional: a pessoa escolhe usuário (de 3 a 16 letras, números, _ e -) e senha, e a conta só é criada quando um administrador aprova
+- *Apoie* no menu, opcional: QR code do Pix de quem cuida do servidor, com botão para copiar o código no celular
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
 
 Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela própria (Android TV, Roku, Swiftfin) não mudam.
@@ -59,6 +60,12 @@ As imagens ficam na pasta de dados do Jellyfin (`data/pobreflix/marca`) e contin
 Vem desligado. Em *Painel › Pedidos de acesso*, marque as bibliotecas e o que quem for aprovado pode fazer, e ligue *Mostrar "Pedir acesso" na tela de login*.
 
 Ninguém entra antes da aprovação: até lá existe só o pedido, guardado em `data/pobreflix/acessos.json` com a senha embaralhada como o Jellyfin faz. Contas criadas assim nunca são de administrador. Há limite de pedidos por hora e de pedidos esperando.
+
+## Apoie
+
+Vem desligado e sem nenhuma chave: cada servidor usa a sua. Em *Painel › Plugins › Pobreflix*, marque *Mostrar Apoie no menu* e preencha a chave Pix (de preferência aleatória), o nome e a cidade, ou cole um código Pix Copia e Cola sem valor.
+
+O QR code é feito no próprio servidor e só aparece para quem já entrou. A chave é conferida antes de salvar, mas teste com o aplicativo do banco antes de divulgar.
 
 ## Fotos de perfil
 

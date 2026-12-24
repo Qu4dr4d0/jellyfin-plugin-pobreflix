@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.15.0.0",
+        "changelog": "Novo item Apoie no menu, opcional: abre no meio da tela o QR code do Pix de quem cuida do servidor e, no celular, copia o código. Vem desligado e sem chave; cada servidor preenche a sua nas opções do plugin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.15.0.0.zip",
+        "checksum": "a7bad1c9c0820bb5035ebb243793f1c7",
+        "timestamp": "2026-12-24T04:18:11Z"
+      },
+      {
         "version": "1.14.0.0",
         "changelog": "Página Perfil refeita: Editar perfil, com lápis sobre a foto e a troca de senha na própria tela, em celular, tablet, computador e TV. No celular, o menu lateral do Painel voltou a aparecer e o Mais saiu de lá.",
         "targetAbi": "12.4.0.0",
