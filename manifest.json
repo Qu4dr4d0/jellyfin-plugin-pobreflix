@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.19.3.0",
+        "changelog": "Tela de TV: as prévias tocam com som; parado no botão de assistir, o vídeo abre sozinho; sinopse selecionável, que abre inteira com o OK; cores e letras da página do título ajustadas. No celular e no computador nada muda.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.19.3.0.zip",
+        "checksum": "768631e237a599620eaa5be859fa62bc",
+        "timestamp": "2026-12-27T22:29:53Z"
+      },
+      {
         "version": "1.19.2.0",
         "changelog": "Tela de TV: corrige a marca do menu, que aparecia com duas meias-luas nas pontas quando a seleção descia para a página. No celular e no computador nada muda.",
         "targetAbi": "12.4.0.0",
