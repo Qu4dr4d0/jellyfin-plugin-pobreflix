@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.19.0.0",
+        "changelog": "Tela de TV: menu do topo com o destaque que desliza e páginas que abrem ao parar no nome; caixinha do perfil; busca com categorias ao vivo; número do Top 10 menor; player novo, com áudio e legenda num toque, procura no tempo com confirmação e aparência da legenda; avaliação só com Não é para mim e Gostei. No celular e no computador nada muda.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.19.0.0.zip",
+        "checksum": "af93ff195f454e04fde4fa39c4a68a4f",
+        "timestamp": "2026-12-27T03:46:40Z"
+      },
+      {
         "version": "1.18.0.0",
         "changelog": "Tela de TV: página do título refeita (avaliar com Não é para mim, Gostei e Amei; Episódios, Títulos semelhantes, Idioma e legendas, Créditos), coleção na parte de baixo, telas novas de episódios e de títulos semelhantes, movimentos mais rápidos e prévia sem som do próprio vídeo, que dá para desligar no menu do perfil. No celular e no computador nada muda.",
         "targetAbi": "12.4.0.0",
