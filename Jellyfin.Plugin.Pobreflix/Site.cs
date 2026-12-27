@@ -38,6 +38,7 @@ public static class Arquivos
         {
             ("pobreflix.js", "text/javascript; charset=utf-8"),
             ("pobreflix-player.js", "text/javascript; charset=utf-8"),
+        ("pobreflix-tv.js", "text/javascript; charset=utf-8"),
             ("pobreflix-tema.css", "text/css; charset=utf-8")
         })
         {
