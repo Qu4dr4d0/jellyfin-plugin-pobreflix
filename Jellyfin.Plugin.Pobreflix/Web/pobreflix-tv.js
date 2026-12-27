@@ -49,8 +49,8 @@
     '#tv .menu .ops{position:absolute;left:50%;top:32px;display:flex;white-space:nowrap;transform:translateX(-50%) scale(.82);transition:transform .2s ease-out}#tv.nomenu .menu .ops{transform:translateX(-50%) scale(1)}',
     '#tv .menu .op{height:72px;line-height:72px;padding:0 31px;border-radius:36px;font-size:32px;font-weight:600;color:#f2f2f2;white-space:nowrap;transition:color .1s linear}',
     '#tv .menu .op svg{width:40px;height:40px;margin:16px -15px}',
-    /* feita de duas pontas redondas e um meio que estica: so transform, que a TV desenha no chip de video. Animar a largura fazia a TV pular os quadros */
-    '#tv .menu .pil{position:absolute;left:0;top:0;z-index:-1;height:72px;opacity:.24;transition:opacity .1s linear;will-change:opacity}#tv .menu .pil b{position:absolute;left:0;top:0;width:72px;height:72px;border-radius:36px;background:#fff;transition:transform .27s cubic-bezier(.35,.1,.2,1);will-change:transform}#tv .menu .pil b+b{border-radius:0;transform-origin:0 0}#tv .menu .pil b+b+b{border-radius:36px}#tv .menu .pil.ja b{transition:none}#tv.nomenu .menu .pil{opacity:1}#tv.noperfil .menu .pil{opacity:0}',
+    /* uma peca so: feita de pedacos sobrepostos, a TV mostra as emendas quando ela fica transparente. Animar a largura roda liso na TV (medido) */
+    '#tv .menu .pil{position:absolute;left:0;top:0;z-index:-1;width:72px;height:72px;border-radius:36px;background:rgba(255,255,255,.24);transition:transform .27s cubic-bezier(.35,.1,.2,1),width .27s cubic-bezier(.35,.1,.2,1),opacity .1s linear}#tv .menu .pil.ja{transition:none}#tv.nomenu .menu .pil{background:#fff}#tv.noperfil .menu .pil{opacity:0}',
     '#tv .menu .op.foco{color:#333}',
     '#tv .menu .eu{position:absolute;left:68px;top:42px;width:52px;height:52px;border-radius:6px;background:#333 center/cover;text-align:center;line-height:52px;font-weight:700}#tv .menu .eu::after{content:"";position:absolute;left:66px;top:23px;border:8px solid transparent;border-top-color:#e5e5e5;border-bottom:0}',
     '#tv .menu .prf{position:absolute;left:52px;top:28px;width:430px;border-radius:10px;background:#3b3d40;box-shadow:0 8px 40px rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .16s linear,visibility 0s .16s}#tv.noperfil .menu .prf{opacity:1;visibility:visible;transition-delay:0s,0s}',
@@ -248,7 +248,7 @@
       if (v.CollectionType === 'movies' || v.CollectionType === 'tvshows') menu.push({ t: 'bib', n: esc(v.Name), id: v.Id, tipo: v.CollectionType === 'movies' ? 'Movie' : 'Series' });
     });
     menu.push({ t: 'meu', n: esc(CFG.pagina ? CFG.meu : 'Minha lista') });
-    menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('') + '<i class="pil ja"><b></b><b></b><b></b></i>';
+    menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('') + '<i class="pil ja"></i>';
     var f = menuEl.querySelector('.eu');
     if (eu.PrimaryImageTag) { f.style.backgroundImage = fundo(A.getUrl('Users/' + eu.Id + '/Images/Primary', { tag: eu.PrimaryImageTag, height: 120 })); f.textContent = ''; }
     else { f.style.backgroundImage = 'none'; f.textContent = (eu.Name || '?').charAt(0).toUpperCase(); }
@@ -261,8 +261,7 @@
     raiz.classList.toggle('nomenu', mFoco > 0); raiz.classList.toggle('noperfil', mFoco === 0);
     raiz.classList.toggle('sem-menu', pilha.length > 1);
     if (q && q.offsetWidth) {
-      var pw = q.offsetWidth, px = q.offsetLeft, pb = pil.children;
-      pb[0].style.transform = 'translate3d(' + px + 'px,0,0)'; pb[1].style.transform = 'translate3d(' + (px + 36) + 'px,0,0) scale3d(' + (pw - 72) / 72 + ',1,1)'; pb[2].style.transform = 'translate3d(' + (px + pw - 72) + 'px,0,0)';
+      pil.style.width = q.offsetWidth + 'px'; pil.style.transform = 'translate3d(' + q.offsetLeft + 'px,0,0)';
       if (pil.classList.contains('ja')) { pil.getBoundingClientRect(); pil.classList.remove('ja'); }
     }
     if (mFoco === 0) pintarPerfil();
