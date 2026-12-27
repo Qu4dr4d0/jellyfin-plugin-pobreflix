@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.19.1.0",
+        "changelog": "Tela de TV: ao trocar de aba no menu, a página velha apaga e a nova acende em etapas (logo, imagem e fileira), sem engasgar. O destaque do menu desliza mais liso, e Filmes, Séries e Busca abrem mais rápido. No celular e no computador nada muda.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.19.1.0.zip",
+        "checksum": "a9b149c19c0b9c27f72dfac69c35e3d5",
+        "timestamp": "2026-12-27T04:06:53Z"
+      },
+      {
         "version": "1.19.0.0",
         "changelog": "Tela de TV: menu do topo com o destaque que desliza e páginas que abrem ao parar no nome; caixinha do perfil; busca com categorias ao vivo; número do Top 10 menor; player novo, com áudio e legenda num toque, procura no tempo com confirmação e aparência da legenda; avaliação só com Não é para mim e Gostei. No celular e no computador nada muda.",
         "targetAbi": "12.4.0.0",
