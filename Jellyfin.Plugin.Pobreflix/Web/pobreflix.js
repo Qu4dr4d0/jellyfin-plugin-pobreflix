@@ -2570,7 +2570,7 @@
     if (window.PFTV && window.PFTV.sincronizar) { window.PFTV.sincronizar(); return; }
     if (tvPedida) return;
     tvPedida = true;
-    window.PFTV = { cfg: CFG, marca: pecaMarca, esc: esc, tocar: tocar, escolher: escolher, buscarSemana: buscarSemana, buscarTop10: buscarTop10,
+    window.PFTV = { cfg: CFG, marca: pecaMarca, esc: esc, tocar: tocar, faixas: faixas, escolher: escolher, buscarSemana: buscarSemana, buscarTop10: buscarTop10,
       buscarSagas: buscarSagas, sagaDe: sagaDe, filmesDaSaga: filmesDaSaga, nomeSaga: nomeSaga, itensPorId: itensPorId, prepararTemas: prepararTemas,
       listarGeneros: listarGeneros, generosBusca: generosBusca, nomeGen: nomeGen, filtroGenero: filtroGenero, recomendados: recomendados,
       semRepetir: semRepetir, noArPrimeiro: noArPrimeiro, conferirIds: conferirIds, foraDoAr: foraDoAr, textoSelo: textoSelo, buscarDados: buscarDados,
@@ -3060,7 +3060,24 @@
   }
   /* pede ao Jellyfin para tocar o titulo com aquela copia: o progresso continua sendo do titulo.
      fila: titulos que vem depois (saga) */
-  async function tocarVersao(alvo, versao, inicio, fila) {
+  /* idioma e legenda escolhidos na pagina do titulo (TV): guardados por titulo, pelo nome da faixa */
+  function faixas(id, m) {
+    var k = 'pf-faixas-' + window.ApiClient.getCurrentUserId(), o = {};
+    try { o = JSON.parse(localStorage.getItem(k) || '{}'); if (m) { o[id] = Object.assign(o[id] || {}, m); localStorage.setItem(k, JSON.stringify(o)); } } catch (e) { /* sem memoria */ }
+    return o[id] || null;
+  }
+  async function faixasPara(titulo, id, versao) {
+    var g = faixas(titulo), R = window.PobreflixPlayer && window.PobreflixPlayer.rotulos, A = window.ApiClient;
+    if (!g || !R) return null;
+    var l = (await A.getItem(A.getCurrentUserId(), id)).MediaSources || [], f = l.filter(function (m) { return m.Id === versao; })[0] || l[0], q = f && { mediaSourceId: f.Id };
+    if (!q) return null;
+    function achar(tipo, n) { var x = R(f.MediaStreams.filter(function (s) { return s.Type === tipo; })).filter(function (s) { return s.n === n; })[0]; return x && x.i; }
+    var a = g.a && achar('Audio', g.a), s = g.l === '' ? -1 : g.l && achar('Subtitle', g.l);
+    if (a != null && a !== '') q.audioStreamIndex = a;
+    if (s != null) q.subtitleStreamIndex = s;
+    return q.audioStreamIndex == null && q.subtitleStreamIndex == null ? null : q;
+  }
+  async function tocarVersao(alvo, versao, inicio, fila, extra) {
     var A = window.ApiClient;
     try {
       var ss = await A.getJSON(A.getUrl('Sessions', { deviceId: A.deviceId() }));
@@ -3068,6 +3085,7 @@
       var q = { playCommand: 'PlayNow', itemIds: [alvo.Id].concat(idsDe(fila || []).map(copiaQueToca)).join(',') };
       if (versao) q.mediaSourceId = versao;
       if (inicio) q.startPositionTicks = inicio;
+      if (extra) Object.assign(q, extra);
       await A.ajax({ type: 'POST', url: A.getUrl('Sessions/' + ss[0].Id + '/Playing', q) });
       if (await esperar(function () { return /^#\/video/.test(location.hash) || document.querySelector('.videoPlayerContainer'); }, 5000)) return true;
     } catch (e) { console.warn('[pobreflix] versao', e); }
@@ -3142,9 +3160,11 @@
       if (foraDoAr(alvo.Id)) { avisar('Indisponível no momento. O servidor deste título está fora do ar.'); return; }
       if (copiaQueToca(alvo.Id) !== alvo.Id) alvo = Object.assign({}, alvo, { Id: copiaQueToca(alvo.Id) });
       if (alvo.Type === 'Movie' || alvo.Type === 'Episode') {
-        var ver = await versaoParaTocar(alvo.Id);
+        var tit = alvo.SeriesId || alvo.Id, ver = await versaoParaTocar(alvo.Id);
         if (ver) inicio = it.pfInicio ? 0 : ver.ponto;
         if (ver && ver.dono !== alvo.Id) alvo = Object.assign({}, alvo, { Id: ver.dono });
+        var fx = await faixasPara(tit, alvo.Id, ver && ver.Id).catch(function () { return null; });
+        if (fx && await tocarVersao(alvo, null, it.pfInicio ? 0 : inicio, fila, fx)) return;
         if (ver && ver.Id !== alvo.Id && await tocarVersao(alvo, ver.Id, inicio, fila)) return;
       }
       if (fila.length && await tocarVersao(alvo, null, inicio, fila)) return;

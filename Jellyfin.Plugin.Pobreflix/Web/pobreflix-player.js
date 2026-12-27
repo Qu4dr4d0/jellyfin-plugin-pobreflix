@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.PobreflixPlayer) return;
-  window.PobreflixPlayer = true;
+  window.PobreflixPlayer = { rotulos: rotulos };
 
   var T = 1e7; /* ticks por segundo */
   var ESPERA_CONTROLES = 3000, ESPERA_PAUSA = 8000, CONTAGEM = 10, SKIP_VISIVEL = 8;
