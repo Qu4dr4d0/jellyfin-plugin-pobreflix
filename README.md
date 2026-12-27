@@ -27,6 +27,8 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - *Apoie* no menu, opcional: QR code do Pix de quem cuida do servidor, com botão para copiar o código no celular
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
 
+No modo TV do Jellyfin, a tela é outra, feita para o controle remoto: o cartão escolhido fica parado e aberto, e as fileiras correm por baixo dele.
+
 Vale para o navegador e para os apps que abrem o site do servidor. Apps com tela própria (Android TV, Roku, Swiftfin) não mudam.
 
 ## Requisitos

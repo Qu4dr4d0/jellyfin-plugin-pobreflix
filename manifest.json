@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.17.0.0",
+        "changelog": "Tela própria para TV: no modo TV do Jellyfin, a tela inicial, a busca, os episódios e o player são desenhados para o controle remoto. O cartão escolhido fica parado e aberto, e as fileiras correm por baixo dele. Vale para TVs que abrem o site do servidor. No celular e no computador nada muda.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.17.0.0.zip",
+        "checksum": "95127e0ad36d8de1b208772356491f50",
+        "timestamp": "2026-12-27T00:34:01Z"
+      },
+      {
         "version": "1.16.0.0",
         "changelog": "Português primeiro: a legenda em português que o Jellyfin não reconhecia (arquivo .srt sem idioma no nome, ou .pt-BR.srt) volta a abrir sozinha no que está em outra língua. Se o arquivo não diz o idioma do áudio e ele pode ser dublado, a legenda fica no menu do player. As contas novas já começam em português. Nenhum arquivo é alterado, e dá para desligar nas opções do plugin.",
         "targetAbi": "12.4.0.0",
