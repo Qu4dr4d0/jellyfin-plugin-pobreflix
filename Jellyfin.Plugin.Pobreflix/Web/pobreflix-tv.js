@@ -90,7 +90,7 @@
     '#tv .selos span{background:rgba(20,20,20,.86);border-radius:10px;height:52px;line-height:52px;padding:0 18px;margin-left:12px;font-size:24px;font-weight:600}',
     '#tv .selos span i{display:inline-block;width:10px;height:22px;background:#e50914;border-radius:3px;margin-right:12px;vertical-align:-3px}',
     '#tv .mt{margin-top:24px;height:34px;line-height:34px;font-size:25px;font-weight:600;white-space:nowrap;overflow:hidden}',
-    '#tv .mt em{font-style:normal;color:#8c8c8c;margin:0 12px}',
+    '#tv .mt em{font-style:normal;color:#8c8c8c;margin:0 12px}#tv .cor .mt em{margin:0 16px}',
     '#tv .pf-idade{display:inline-block;min-width:34px;height:34px;line-height:34px;border-radius:5px;text-align:center;font-size:21px;font-weight:800;padding:0 4px;vertical-align:top}',
     '#tv .sn{margin-top:10px;color:#b8b8b8;font-size:28px;line-height:39px;max-height:117px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}',
     /* destaque */
@@ -130,15 +130,18 @@
     '#tv .txt{position:absolute;left:80px;top:0;width:820px;transition:opacity .16s linear}#tv .tt.troca .txt{opacity:0}',
     '#tv .cab{position:absolute;left:0;top:52px;width:720px;height:158px;display:flex;align-items:flex-end}#tv .cab .lg{max-width:715px;max-height:158px}#tv .cab .nm{font-size:62px;line-height:68px;font-weight:800;max-height:136px;overflow:hidden}',
     '#tv .cor{position:absolute;left:0;top:230px;width:820px}',
-    '#tv .cor .mt,#tv .mini .mt{margin:0;height:38px;line-height:38px;font-size:26px;font-weight:500;color:#e5e5e5;display:flex;align-items:center}#tv .mt .joia{width:30px;height:30px;margin-right:10px}#tv .mt .joia svg{width:30px;height:30px}',
+    '#tv .cor .mt,#tv .mini .mt{margin:0;height:38px;line-height:38px;font-size:24px;font-weight:500;color:#bcbcbc;display:flex;align-items:center}#tv .mt .joia{width:30px;height:30px;margin-right:10px}#tv .mt .joia svg{width:30px;height:30px}',
     '#tv .qd{display:inline-block;height:34px;line-height:29px;border:2px solid #5a5a5a;border-radius:7px;padding:0 7px;margin-left:16px;font-size:23px;font-weight:700;color:#fff}',
-    '#tv .cor .l2{display:flex;align-items:center;height:38px;font-size:23px;font-weight:500;color:#e5e5e5}#tv .cor .l2 .pf-idade{margin-right:14px}',
-    '#tv .cor .ng{margin-top:22px;font-size:28px;line-height:39px;font-weight:700}#tv .cor .sn{margin-top:10px;color:#e8e8e8;font-size:28px;line-height:39px;max-height:156px;-webkit-line-clamp:4}#tv .tt.temcol .cor .sn{max-height:117px;-webkit-line-clamp:3}',
-    '#tv .cor .pes{margin-top:13px;color:#b8b8b8;font-size:24px;line-height:32px}#tv .cor .pes div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tv .tt.nacol .pes{display:none}',
+    '#tv .cor .l2{display:flex;align-items:center;height:38px;font-size:22px;font-weight:500;color:#e5e5e5}#tv .cor .l2 .pf-idade{margin-right:14px}',
+    '#tv .cor .ng{margin-top:22px;font-size:28px;line-height:39px;font-weight:700}#tv .cor .sn{margin-top:10px;color:#f0f0f0;font-size:29px;line-height:39px;max-height:117px;-webkit-line-clamp:3}',
+    /* sinopse comprida: recebe o foco e abre inteira no lugar dos botoes */
+    '#tv .snc{position:relative}#tv .snc::before{content:"";position:absolute;left:-20px;top:-10px;right:-20px;bottom:-10px;border:3px solid #fff;border-radius:14px;background:rgba(255,255,255,.14);opacity:0;transition:opacity .16s linear}#tv .snc.foco::before{opacity:1}#tv .snc .sn{position:relative}',
+    '#tv .tt.lendo .snc::before{opacity:0}#tv .tt.lendo .snc .sn{display:block;max-height:702px}#tv .tt.lendo .pes,#tv .tt.lendo .jan,#tv .tt.lendo .cl{opacity:0}#tv .txt::before{content:"";position:absolute;left:-80px;top:0;width:1920px;height:1080px;background:linear-gradient(90deg,rgba(0,0,0,.8) 40%,rgba(0,0,0,.35) 75%);opacity:0;transition:opacity .2s linear}#tv .tt.lendo .txt::before{opacity:1}',
+    '#tv .cor .pes{margin-top:13px;color:#a3a3a3;font-size:24px;line-height:38px}#tv .cor .pes div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tv .tt.nacol .pes{display:none}',
     /* botoes: janela de quatro, a lista corre por dentro */
     '#tv .jan{position:absolute;left:80px;top:0;width:900px;transition:opacity .16s linear}#tv .tt.troca .jan{opacity:1}',
     '#tv .jan .li,#tv .ics{position:absolute;left:0;transition:transform .24s cubic-bezier(.1,.6,.3,1),opacity .2s linear}',
-    '#tv .li{width:562px;height:64px;margin-top:-32px;border-radius:32px;display:flex;align-items:center;padding-left:32px;font-size:28px;font-weight:600;color:#f0f0f0;white-space:nowrap}',
+    '#tv .li{width:562px;height:64px;margin-top:-32px;border-radius:32px;display:flex;align-items:center;padding-left:32px;font-size:28px;font-weight:500;color:#f0f0f0;white-space:nowrap}',
     '#tv .li>svg{width:38px;height:38px;margin-right:20px;flex:none}#tv .li.foco{background:#fff;color:#2a2a2a;font-weight:500}#tv .li .pg{left:auto;right:34px;bottom:29px;width:130px;background:rgba(128,128,128,.6)}',
     '#tv .ics{height:76px;margin-top:-38px;display:flex;align-items:center;left:14px}',
     '#tv .ic{position:relative;width:76px;height:76px;margin-right:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#f0f0f0}#tv .ic svg{width:40px;height:40px}',
@@ -270,7 +273,7 @@
   var pFoco = 0;
   function itensPerfil() {
     return [{ n: eu ? eu.Name : 'Perfil', s: 'Trocar de perfil', faz: function () { abrirCaixa('Sair desta conta para entrar com outra?', [{ n: 'Cancelar' }, { n: 'Trocar de perfil', i: I.sair, faz: function () { A.logout().then(function () { location.hash = ''; location.reload(); }, function () { location.reload(); }); } }]); } },
-      { n: previaLigada() ? 'Desligar as prévias' : 'Ligar as prévias', i: I.play, fica: true, faz: function () { try { localStorage.setItem('pf-tv-previa', previaLigada() ? 'nao' : 'sim'); } catch (e) { /* sem memoria */ } avisar(previaLigada() ? 'Prévias ligadas.' : 'Prévias desligadas.'); } },
+      { n: previaLigada() ? 'Desligar as prévias' : 'Ligar as prévias', i: I.play, fica: true, faz: function () { try { localStorage.setItem('pf-tv-previa', previaLigada() ? 'nao' : 'sim'); } catch (e) { /* sem memoria */ } avisar(previaLigada() ? 'Prévias e início automático ligados.' : 'Prévias e início automático desligados.'); } },
       { n: 'Ajustes', i: I.ajuste, faz: function () { location.hash = '#/mypreferencesmenu'; } },
       { n: 'Fechar o ' + (CFG.nome || 'aplicativo'), i: I.sair, faz: caixaSair }];
   }
@@ -593,17 +596,31 @@
     mFoco = -1; pintarMenu(); pintar();
   }
   /* ---------- pagina do titulo ---------- */
-  /* ---------- previa: um trecho do proprio video, sem som, so quando a TV toca o arquivo direto ---------- */
+  /* ---------- previa: um trecho do proprio video, com som, so quando a TV toca o arquivo direto ---------- */
   /* indoTocar: abrindo um video de verdade; muitas TVs so tocam um de cada vez */
   var pv = null, vezPv = 0, indoTocar = 0, fontesPv = {}, pontoPv = {};
   var HEVC = !!document.createElement('video').canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"');
   function previaLigada() { try { return localStorage.getItem('pf-tv-previa') !== 'nao'; } catch (e) { return true; } }
+  /* leva o volume ate o alvo aos poucos */
+  function somPrevia(v, alvo, ms) {
+    clearInterval(v.pfSom); var de = v.volume, t0 = Date.now();
+    v.pfSom = setInterval(function () { var p = Math.min(1, (Date.now() - t0) / ms); v.volume = de + (alvo - de) * p; if (p === 1) clearInterval(v.pfSom); }, 30);
+  }
+  /* comeca muda, que toda TV aceita; o som entra com a imagem ja na tela. Se o aparelho recusar, segue muda */
+  function soltarSom(v) {
+    /* a recusa chega como uma pausa logo depois de ligar o som */
+    function recusou() { clearInterval(v.pfSom); v.onpause = null; if (!v.isConnected || !v.getAttribute('src')) return; v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    v.onpause = recusou; setTimeout(function () { v.onpause = null; }, 1500);
+    v.volume = 0; v.muted = false; somPrevia(v, .8, 700);
+  }
   function pararPrevia() {
     vezPv++;
     if (!pv) return;
     var a = pv; pv = null; clearTimeout(a.t); clearTimeout(a.t2);
-    if (a.v) { if (a.v.currentTime) pontoPv[a.id] = a.v.currentTime; try { a.v.pause(); a.v.removeAttribute('src'); a.v.load(); } catch (e) { /* ja parado */ } }
-    if (a.el) a.el.remove();
+    if (a.v && a.v.currentTime) pontoPv[a.id] = a.v.currentTime;
+    function solta() { if (a.v) { a.v.onpause = null; clearInterval(a.v.pfSom); try { a.v.pause(); a.v.removeAttribute('src'); a.v.load(); } catch (e) { /* ja parado */ } } if (a.el) a.el.remove(); }
+    /* o som some em 0,15 s em vez de cortar seco; ao abrir um video de verdade solta na hora, que a TV so toca um */
+    if (a.v && !a.v.muted && a.v.volume && Date.now() >= indoTocar && ligada() && !document.hidden) { a.el.classList.remove('on'); somPrevia(a.v, 0, 150); setTimeout(solta, 170); } else solta();
     if (a.ver) a.ver(false);
   }
   /* o arquivo que serve: H.264 (ou H.265, se a TV souber) ate 1080p, que toca sem o servidor converter nada */
@@ -622,7 +639,8 @@
     (t.MediaSources || []).forEach(function (m) {
       var v = (m.MediaStreams || []).filter(function (s) { return s.Type === 'Video'; })[0];
       if (!v || v.Codec !== 'h264' && !(v.Codec === 'hevc' && HEVC) || v.BitDepth > 8 || v.Height > 1100 || m.Bitrate > 25e6 || !/mp4|mkv|mov|m4v/.test(m.Container || '')) return;
-      if (!r || m.Bitrate < r.b) r = { b: m.Bitrate, u: A.getUrl('Videos/' + alvo.Id + '/stream.' + (/mkv/.test(m.Container) ? 'mkv' : 'mp4'), { static: true, mediaSourceId: m.Id }), d: (m.RunTimeTicks || t.RunTimeTicks || 0) / 1e7 };
+      if (!r || m.Bitrate < r.b) r = { b: m.Bitrate, u: A.getUrl('Videos/' + alvo.Id + '/stream.' + (/mkv/.test(m.Container) ? 'mkv' : 'mp4'), { static: true, mediaSourceId: m.Id }), d: (m.RunTimeTicks || t.RunTimeTicks || 0) / 1e7,
+        som: Math.max(0, (m.MediaStreams || []).filter(function (s) { return s.Type === 'Audio' && !s.IsExternal; }).findIndex(function (s) { return s.Index === m.DefaultAudioStreamIndex; })) };
     });
     if (r) fontesPv[it.Id] = r;
     return r;
@@ -639,12 +657,16 @@
       var ini = pontoPv[it.Id] || Math.min(900, f.d * .16), foi = false;
       a.v.addEventListener('timeupdate', function () {
         if (foi || v !== vezPv || a.v.currentTime < ini + .05) return; foi = true;
-        a.ver = ver; a.el.classList.add('on'); if (ver) ver(true);
+        a.ver = ver; a.el.classList.add('on'); if (ver) ver(true); soltarSom(a.v);
         a.t2 = setTimeout(function () { if (v === vezPv) a.el.classList.add('ja'); }, casa.classList.contains('foco-im') ? 60 : 300);
-        a.t = setTimeout(function () { if (v === vezPv) { a.el.classList.remove('ja'); a.t = setTimeout(function () { if (v === vezPv) pararPrevia(); }, 320); } }, 75e3);
+        a.t = setTimeout(function () { if (v === vezPv) { a.el.classList.remove('ja'); if (!a.v.muted) somPrevia(a.v, 0, 300); a.t = setTimeout(function () { if (v === vezPv) pararPrevia(); }, 320); } }, 75e3);
       });
       a.v.addEventListener('error', function () { if (v === vezPv) pararPrevia(); });
-      a.v.addEventListener('loadedmetadata', function () { a.v.currentTime = ini; });
+      a.v.addEventListener('loadedmetadata', function () {
+        /* o idioma que a conta usa, quando o aparelho deixa escolher a faixa */
+        var fx = a.v.audioTracks; if (fx && fx.length > f.som && !fx[f.som].enabled) for (var i = 0; i < fx.length; i++) fx[i].enabled = i === f.som;
+        a.v.currentTime = ini;
+      });
       a.v.src = f.u; var pr = a.v.play(); if (pr && pr.catch) pr.catch(function () {});
     }, espera);
   }
@@ -721,7 +743,7 @@
   function pagTitulo(t0, op) {
     var p = { linhas: [], titulo: true, k: 1, c: 0, top: 0, zona: 'bts', d: { t: t0, ep: null, fonte: null, selo: '' }, col: null, rows: [], pronta: false,
       el: el('<div class="pag tt breu"><div class="fun"><div class="fi"></div><div class="fi"></div></div><div class="txt"></div><div class="jan"></div><div class="cl"></div><div class="idi"><div></div></div></div>') };
-    var q = function (s) { return p.el.querySelector(s); }, txt = q('.txt'), jan = q('.jan'), cl = q('.cl'), idi = q('.idi'), fi = p.el.querySelectorAll('.fi'), fa = 0, fim = 430, tTroca = null, vez = 0, colDe = null;
+    var q = function (s) { return p.el.querySelector(s); }, txt = q('.txt'), jan = q('.jan'), cl = q('.cl'), idi = q('.idi'), fi = p.el.querySelectorAll('.fi'), fa = 0, fim = 430, tTroca = null, tAuto = 0, vez = 0, colDe = null;
 
     function imagem() {
       var u = cena(p.d.t, 1280), im = new Image(), v = ++vez, n = 1 - fa;
@@ -733,7 +755,7 @@
       var t = p.d.t, pes = [['Actor', 'Elenco', 3], ['Director', 'Direção', 2], ['Creator', 'Criação', 2]].map(function (x) { var l = X.pessoas(t, x[0], x[2]); return l.length ? '<div>' + x[1] + ': ' + esc(l.join(', ')) + '</div>' : ''; });
       var id = t.OfficialRating ? X.seloIdade(t.OfficialRating) : '';
       txt.innerHTML = htmlLogo(t) + '<div class="cor"><div class="mt"></div><div class="some">' + (id ? '<div class="l2">' + id + '<span>' + textoIdade(t.OfficialRating) + '</span></div>' : '') +
-        (p.d.selo ? '<div class="ng">' + esc(p.d.selo) + '</div>' : '') + (t.Overview ? '<div class="sn">' + esc(t.Overview) + '</div>' : '') + '<div class="pes">' + pes.join('') + '</div></div></div>';
+        (p.d.selo ? '<div class="ng">' + esc(p.d.selo) + '</div>' : '') + (t.Overview ? '<div class="snc"><div class="sn">' + esc(t.Overview) + '</div></div>' : '') + '<div class="pes">' + pes.join('') + '</div></div></div>';
       meta();
     }
     function meta() {
@@ -762,11 +784,25 @@
       if (t.Type !== 'BoxSet') r.push({ n: 'Créditos e mais informações', i: I.creditos, faz: function () { return abrirCreditos(p.d.t); } });
       p.rows = r; p.k = Math.min(p.k, r.length - 1);
     }
+    /* a sinopse passou das tres linhas? */
+    function cabeMais() { var s = txt.querySelector('.sn'); return !!s && s.scrollHeight > s.clientHeight + 4; }
+    function ler(on) { p.lendo = on; var s = txt.querySelector('.sn'); if (s) s.scrollTop = 0; p.pintar(); }
+    function teclaSinopse(k) {
+      var s = txt.querySelector('.sn');
+      if (k === 'play') { p.lendo = false; tocar(p.d.t); }
+      else if (k === 'ok') ler(!p.lendo);
+      else if (p.lendo) { if (k === 'baixo') s.scrollTop += 117; else if (k === 'cima') s.scrollTop -= 117; }
+      else if (k === 'baixo') { p.zona = 'bts'; p.pintar(); }
+      return true;
+    }
     function yLi(i) { return i ? 83 + 69 * (i - 1) : 0; }
     p.pintar = function () {
       var n = p.rows.length, naCol = p.zona === 'col', sem = !p.rows[0] || !p.rows[0].ics.length;
       p.el.classList.toggle('nacol', naCol); p.el.classList.toggle('noidi', p.zona === 'idi'); p.el.classList.toggle('temcol', !!p.col);
-      var cor = txt.querySelector('.cor'); if (cor && p.zona !== 'idi') fim = 230 + cor.offsetHeight;
+      var cor = txt.querySelector('.cor'); if (cor && p.zona !== 'idi' && !p.lendo) fim = 230 + cor.offsetHeight;
+      p.el.classList.toggle('lendo', !!p.lendo);
+      if (p.zona === 'sin' && !p.lendo && !cabeMais()) p.zona = 'bts';
+      var snc = txt.querySelector('.snc'); if (snc) snc.classList.toggle('foco', p.zona === 'sin');
       /* a lista so anda quando o foco chega perto da borda da janela de quatro */
       if (p.k > p.top + 2) p.top = p.k - 2; else if (p.k < p.top + 1) p.top = p.k - 1;
       p.top = Math.max(0, Math.min(p.top, Math.max(0, n - 4)));
@@ -774,7 +810,7 @@
       var base = fim + 52 - (p.top ? yLi(p.top) - 35 : sem ? 48 : 0), h = [];
       while (jan.children.length > n) jan.lastChild.remove();
       p.rows.forEach(function (r, i) {
-        var e = jan.children[i], novo = !e, f = !naCol && p.zona !== 'idi' && i === p.k;
+        var e = jan.children[i], novo = !e, f = p.zona === 'bts' && i === p.k;
         if (novo) { e = document.createElement('div'); jan.appendChild(e); }
         var html = r.ics ? htmlIcones(r.ics, f ? p.c : -1) : r.i + '<span>' + esc(r.n) + '</span>' + barra(r.p);
         e.className = (r.ics ? 'ics' : 'li') + (f ? ' foco' : '');
@@ -798,6 +834,16 @@
       cl.style.display = p.col ? '' : 'none';
       if (p.zona === 'idi') pintarIdioma();
     };
+    /* parado no botao de assistir, o video abre sozinho, como na Netflix. Uma vez so por pagina: quem volta do video nao cai nele de novo */
+    function armar() {
+      clearTimeout(tAuto);
+      if (p.jaTocou || !p.pronta || p.zona !== 'bts' || p.k !== 1 || p.d.t.Type === 'BoxSet' || !previaLigada()) return;
+      tAuto = setTimeout(function () {
+        var t = p.d.t;
+        if (p.jaTocou || P() !== p || p.zona !== 'bts' || p.k !== 1 || caixa || mFoco >= 0 || !ligada() || document.hidden || X.foraDoAr(t.Id) || p.d.ep && X.foraDoAr(p.d.ep.Id)) return;
+        tocar(t);
+      }, 10e3);
+    }
     function verPrevia(espera) {
       previa(p.el, p.d.t, espera, function (on) { p.el.classList.toggle('vendo', on); });
     }
@@ -820,10 +866,11 @@
       setTimeout(imagem, 220);
       if (P() === p) verPrevia(2200);
       await s; if (!p.trocou) mostrar();
+      armar();
     };
     p.recarregar = async function () { var d = await carregarTitulo(p.d.t); p.d = d; montar(); texto(); if (P() === p) { p.pintar(); verPrevia(2500); } };
-    p.reaparecer = function () { p.pintar(); if (p.pronta) verPrevia(1600); };
-    p.sair = function () { clearTimeout(tTroca); };
+    p.reaparecer = function () { p.pintar(); if (p.pronta) verPrevia(1600); armar(); };
+    p.sair = function () { clearTimeout(tTroca); clearTimeout(tAuto); };
     /* andando na colecao: meio segundo parado troca o texto e, logo depois, a imagem */
     function trocarPara(it) {
       clearTimeout(tTroca); p.trocou = true;
@@ -858,10 +905,12 @@
       else if (k === 'ok') { var o = d.ops[d.f], m = {}; d[o.t] = o.i; m[o.t] = o.v; X.faixas(p.d.t.Id, m); }
       p.pintar(); return true;
     }
-    p.antesDeVoltar = function () { if (p.zona !== 'idi') return false; p.zona = 'bts'; p.pintar(); meta(); return true; };
-    p.tecla = function (k) {
+    p.antesDeVoltar = function () { if (p.lendo) { ler(false); return true; } if (p.zona !== 'idi') return false; p.zona = 'bts'; p.pintar(); meta(); return true; };
+    p.tecla = function (k) { clearTimeout(tAuto); var r = tecla1(k); armar(); return r; };
+    function tecla1(k) {
       if (!p.pronta) return true;
       if (p.zona === 'idi') return teclaIdioma(k);
+      if (p.zona === 'sin') return teclaSinopse(k);
       if (p.zona === 'col') {
         var c = p.col;
         if (k === 'esq' && c.f) c.f--; else if (k === 'dir' && c.f < c.l.length - 1) c.f++;
@@ -871,7 +920,7 @@
         trocarPara(c.l[c.f]); p.pintar(); return true;
       }
       var r = p.rows[p.k], min = p.rows[0].ics.length ? 0 : 1;
-      if (k === 'cima') { if (p.k > min) { p.k--; if (!p.k) p.c = 0; } }
+      if (k === 'cima') { if (p.k > min) { p.k--; if (!p.k) p.c = 0; } else if (cabeMais()) p.zona = 'sin'; }
       else if (k === 'baixo') {
         if (p.k < p.rows.length - 1) p.k++;
         else if (p.col) { p.zona = 'col'; if (p.d.t.Type === 'BoxSet') trocarPara(p.col.l[p.col.f]); }
@@ -881,7 +930,7 @@
       else if (k === 'ok') { rodar(r.ics ? r.ics[p.c].faz : r.faz).then(function () { if (r.ics) { montar(); meta(); p.pintar(); } }); return true; }
       else return false;
       p.pintar(); return true;
-    };
+    }
     return p;
   }
 
@@ -889,6 +938,7 @@
   async function tocar(it) {
     indoTocar = Date.now() + 15e3; pararPrevia();
     var p = P(), t = p && p.titulo, v = indoTocar; if (t) p.el.classList.add('indo');
+    pilha.forEach(function (x) { x.jaTocou = true; });
     function desfaz() { if (v !== indoTocar) return; roda(false); if (t) p.el.classList.remove('indo'); }
     setTimeout(function () { if (v === indoTocar && ligada()) roda(true); }, t ? 1500 : 0);
     setTimeout(desfaz, 15e3);
