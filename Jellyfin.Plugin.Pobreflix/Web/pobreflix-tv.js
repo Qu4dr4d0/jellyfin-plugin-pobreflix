@@ -49,7 +49,8 @@
     '#tv .menu .ops{position:absolute;left:50%;top:32px;display:flex;white-space:nowrap;transform:translateX(-50%) scale(.82);transition:transform .2s ease-out}#tv.nomenu .menu .ops{transform:translateX(-50%) scale(1)}',
     '#tv .menu .op{height:72px;line-height:72px;padding:0 31px;border-radius:36px;font-size:32px;font-weight:600;color:#f2f2f2;white-space:nowrap;transition:color .1s linear}',
     '#tv .menu .op svg{width:40px;height:40px;margin:16px -15px}',
-    '#tv .menu .pil{position:absolute;left:0;top:0;z-index:-1;width:72px;height:72px;border-radius:36px;background:rgba(255,255,255,.24);transition:transform .25s cubic-bezier(.2,.7,.3,1),width .25s cubic-bezier(.2,.7,.3,1),opacity .1s linear}#tv .menu .pil.ja{transition:none}#tv.nomenu .menu .pil{background:#fff}#tv.noperfil .menu .pil{opacity:0}',
+    /* feita de duas pontas redondas e um meio que estica: so transform, que a TV desenha no chip de video. Animar a largura fazia a TV pular os quadros */
+    '#tv .menu .pil{position:absolute;left:0;top:0;z-index:-1;height:72px;opacity:.24;transition:opacity .1s linear;will-change:opacity}#tv .menu .pil b{position:absolute;left:0;top:0;width:72px;height:72px;border-radius:36px;background:#fff;transition:transform .27s cubic-bezier(.35,.1,.2,1);will-change:transform}#tv .menu .pil b+b{border-radius:0;transform-origin:0 0}#tv .menu .pil b+b+b{border-radius:36px}#tv .menu .pil.ja b{transition:none}#tv.nomenu .menu .pil{opacity:1}#tv.noperfil .menu .pil{opacity:0}',
     '#tv .menu .op.foco{color:#333}',
     '#tv .menu .eu{position:absolute;left:68px;top:42px;width:52px;height:52px;border-radius:6px;background:#333 center/cover;text-align:center;line-height:52px;font-weight:700}#tv .menu .eu::after{content:"";position:absolute;left:66px;top:23px;border:8px solid transparent;border-top-color:#e5e5e5;border-bottom:0}',
     '#tv .menu .prf{position:absolute;left:52px;top:28px;width:430px;border-radius:10px;background:#3b3d40;box-shadow:0 8px 40px rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .16s linear,visibility 0s .16s}#tv.noperfil .menu .prf{opacity:1;visibility:visible;transition-delay:0s,0s}',
@@ -118,6 +119,12 @@
     '#tv .foco-im .pv i{transition-duration:.12s}',
     /* destaque recolhido enquanto o foco esta no menu: so o logo e a linha de informacoes */
     '#tv .hero .sn,#tv .hero .aqui{overflow:hidden;opacity:0;max-height:0;margin:0;transition:opacity .2s linear,max-height .24s cubic-bezier(.2,.7,.3,1),margin .24s}#tv .hero.foco .sn{opacity:1;max-height:117px;margin-top:10px}#tv .hero.foco .aqui{opacity:1;max-height:104px}#tv .hero.foco.vendo .sn{opacity:0;max-height:0;margin:0}',
+    /* troca de aba, como no video da Netflix: a pagina velha apaga, o logo novo surge no escuro, a imagem acende e a fileira de baixo vem por ultimo.
+       "pre" deixa a pagina nova montada e quase invisivel por cima da velha, para a TV carregar tudo antes de comecar */
+    '@keyframes tvacende{from{opacity:0}}#tv .pag.pre{opacity:.01;transition:none}#tv .pag.apaga{opacity:0;transition:opacity .18s ease-in}',
+    '#tv .pag.pre,#tv .pag.entra,#tv .pag.sai,#tv .pre .hero,#tv .pre .amb,#tv .pre .hero .in,#tv .pre .lin~.lin,#tv .pre .lin:first-child h2,#tv .pre .lin:first-child .fc,#tv .pre .lin:first-child .ct,#tv .pre .gr,#tv .pre .bsc,#tv .entra .hero,#tv .entra .amb,#tv .entra .hero .in,#tv .entra .lin~.lin,#tv .entra .lin:first-child h2,#tv .entra .lin:first-child .fc,#tv .entra .lin:first-child .ct,#tv .entra .gr,#tv .entra .bsc{will-change:opacity}#tv .pag.entra{transition:none}',
+    '#tv .entra .hero,#tv .entra .amb{animation:tvacende .32s ease-out .08s backwards}#tv .entra .hero .in{animation:tvacende .2s ease-out .04s backwards}#tv .entra .lin~.lin{animation:tvacende .26s ease-out .28s backwards}',
+    '#tv .entra .lin:first-child h2,#tv .entra .lin:first-child .fc,#tv .entra .lin:first-child .ct,#tv .entra .gr,#tv .entra .bsc{animation:tvacende .3s ease-out .08s backwards}',
     '#tv .amb{position:absolute;left:0;top:0;width:1920px;height:1080px;background:center/cover no-repeat;opacity:.42}#tv .amb::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.5) 50%,#000 88%)}',
     '#tv .tt .cor .mt,#tv .tt .cab{transition:opacity .2s linear}#tv .tt.indo .some,#tv .tt.indo .jan,#tv .tt.indo .cl,#tv .tt.indo .idi{opacity:0!important}',
     '#tv .txt{position:absolute;left:80px;top:0;width:820px;transition:opacity .16s linear}#tv .tt.troca .txt{opacity:0}',
@@ -241,7 +248,7 @@
       if (v.CollectionType === 'movies' || v.CollectionType === 'tvshows') menu.push({ t: 'bib', n: esc(v.Name), id: v.Id, tipo: v.CollectionType === 'movies' ? 'Movie' : 'Series' });
     });
     menu.push({ t: 'meu', n: esc(CFG.pagina ? CFG.meu : 'Minha lista') });
-    menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('') + '<i class="pil ja"></i>';
+    menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('') + '<i class="pil ja"><b></b><b></b><b></b></i>';
     var f = menuEl.querySelector('.eu');
     if (eu.PrimaryImageTag) { f.style.backgroundImage = fundo(A.getUrl('Users/' + eu.Id + '/Images/Primary', { tag: eu.PrimaryImageTag, height: 120 })); f.textContent = ''; }
     else { f.style.backgroundImage = 'none'; f.textContent = (eu.Name || '?').charAt(0).toUpperCase(); }
@@ -254,7 +261,8 @@
     raiz.classList.toggle('nomenu', mFoco > 0); raiz.classList.toggle('noperfil', mFoco === 0);
     raiz.classList.toggle('sem-menu', pilha.length > 1);
     if (q && q.offsetWidth) {
-      pil.style.width = q.offsetWidth + 'px'; pil.style.transform = 'translate3d(' + q.offsetLeft + 'px,0,0)';
+      var pw = q.offsetWidth, px = q.offsetLeft, pb = pil.children;
+      pb[0].style.transform = 'translate3d(' + px + 'px,0,0)'; pb[1].style.transform = 'translate3d(' + (px + 36) + 'px,0,0) scale3d(' + (pw - 72) / 72 + ',1,1)'; pb[2].style.transform = 'translate3d(' + (px + pw - 72) + 'px,0,0)';
       if (pil.classList.contains('ja')) { pil.getBoundingClientRect(); pil.classList.remove('ja'); }
     }
     if (mFoco === 0) pintarPerfil();
@@ -437,21 +445,39 @@
   /* corte: troca seca. lado: a tela velha sai para a esquerda apagando e a nova entra da direita. volta: o contrario. some: so acende */
   function mostrarPagina(p, anim) {
     pararPrevia();
-    var velha = pagEl.lastElementChild, desliza = anim === 'lado' || anim === 'volta';
-    if (!desliza || !velha || velha === p.el) pagEl.innerHTML = '';
+    var velha = pagEl.lastElementChild, desliza = anim === 'lado' || anim === 'volta', cruza = anim === 'menu' && velha && velha !== p.el;
+    if (cruza) while (pagEl.firstElementChild !== velha) pagEl.firstElementChild.remove();
+    else if (!desliza || !velha || velha === p.el) pagEl.innerHTML = '';
     else {
       while (pagEl.firstElementChild !== velha) pagEl.firstElementChild.remove();
       velha.classList.add('tela'); velha.classList.toggle('volta', anim === 'volta'); velha.getBoundingClientRect(); velha.classList.add('vai');
       setTimeout(function () { if (P().el !== velha) velha.remove(); }, 280);
     }
-    p.el.classList.remove('tela', 'vem', 'vai', 'volta');
+    p.el.classList.remove('tela', 'vem', 'vai', 'volta', 'apaga', 'entra', 'pre', 'sai'); if (cruza) { p.el.classList.add('pre'); velha.classList.add('sai'); }
     if (desliza || anim === 'some') { p.el.classList.add('tela', 'vem'); p.el.classList.toggle('volta', anim === 'volta'); if (anim === 'some') p.el.style.transform = 'none'; }
     pagEl.appendChild(p.el); p.vivo = false; p.linhas.forEach(function (l) { l.fk = null; }); pintarMenu(); pintar(p); if (p.reaparecer) p.reaparecer();
     if (desliza || anim === 'some') {
       p.el.getBoundingClientRect();
       setTimeout(function () { p.el.classList.remove('vem'); setTimeout(function () { if (!p.el.classList.contains('vai')) { p.el.classList.remove('tela', 'volta'); p.el.style.transform = ''; } }, 320); }, desliza ? 90 : 20);
     }
+    if (anim === 'menu') cruzar(p, cruza ? velha : null);
     var h = p.linhas[p.r + 1]; if (h && h.l) adiantar(h.l[h.f]);
+  }
+  function cruzar(p, velha) {
+    function vai() {
+      if (P() !== p) return;
+      p.el.classList.remove('pre'); p.el.classList.add('entra'); if (velha) velha.classList.add('apaga');
+      /* conta a partir do quadro ja desenhado: se a TV atrasar, a velha nao some antes de apagar */
+      requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(function () { if (velha && velha.parentNode && P().el !== velha) velha.remove(); }, 230); }); });
+      setTimeout(function () { p.el.classList.remove('entra'); }, 700);
+    }
+    if (!velha) return vai();
+    /* espera a TV acabar de desenhar a pagina nova: dois quadros seguidos no tempo certo, ou 12 no maximo */
+    var n = 0, bons = 0, antes = 0;
+    requestAnimationFrame(function olha(ag) {
+      bons = antes && ag - antes < 25 ? bons + 1 : 0; antes = ag;
+      if (++n > 12 || (n > 3 && bons > 1)) vai(); else requestAnimationFrame(olha);
+    });
   }
   function roda(liga) { var r = raiz.querySelector('.roda'); if (liga && !r) raiz.appendChild(el('<div class="roda"></div>')); if (!liga && r) r.remove(); }
   function abrir(p, anim) { p.modo = anim; pilha.push(p); mostrarPagina(p, anim); }
@@ -522,6 +548,26 @@
 
   /* parar num nome do menu ja abre a pagina embaixo, com o foco ainda no menu; a pagina velha fica ate a nova estar pronta */
   var vezMenu = 0, tMenu = 0, abrindo = false, querEntrar = false;
+  /* espera a imagem do destaque (no maximo 0,8 s), para a pagina nao abrir vazia */
+  function imagemPronta(h) {
+    var u = h && cena(h, 1784); if (!u) return Promise.resolve();
+    return new Promise(function (r) { var im = new Image(); setTimeout(r, 800); im.onerror = r; im.onload = function () { if (im.decode) im.decode().then(r, r); else r(); }; im.src = u; });
+  }
+  function montarPagina(m) { return Promise.resolve(m.t === 'busca' ? pagBusca() : m.t === 'inicio' ? pagInicio() : m.t === 'bib' ? pagBib(m) : pagMeu()); }
+  /* com a tela inicial ja aberta, deixa as outras paginas do menu prontas, uma por vez */
+  var fazendo = {};
+  async function preparar() {
+    var de = usuarioDe, g = guardadas;
+    for (var i = 0; i < menu.length; i++) {
+      var m = menu[i], ch = m.t + (m.id || '');
+      if (m.t === 'meu' || m.t === 'inicio' || g[ch]) continue;
+      await new Promise(function (r) { setTimeout(r, 400); });
+      if (usuarioDe !== de || !ligada()) return;
+      try { fazendo[ch] = montarPagina(m); var p = await fazendo[ch]; if (usuarioDe !== de) return; if (p && !g[ch]) g[ch] = { p: p, em: Date.now() }; await imagemPronta(p && p.linhas[0] && p.linhas[0].hero); }
+      catch (e) { console.warn('[pobreflix] tv, preparar', e); }
+      finally { delete fazendo[ch]; }
+    }
+  }
   async function irMenu(i, manter) {
     var m = menu[i], ch = m.t + (m.id || ''), v = ++vezMenu;
     clearTimeout(tMenu); mSel = i; querEntrar = false; pintarMenu();
@@ -529,16 +575,17 @@
     if (!p) {
       abrindo = true; pararPrevia();
       var tr = setTimeout(function () { if (v === vezMenu) roda(true); }, pilha.length ? 700 : 0);
-      try { p = m.t === 'busca' ? pagBusca() : m.t === 'inicio' ? await pagInicio() : m.t === 'bib' ? await pagBib(m) : await pagMeu(); }
+      try { p = await (fazendo[ch] || montarPagina(m)); }
       catch (e) { console.warn('[pobreflix] tv, pagina', e); if (v === vezMenu) avisar('Não foi possível carregar. Tente de novo.'); }
       clearTimeout(tr);
       if (p && m.t !== 'meu') guardadas[ch] = { p: p, em: Date.now() };
     }
+    if (v === vezMenu && p && p.linhas[0]) { abrindo = true; await imagemPronta(p.linhas[0].hero); }
     if (v !== vezMenu) return;
     abrindo = false; roda(false);
     if (!p) return;
     if (!manter || querEntrar) mFoco = -1;
-    p.r = 0; pilha = [p]; mostrarPagina(p);
+    p.r = 0; pilha = [p]; mostrarPagina(p, 'menu');
   }
   function entrarPagina() {
     var i = mFoco - 1; clearTimeout(tMenu);
@@ -1111,7 +1158,7 @@
       if (k === 'esq' || k === 'dir') {
         var f0 = mFoco; mFoco = Math.max(0, Math.min(menu.length, mFoco + (k === 'dir' ? 1 : -1))); if (f0 === mFoco) return;
         clearTimeout(tMenu); pFoco = 0;
-        if (mFoco && mFoco - 1 !== mSel) tMenu = setTimeout(function () { irMenu(mFoco - 1, true); }, 650);
+        if (mFoco && mFoco - 1 !== mSel) tMenu = setTimeout(function () { irMenu(mFoco - 1, true); }, 560);
       } else if (k === 'ok' || k === 'baixo') return entrarPagina();
       else if (k === 'voltar') { if (mSel !== 1 || mFoco !== 2) { mFoco = 2; if (mSel !== 1) return irMenu(1, true); } else return caixaSair(); }
       return pintarMenu();
@@ -1145,7 +1192,7 @@
     if (!on) { estava = false; pararPrevia(); mandar('pronto'); return; }
     if (usuarioDe !== u) {
       if (aprontando) return; aprontando = true; usuarioDe = u; guardadas = {}; pilha = []; pagEl.innerHTML = ''; fecharCaixa(); roda(true); mFoco = -1;
-      montarTopo().then(function () { return irMenu(1); }).catch(function (e) { console.warn('[pobreflix] tv', e); usuarioDe = null; }).then(function () { aprontando = false; mandar('pronto'); });
+      montarTopo().then(function () { return irMenu(1); }).then(function () { setTimeout(preparar, 1500); }).catch(function (e) { console.warn('[pobreflix] tv', e); usuarioDe = null; }).then(function () { aprontando = false; mandar('pronto'); });
     } else if (!estava && emVideo) { emVideo = false; atualizar(); }
     if (!estava && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     estava = true;
