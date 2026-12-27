@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, foto: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, novidades: true, sagas: true, ainda: true, apoio: false };
+  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, foto: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, tv: true, novidades: true, sagas: true, ainda: true, apoio: false };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
 
@@ -1328,6 +1328,7 @@
 
   function htmlFileira(titulo, itens) {
     itens = semRepetir(itens);
+    if (ehTv()) return { titulo: titulo, itens: itens };   /* a TV desenha as fileiras do jeito dela */
     return '<div class="verticalSection emby-scroller-container pf-bfila"><h2 class="sectionTitle sectionTitle-cards padded-left">' + esc(titulo) + '</h2>' +
       /* scrollX: o Jellyfin nao troca de aba ao deslizar o dedo dentro da fileira */
       '<div class="emby-scroller pf-rolar scrollX"><div class="itemsContainer scrollSlider">' + itens.map(htmlCartaoBib).join('') + '</div></div></div>';
@@ -2526,15 +2527,18 @@
       tema = document.createElement('link');
       tema.rel = 'stylesheet'; tema.id = 'pf-tema'; tema.href = BASE + 'pobreflix-tema.css?v=' + VER;
       document.head.appendChild(tema);
+      if (VELHO) temaVelho(tema);
     }
     if (!admin) {
       if (tema) { tema.remove(); tema = null; }
       var h = document.getElementById('pf-hero'); if (h) h.remove();
       var mb = document.getElementById('pf-mob'); if (mb) mb.remove();
       var po = document.getElementById('pf-op'); if (po) po.remove();
+      if (window.PFTV && window.PFTV.sincronizar) window.PFTV.sincronizar();
       escolha = null; bibliotecas = null; FOTO.uid = null; fecharFotos('navegou'); fecharApoio('navegou');
       return;
     }
+    if (ehTv() && CFG.tv) { carregarPlayer(); ligarTv(); return; }
     carregarPlayer();
     montarMenu();
     montarPedidos();
@@ -2555,6 +2559,65 @@
     if (home && home.querySelector('.verticalSection')) { if (CFG.top10) montarTop10(home); if (CFG.novidades) montarSemana(home); if (CFG.temas || CFG.sagas) montarTemas(home); }
     if (home) { arrumarCartoes(home); montarSetas(home); }
     try { avisoApp(home); } catch (e) { console.warn('[pobreflix] aplicativo', e); }
+  }
+
+  /* ---------- TV ----------
+     No modo TV do Jellyfin a tela inicial e outra, feita para o controle (pobreflix-tv.js). */
+  function ehTv() { return document.documentElement.classList.contains('layout-tv'); }
+  var tvPedida = false;
+  function ligarTv() {
+    if (CFG.foto) { try { verFoto(); } catch (e) { console.warn('[pobreflix] foto', e); } }
+    if (window.PFTV && window.PFTV.sincronizar) { window.PFTV.sincronizar(); return; }
+    if (tvPedida) return;
+    tvPedida = true;
+    window.PFTV = { cfg: CFG, marca: pecaMarca, esc: esc, tocar: tocar, escolher: escolher, buscarSemana: buscarSemana, buscarTop10: buscarTop10,
+      buscarSagas: buscarSagas, sagaDe: sagaDe, filmesDaSaga: filmesDaSaga, nomeSaga: nomeSaga, itensPorId: itensPorId, prepararTemas: prepararTemas,
+      listarGeneros: listarGeneros, generosBusca: generosBusca, nomeGen: nomeGen, filtroGenero: filtroGenero, recomendados: recomendados,
+      semRepetir: semRepetir, noArPrimeiro: noArPrimeiro, conferirIds: conferirIds, foraDoAr: foraDoAr, textoSelo: textoSelo, buscarDados: buscarDados,
+      duracao: duracao, seloIdade: seloIdade, pessoas: pessoas, semAcento: semAcento, removerDeContinuar: removerDeContinuar, numeros: NUM_T10 };
+    var s = document.createElement('script');
+    s.src = BASE + 'pobreflix-tv.js?v=' + VER;
+    s.onerror = function () { tvPedida = false; };
+    document.head.appendChild(s);
+  }
+
+  /* navegador antigo de TV: escreve por extenso o que ele nao entende (:is e inset) */
+  var VELHO = !(window.CSS && CSS.supports && CSS.supports('selector(:is(a))'));
+  function cssVelho(css) {
+    function partir(s) {
+      var r = [], n = 0, i = 0, a = 0;
+      for (; i < s.length; i++) { var c = s.charAt(i); if (c === '(' || c === '[') n++; else if (c === ')' || c === ']') n--; else if (c === ',' && !n) { r.push(s.slice(a, i)); a = i + 1; } }
+      r.push(s.slice(a)); return r;
+    }
+    function abrirIs(s) {
+      var i = s.indexOf(':is('); if (i < 0) return [s];
+      var n = 1, j = i + 4;
+      while (j < s.length && n) { var c = s.charAt(j++); if (c === '(') n++; else if (c === ')') n--; }
+      var r = [];
+      partir(s.slice(i + 4, j - 1)).forEach(function (p) { r = r.concat(abrirIs(s.slice(0, i) + p.trim() + s.slice(j))); });
+      return r;
+    }
+    return css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[{};])(\s*)([^{};@]*:is\([^{};]*)\{/g, function (t, a, b, sel) {
+      return a + b + [].concat.apply([], partir(sel).map(abrirIs)).join(',') + '{';
+    }).replace(/([{;\s])inset:([^;}!]+)/g, function (t, a, v) {
+      var p = v.trim().match(/(?:[^\s(]+\([^)]*\)|\S)+/g) || ['0'];
+      return a + 'top:' + p[0] + ';right:' + (p[1] || p[0]) + ';bottom:' + (p[2] || p[0]) + ';left:' + (p[3] || p[1] || p[0]);
+    });
+  }
+  function temaVelho(link) {
+    fetch(link.href).then(function (r) { return r.text(); }).then(function (t) {
+      if (tema !== link) return;
+      var st = document.createElement('style'); st.id = 'pf-tema'; st.textContent = cssVelho(t);
+      link.replaceWith(st); tema = st;
+    }).catch(function (e) { console.warn('[pobreflix] tema', e); });
+  }
+  if (VELHO) {
+    /* os estilos escritos pelo proprio plugin passam por aqui tambem */
+    new MutationObserver(function (l) {
+      l.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) {
+        if (n.tagName === 'STYLE' && /^pf-/.test(n.id) && !n.pfOk && /:is\(|inset:/.test(n.textContent)) { n.pfOk = true; n.textContent = cssVelho(n.textContent); }
+      }); });
+    }).observe(document.head, { childList: true });
   }
 
   /* ---------- fileiras: todos os cartoes deitados, com logotipo ---------- */
@@ -3080,11 +3143,12 @@
       if (copiaQueToca(alvo.Id) !== alvo.Id) alvo = Object.assign({}, alvo, { Id: copiaQueToca(alvo.Id) });
       if (alvo.Type === 'Movie' || alvo.Type === 'Episode') {
         var ver = await versaoParaTocar(alvo.Id);
-        if (ver) inicio = ver.ponto;
+        if (ver) inicio = it.pfInicio ? 0 : ver.ponto;
         if (ver && ver.dono !== alvo.Id) alvo = Object.assign({}, alvo, { Id: ver.dono });
         if (ver && ver.Id !== alvo.Id && await tocarVersao(alvo, ver.Id, inicio, fila)) return;
       }
       if (fila.length && await tocarVersao(alvo, null, inicio, fila)) return;
+      if (it.pfInicio) inicio = 0;
       if (tocarAqui(alvo, inicio)) return;
       /* sem fileira na tela: pede ao servidor para tocar nesta sessao */
       var ss = await A.getJSON(A.getUrl('Sessions', { deviceId: A.deviceId() }));
@@ -3821,6 +3885,7 @@
   }
 
   function avisar(texto, desfazer) {
+    if (window.PFTV && window.PFTV.avisar && ehTv()) { window.PFTV.avisar(texto); return; }
     clearTimeout(avisoTimer);
     var v = document.getElementById('pf-aviso'); if (v) v.remove();
     var el = document.createElement('div');
