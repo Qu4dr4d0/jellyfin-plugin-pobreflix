@@ -10,7 +10,7 @@
   function uid() { return A.getCurrentUserId(); }
 
   /* ---------- medidas ---------- */
-  var ESQ = 68, FW = 902, FH = 507, PW = 312, VAO = 20, PASSO = 815, TOPO = 196, NW = 300;
+  var ESQ = 68, FW = 902, FH = 507, PW = 312, VAO = 20, PASSO = 815, TOPO = 196, NW = 128;
   /* movimento medido quadro a quadro num video da Netflix nesta mesma TV: mais da metade do caminho nos primeiros quadros, para em 0,28 s */
   var LADO = '.27s cubic-bezier(.05,.7,.2,1)', DESCE = '.27s cubic-bezier(.05,.7,.2,1)';
   var IMG = { EnableImageTypes: 'Primary,Backdrop,Thumb,Logo', ImageTypeLimit: 1, EnableTotalRecordCount: false,
@@ -28,10 +28,8 @@
     fala: ico('<path d="M3 4h18v13h-4v4l-4.500-4H3zM6.500 8.500h4M13.500 8.500h4M6.500 12.500h7M16.500 12.500h1"/>'),
     creditos: ico('<rect x="2" y="4.500" width="20" height="15" rx="1.500"/><path d="M6 9.500h12M8 14.500h8"/>'),
     colecao: ico('<rect x="2" y="4" width="20" height="16" rx="1.800"/><path d="M6.500 8v8M10 8v8M13.500 8l3.500 8"/>'),
-    amei: ico('<path d="M4.500 13v8.500H2V13zM4.500 13L8 6.500c1.400 0 2.400 1 2.400 2.400V12h3.800a1.700 1.700 0 0 1 1.700 2l-1 5.900a1.700 1.700 0 0 1-1.700 1.500H4.500"/><path d="M11.500 5.500l1.300-3c1.500 0 2.700 1.100 2.700 2.700V8h4.300a1.900 1.900 0 0 1 1.900 2.200l-1.100 6.300a1.900 1.900 0 0 1-1.500 1.500"/>'),
     gosteiC: ico('<path stroke="currentColor" stroke-width="1.500" stroke-linejoin="round" d="M6 11v10H3V11zM8 11l3.500-8c1.700 0 2.500 1.300 2.500 3v4h5.500a2 2 0 0 1 2 2.300l-1.200 7A2 2 0 0 1 18.300 21H8z"/>', true),
     naoC: ico('<path stroke="currentColor" stroke-width="1.500" stroke-linejoin="round" d="M18 13V3h3v10zM16 13l-3.500 8c-1.700 0-2.500-1.300-2.500-3v-4H4.500a2 2 0 0 1-2-2.300l1.200-7A2 2 0 0 1 5.700 3H16z"/>', true),
-    ameiC: ico('<path stroke="currentColor" stroke-width="1.200" stroke-linejoin="round" d="M4 13v8.500H2V13zM5.500 13L8.500 7c1.200 0 1.900.900 1.900 2V12h3.800a1.700 1.700 0 0 1 1.700 2l-1 5.900a1.700 1.700 0 0 1-1.700 1.500H5.500z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12.500 5.500l1-3c1.300 0 2.300 1.100 2.300 2.700V8h4a1.900 1.900 0 0 1 1.900 2.200l-1.100 6.300a1.900 1.900 0 0 1-1.200 1.400"/>', true),
     gostei: ico('<path d="M7 11v10H3V11zM7 11l4-8c1.700 0 3 1.300 3 3v4h5.500a2 2 0 0 1 2 2.300l-1.200 7A2 2 0 0 1 18.300 21H7"/>'),
     nao: ico('<path d="M17 13V3h4v10zM17 13l-4 8c-1.700 0-3-1.300-3-3v-4H4.500a2 2 0 0 1-2-2.300l1.200-7A2 2 0 0 1 5.700 3H17"/>'),
     tirar: ico('<path d="M5 5l14 14M19 5L5 19"/>'), ajuste: ico('<circle cx="12" cy="12" r="3.200"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
@@ -47,13 +45,15 @@
     /* topo */
     '#tv .menu{position:absolute;left:0;top:0;width:1920px;height:132px;z-index:5;transition:transform .3s,opacity .3s}',
     '#tv.sem-menu .menu{transform:translateY(-140px);opacity:0}',
-    '#tv .menu .ops{position:absolute;left:0;right:0;top:36px;display:flex;justify-content:center}',
-    '#tv .menu .op{height:64px;line-height:64px;padding:0 26px;margin:0 3px;border-radius:32px;font-size:27px;font-weight:600;color:#e5e5e5;white-space:nowrap}',
-    '#tv .menu .op svg{width:34px;height:34px;margin:15px -4px}',
-    '#tv .menu .op.sel{background:#3a3a3a;color:#fff}',
-    '#tv .menu .op.foco{background:#fff;color:#000}',
-    '#tv .menu .eu{position:absolute;left:68px;top:42px;width:52px;height:52px;border-radius:6px;background:#333 center/cover;text-align:center;line-height:52px;font-weight:700}',
-    '#tv .menu .eu.foco{box-shadow:0 0 0 4px #000,0 0 0 8px #fff}',
+    /* com o foco no menu ele fica do tamanho cheio; com o foco na pagina, encolhe. A pilula corre de um nome para o outro */
+    '#tv .menu .ops{position:absolute;left:50%;top:32px;display:flex;white-space:nowrap;transform:translateX(-50%) scale(.82);transition:transform .2s ease-out}#tv.nomenu .menu .ops{transform:translateX(-50%) scale(1)}',
+    '#tv .menu .op{height:72px;line-height:72px;padding:0 31px;border-radius:36px;font-size:32px;font-weight:600;color:#f2f2f2;white-space:nowrap;transition:color .1s linear}',
+    '#tv .menu .op svg{width:40px;height:40px;margin:16px -15px}',
+    '#tv .menu .pil{position:absolute;left:0;top:0;z-index:-1;width:72px;height:72px;border-radius:36px;background:rgba(255,255,255,.24);transition:transform .25s cubic-bezier(.2,.7,.3,1),width .25s cubic-bezier(.2,.7,.3,1),opacity .1s linear}#tv .menu .pil.ja{transition:none}#tv.nomenu .menu .pil{background:#fff}#tv.noperfil .menu .pil{opacity:0}',
+    '#tv .menu .op.foco{color:#333}',
+    '#tv .menu .eu{position:absolute;left:68px;top:42px;width:52px;height:52px;border-radius:6px;background:#333 center/cover;text-align:center;line-height:52px;font-weight:700}#tv .menu .eu::after{content:"";position:absolute;left:66px;top:23px;border:8px solid transparent;border-top-color:#e5e5e5;border-bottom:0}',
+    '#tv .menu .prf{position:absolute;left:52px;top:28px;width:430px;border-radius:10px;background:#3b3d40;box-shadow:0 8px 40px rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .16s linear,visibility 0s .16s}#tv.noperfil .menu .prf{opacity:1;visibility:visible;transition-delay:0s,0s}',
+    '#tv .prf div{display:flex;align-items:center;height:76px;padding-left:20px;border-radius:9px;font-size:28px;font-weight:600;color:#ececec;white-space:nowrap}#tv .prf div.foco{background:#fff;color:#2a2a2a}#tv .prf svg{width:34px;height:34px;margin:0 27px 0 9px;flex:none}#tv .prf b{flex:none;width:50px;height:50px;margin-right:20px;border-radius:6px;background:#555 center/cover;text-align:center;line-height:50px;color:#fff}#tv .prf p{margin:0;line-height:31px}#tv .prf small{display:block;font-size:22px;line-height:27px;font-weight:500;opacity:.75}',
     '#tv .menu .marca{position:absolute;right:68px;top:46px;width:212px;height:44px;background:right center/contain no-repeat;color:#e50914;font-weight:800;font-size:34px;line-height:44px;text-align:right}',
     /* fileiras */
     '#tv .pag{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:opacity .25s}',
@@ -69,8 +69,8 @@
     '#tv.rapido .ct,#tv.rapido .mundo,#tv.rapido .cam{transition-duration:.12s;transition-timing-function:linear}',
     '#tv .ct b{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);text-align:center;font-size:30px;line-height:38px}',
     /* Top 10 como na Netflix: numero da altura do poster, so o contorno, ao lado e por tras dele */
-    '#tv .ct .num{position:absolute;left:-' + NW + 'px;top:0;width:' + NW + 'px;height:' + FH + 'px;overflow:hidden}#tv .ct.atras .num,#tv .ct.semn .num{visibility:hidden}',
-    '#tv .ct .num path{fill:none;stroke-width:5px;stroke-linejoin:round;vector-effect:non-scaling-stroke}',
+    '#tv .ct .num{position:absolute;left:-' + NW + 'px;top:6px;width:146px;height:228px;overflow:visible}#tv .ct .num stop:first-child{stop-opacity:.75}#tv .ct .num stop:last-child{stop-opacity:.4}#tv .dez .ct.sob{opacity:1}#tv .dez .fc{left:' + (ESQ + NW) + 'px}',
+    '#tv .ct .num path{fill:none;stroke-width:4px;stroke-linejoin:round;vector-effect:non-scaling-stroke}',
     '#tv .ct.fora .po{filter:grayscale(1) brightness(.5)}',
     '#tv .pg{position:absolute;left:20px;right:20px;bottom:16px;height:6px;background:rgba(255,255,255,.35);border-radius:3px;overflow:hidden}',
     '#tv .pg i{display:block;height:100%;background:#e50914}',
@@ -116,7 +116,10 @@
     '#tv .pv i{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;transition:opacity .3s linear}#tv .pv.on.ja i{opacity:0}',
     '#tv .tt>.pv::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.72) 26%,rgba(0,0,0,0) 58%),linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0) 34%)}',
     '#tv .foco-im .pv i{transition-duration:.12s}',
-    '#tv .hero .sn{transition:opacity .25s,max-height .3s,margin .3s}#tv .hero.vendo .sn{opacity:0;max-height:0;margin:0}',
+    /* destaque recolhido enquanto o foco esta no menu: so o logo e a linha de informacoes */
+    '#tv .hero .sn,#tv .hero .aqui{overflow:hidden;opacity:0;max-height:0;margin:0;transition:opacity .2s linear,max-height .24s cubic-bezier(.2,.7,.3,1),margin .24s}#tv .hero.foco .sn{opacity:1;max-height:117px;margin-top:10px}#tv .hero.foco .aqui{opacity:1;max-height:104px}#tv .hero.foco.vendo .sn{opacity:0;max-height:0;margin:0}',
+    '#tv .amb{position:absolute;left:0;top:0;width:1920px;height:1080px;background:center/cover no-repeat;opacity:.42}#tv .amb::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.5) 50%,#000 88%)}',
+    '#tv .tt .cor .mt,#tv .tt .cab{transition:opacity .2s linear}#tv .tt.indo .some,#tv .tt.indo .jan,#tv .tt.indo .cl,#tv .tt.indo .idi{opacity:0!important}',
     '#tv .txt{position:absolute;left:80px;top:0;width:820px;transition:opacity .16s linear}#tv .tt.troca .txt{opacity:0}',
     '#tv .cab{position:absolute;left:0;top:52px;width:720px;height:158px;display:flex;align-items:flex-end}#tv .cab .lg{max-width:715px;max-height:158px}#tv .cab .nm{font-size:62px;line-height:68px;font-weight:800;max-height:136px;overflow:hidden}',
     '#tv .cor{position:absolute;left:0;top:230px;width:820px}',
@@ -156,23 +159,23 @@
     '#tv .it .tx{position:absolute;left:482px;top:12px;width:590px}#tv .it h3{margin:0;font-size:29px;line-height:42px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tv .it .mt{margin:0;height:34px;line-height:34px;font-size:24px;font-weight:500;display:flex;align-items:center}#tv .it .mt .pf-idade,#tv .it .mt .pf-pv-cls{margin:0 14px}#tv .pf-pv-cls{border:2px solid #5a5a5a;border-radius:6px;padding:0 7px;line-height:28px;font-size:21px;font-weight:700}#tv .cor .pf-pv-cls{margin-right:14px}#tv .mini .pf-pv-cls{margin-left:18px}#tv .it .sn{margin-top:8px;font-size:25px;line-height:32px;max-height:128px;-webkit-line-clamp:4;color:#cfcfcf}#tv .it .du{margin-top:8px;font-size:24px;line-height:34px;color:#cfcfcf}',
     '#tv .it.antes{opacity:0}#tv .apagada .it{opacity:.5}#tv .apagada .it.antes{opacity:0}#tv .trocaL .it{opacity:0!important}#tv .apagada+.qdr{opacity:0}',
     '#tv .crd{position:absolute;left:790px;top:66px;width:1080px;font-size:27px;line-height:37px;font-weight:600;transition:transform .27s cubic-bezier(.1,.6,.3,1)}#tv .crd h5{margin:0 0 12px;font-size:26px;line-height:38px;font-weight:500;color:#d8d8d8}#tv .crd section{padding-bottom:34px}#tv .crd .pf-idade{min-width:58px;height:58px;line-height:58px;font-size:32px;margin:2px 0 12px}',
-    /* busca */
+    /* busca: teclado e categorias na mesma coluna, que sobe quando o foco desce para as categorias */
     '#tv .gr>div{transition:transform .24s cubic-bezier(.1,.6,.3,1);will-change:transform}',
-    '#tv .cpo{position:absolute;left:68px;top:150px;width:500px;height:70px;border-bottom:3px solid #666;font-size:36px;line-height:66px;white-space:nowrap;overflow:hidden;color:#fff}#tv .cpo.vz{color:#8c8c8c}',
-    '#tv .tec{position:absolute;left:62px;top:244px;width:516px;display:flex;flex-wrap:wrap}',
-    '#tv .tec div{width:74px;height:66px;line-height:66px;margin:5px 6px;border-radius:8px;text-align:center;font-size:30px;background:#262626;color:#ddd}',
-    '#tv .tec .lg2{width:246px}#tv .tec svg{width:38px;height:38px;margin:14px auto}#tv .tec .foco{background:#fff;color:#000}',
-    '#tv .sug{position:absolute;left:68px;top:806px;width:500px}#tv .sug div{height:52px;line-height:52px;padding:0 16px;border-radius:8px;font-size:26px;color:#a8a8a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tv .sug .foco{background:#fff;color:#000}',
-    '#tv .gr{position:absolute;left:640px;top:132px;width:1280px;height:948px;overflow:hidden}#tv .gr h2{margin:12px 0 18px 8px;font-size:31px;line-height:44px}',
-    '#tv .gr .cx{display:flex;flex-wrap:wrap}',
-    '#tv .gr .cz{position:relative;width:226px;height:339px;margin:8px;border-radius:10px;background:#222 center/cover no-repeat;overflow:hidden}#tv .gr .cz b{position:absolute;left:12px;right:12px;top:110px;text-align:center;font-size:26px;line-height:34px}',
+    '#tv .bsc{position:absolute;left:68px;top:0;width:440px;transition:transform .42s cubic-bezier(.1,.6,.3,1);will-change:transform}#tv .bsc.sobe{transform:translate3d(0,-348px,0)}',
+    '#tv .tec{position:absolute;left:0;top:141px;width:402px;display:flex;flex-wrap:wrap;transition:opacity .3s linear}#tv .bsc.sobe .tec{opacity:.4}',
+    '#tv .tec div{width:64px;height:62px;line-height:62px;margin:0 3px 3px 0;border-radius:5px;text-align:center;font-size:31px;font-weight:500;background:#2c2f34;color:#ececec}',
+    '#tv .tec .lg2{width:198px}#tv .tec svg{width:38px;height:38px;margin:12px auto}#tv .tec .foco{box-shadow:inset 0 0 0 4px #fff}#tv .tec .bate{background:#fff;color:#000}',
+    '#tv .sug{position:absolute;left:0;top:612px;width:440px;height:820px;overflow:hidden}#tv .sug>div{transition:transform .22s cubic-bezier(.1,.6,.3,1)}#tv .sug p{margin:0 0 4px;width:398px;height:62px;line-height:62px;padding:0 28px;border-radius:31px;font-size:29px;font-weight:600;color:#ececec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tv .sug .sel{background:#6e6e6e;color:#fff}#tv .sug .foco{background:#fff;color:#2a2a2a}',
+    '#tv .gr{position:absolute;left:560px;top:130px;width:1290px;height:950px;overflow:hidden;transition:opacity .35s linear}#tv .gr.apg{opacity:.34}#tv .gr.nada{opacity:0;transition-duration:.12s}#tv .gr.ja{transition:none}#tv .gr h2{margin:0 0 20px 8px;font-size:36px;line-height:54px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#tv .gr .cx{display:flex;flex-wrap:wrap;padding-left:4px}',
+    '#tv .gr .cz{position:relative;width:294px;height:412px;margin:4px;border-radius:10px;background:#222 center/cover no-repeat;overflow:hidden}#tv .gr .cz b{position:absolute;left:14px;right:14px;top:150px;text-align:center;font-size:29px;line-height:38px}',
     '#tv .gr .cz.foco::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border:5px solid #fff;border-radius:10px}',
     /* caixas */
     '#tv .veu{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(0,0,0,.78);z-index:8;display:flex;align-items:center;justify-content:center}',
     '#tv .cxa{width:720px;padding:52px 56px 46px;border-radius:18px;background:#1f1f1f;text-align:center}#tv .cxa h1{margin:0 0 32px;font-size:40px;line-height:50px;font-weight:700}',
     '#tv .cxa .bt{justify-content:center;margin:0 0 14px;padding:0 28px}',
     '#tv .avs{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:9;background:#fff;color:#000;border-radius:10px;padding:18px 34px;font-size:27px;font-weight:600;white-space:nowrap}',
-    '#tv .roda{position:absolute;left:910px;top:490px;width:100px;height:100px;border-radius:50%;border:8px solid rgba(255,255,255,.18);border-top-color:#e50914;animation:tvroda .9s linear infinite;z-index:7}',
+    '#tv .roda{position:absolute;left:924px;top:504px;width:72px;height:72px;border-radius:50%;border:5px solid transparent;border-top-color:#e50914;border-right-color:#e50914;animation:tvroda .8s linear infinite;z-index:7}',
     '@keyframes tvroda{to{transform:rotate(360deg)}}'
   ].join('');
 
@@ -222,7 +225,7 @@
 
   function montar() {
     st = document.createElement('style'); st.id = 'pf-tv-css'; st.textContent = CSS; document.head.appendChild(st);
-    raiz = el('<div id="tv"><div class="corpo"></div><div class="menu"><div class="eu"></div><div class="ops"></div><div class="marca"></div></div></div>');
+    raiz = el('<div id="tv"><div class="corpo"></div><div class="menu"><div class="ops"></div><div class="marca"></div><div class="eu"></div><div class="prf"></div></div></div>');
     document.body.appendChild(raiz);
     pagEl = raiz.querySelector('.corpo'); menuEl = raiz.querySelector('.menu');
     medir(); window.addEventListener('resize', medir);
@@ -238,7 +241,7 @@
       if (v.CollectionType === 'movies' || v.CollectionType === 'tvshows') menu.push({ t: 'bib', n: esc(v.Name), id: v.Id, tipo: v.CollectionType === 'movies' ? 'Movie' : 'Series' });
     });
     menu.push({ t: 'meu', n: esc(CFG.pagina ? CFG.meu : 'Minha lista') });
-    menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('');
+    menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('') + '<i class="pil ja"></i>';
     var f = menuEl.querySelector('.eu');
     if (eu.PrimaryImageTag) { f.style.backgroundImage = fundo(A.getUrl('Users/' + eu.Id + '/Images/Primary', { tag: eu.PrimaryImageTag, height: 120 })); f.textContent = ''; }
     else { f.style.backgroundImage = 'none'; f.textContent = (eu.Name || '?').charAt(0).toUpperCase(); }
@@ -246,12 +249,30 @@
     if (CFG.logo) { m.style.backgroundImage = fundo(X.marca('logo')); m.textContent = ''; } else m.textContent = CFG.nome;
   }
   function pintarMenu() {
-    var o = menuEl.querySelectorAll('.op');
-    for (var i = 0; i < o.length; i++) { o[i].classList.toggle('foco', mFoco === i + 1); o[i].classList.toggle('sel', mSel === i); }
-    menuEl.querySelector('.eu').classList.toggle('foco', mFoco === 0);
+    var o = menuEl.querySelectorAll('.op'), a = mFoco > 0 ? mFoco - 1 : mSel, pil = menuEl.querySelector('.pil'), q = o[a];
+    for (var i = 0; i < o.length; i++) o[i].classList.toggle('foco', mFoco === i + 1);
+    raiz.classList.toggle('nomenu', mFoco > 0); raiz.classList.toggle('noperfil', mFoco === 0);
     raiz.classList.toggle('sem-menu', pilha.length > 1);
+    if (q && q.offsetWidth) {
+      pil.style.width = q.offsetWidth + 'px'; pil.style.transform = 'translate3d(' + q.offsetLeft + 'px,0,0)';
+      if (pil.classList.contains('ja')) { pil.getBoundingClientRect(); pil.classList.remove('ja'); }
+    }
+    if (mFoco === 0) pintarPerfil();
   }
-
+  /* parar na foto abre a caixinha do perfil, como na Netflix */
+  var pFoco = 0;
+  function itensPerfil() {
+    return [{ n: eu ? eu.Name : 'Perfil', s: 'Trocar de perfil', faz: function () { abrirCaixa('Sair desta conta para entrar com outra?', [{ n: 'Cancelar' }, { n: 'Trocar de perfil', i: I.sair, faz: function () { A.logout().then(function () { location.hash = ''; location.reload(); }, function () { location.reload(); }); } }]); } },
+      { n: previaLigada() ? 'Desligar as prévias' : 'Ligar as prévias', i: I.play, fica: true, faz: function () { try { localStorage.setItem('pf-tv-previa', previaLigada() ? 'nao' : 'sim'); } catch (e) { /* sem memoria */ } avisar(previaLigada() ? 'Prévias ligadas.' : 'Prévias desligadas.'); } },
+      { n: 'Ajustes', i: I.ajuste, faz: function () { location.hash = '#/mypreferencesmenu'; } },
+      { n: 'Fechar o ' + (CFG.nome || 'aplicativo'), i: I.sair, faz: caixaSair }];
+  }
+  function pintarPerfil() {
+    var l = itensPerfil(), c = menuEl.querySelector('.prf'), f = menuEl.querySelector('.eu');
+    pFoco = Math.max(0, Math.min(l.length - 1, pFoco));
+    c.innerHTML = l.map(function (x, i) { return '<div' + (i === pFoco ? ' class="foco"' : '') + '>' + (i ? x.i + '<p>' + esc(x.n) + '</p>' : '<b>' + esc(f.textContent) + '</b><p>' + esc(x.n) + '<small>' + x.s + '</small></p>') + '</div>'; }).join('');
+    c.querySelector('b').style.backgroundImage = f.style.backgroundImage;
+  }
   /* ---------- pagina de fileiras ----------
      linhas: { t: titulo, l: itens, f: coluna } | { hero: it, f } */
   function novaPagina(linhas, mais) {
@@ -264,16 +285,15 @@
   /* lugar de cada poster. Aberta: o escolhido (d = 0) fica escondido atras da moldura;
      indo para a direita ele entra pela borda direita dela, e o anterior sai pela esquerda */
   function xDe(l, j, aberta, saindo) {
-    var d = j - l.f, n = l.top ? NW : 0, passo = PW + VAO + n;
-    if (!aberta) return ESQ + n + d * passo;
-    if (d < 0) return ESQ + d * (PW + VAO);
-    if (!d) return saindo ? ESQ : ESQ + FW - PW;
-    return ESQ + FW + VAO + 6 + n + (d - 1) * passo;
+    var d = j - l.f, n = l.top ? NW : 0, passo = PW + VAO + n, E = ESQ + n;
+    if (!aberta || d < 0) return E + d * passo;
+    if (!d) return saindo || n ? E : ESQ + FW - PW;
+    return E + FW + VAO + 6 + n + (d - 1) * passo;
   }
   function lugar(c, x) { c.style.transform = 'translate3d(' + x + 'px,0,0)'; }
   function criarCt(l, j) {
     var it = l.l[j], u = cartaz(it), g = 'tvn' + (++nGrad);
-    var c = el('<div class="ct ja">' + (l.top ? '<svg class="num" viewBox="0 0 100 142" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="' + (j ? 63 : 18) + '" y1="0" x2="' + (j ? 103 : 128) + '" y2="0"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs><path d="' + X.numeros[j] + '" stroke="url(#' + g + ')"/></svg>' : '') +
+    var c = el('<div class="ct ja">' + (l.top ? '<svg class="num" viewBox="0 0 100 142" preserveAspectRatio="none"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="' + (j ? 63 : 18) + '" y1="0" x2="' + (j ? 103 : 128) + '" y2="0"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs><path d="' + X.numeros[j] + '" stroke="url(#' + g + ')"/></svg>' : '') +
       '<div class="po">' + (u ? '' : '<b>' + esc(nome(it)) + '</b>') + barra(pct(it)) + '</div></div>');
     if (u) c.querySelector('.po').style.backgroundImage = fundo(u);
     if (X.foraDoAr(it.Id)) c.classList.add('fora');
@@ -294,7 +314,7 @@
     todos.forEach(function (t) {
       var c = t[0], j = t[1];
       c.classList.toggle('ja', pulo); c.classList.toggle('atras', aberta && j < l.f); c.classList.toggle('sob', aberta && j === l.f);
-      c.classList.toggle('semn', anda && sent < 0 && j === l.f); lugar(c, xDe(l, j, aberta, anda && sent < 0));
+       lugar(c, xDe(l, j, aberta, anda && sent < 0));
     });
     Object.keys(l.cts).forEach(function (k) { if (+k < de - 2 || +k > ate + 3) { l.cts[k].remove(); delete l.cts[k]; } });
     l.ant = l.f; l.aberta = aberta;
@@ -304,13 +324,13 @@
   }
   function criarLinha(p, i) {
     var l = p.linhas[i];
-    l.el = el('<div class="lin"></div>'); l.cts = null; l.ant = null; l.aberta = null; l.fc = null; l.fk = null;
+    l.el = el('<div class="lin' + (l.top ? ' dez' : '') + '"></div>'); l.cts = null; l.ant = null; l.aberta = null; l.fc = null; l.fk = null;
     l.el.style.transform = 'translate3d(0,' + yDe(p, i) + 'px,0)';
     if (l.hero) {
       var h = l.hero, lg = logo(h);
-      l.el.innerHTML = '<div class="hero"><div class="in">' + (lg ? '<img class="lg" src="' + esc(lg) + '">' : '<div class="nm">' + esc(nome(h)) + '</div>') +
+      l.el.innerHTML = '<div class="amb fundo"></div><div class="hero"><div class="in">' + (lg ? '<img class="lg" src="' + esc(lg) + '">' : '<div class="nm">' + esc(nome(h)) + '</div>') +
         '<div class="mt">' + linhaInfo({ it: h }, h) + '</div><div class="sn">' + esc(h.Overview || '') + '</div><div class="aqui"></div></div></div>';
-      l.el.firstElementChild.style.backgroundImage = fundo(cena(h, 1784));
+      l.el.firstElementChild.style.backgroundImage = fundo(cena(h, 24)); l.el.children[1].style.backgroundImage = fundo(cena(h, 1784));
     } else l.el.innerHTML = '<h2>' + esc(l.t) + '</h2>';
     p.mundo.appendChild(l.el);
   }
@@ -395,7 +415,6 @@
     mt.innerHTML = linhaInfo({ it: it }, it); sn.textContent = it.Overview || '';
     var ss = [];
     if (X.foraDoAr(it.Id)) ss.push('Indisponível agora');
-    if (l.top) ss.push('Nº ' + (l.f + 1) + (it.Type === 'Series' ? ' em séries' : ' em filmes'));
     function selos() { sl.innerHTML = ss.map(function (s) { return '<span><i></i>' + esc(s) + '</span>'; }).join(''); }
     selos();
     ts[v].classList.remove('on', 'ja'); ds[v].classList.remove('on', 'ja');
@@ -501,24 +520,32 @@
     var p = novaPagina([]); p.pintar = function () { p.el.innerHTML = '<div style="position:absolute;top:480px;width:1920px;text-align:center;color:#b3b3b3">O que você guardar em Minha lista aparece aqui.</div>'; }; p.tecla = function (k) { return k === 'cima'; }; return p;
   }
 
+  /* parar num nome do menu ja abre a pagina embaixo, com o foco ainda no menu; a pagina velha fica ate a nova estar pronta */
+  var vezMenu = 0, tMenu = 0, abrindo = false, querEntrar = false;
   async function irMenu(i, manter) {
-    var m = menu[i], ch = m.t + (m.id || '');
-    if (ocupado) return; ocupado = true;
-    mSel = i; pintarMenu();
+    var m = menu[i], ch = m.t + (m.id || ''), v = ++vezMenu;
+    clearTimeout(tMenu); mSel = i; querEntrar = false; pintarMenu();
     var g = guardadas[ch], p = g && Date.now() - g.em < 15 * 60e3 ? g.p : null;
     if (!p) {
-      pagEl.innerHTML = ''; roda(true);
+      abrindo = true; pararPrevia();
+      var tr = setTimeout(function () { if (v === vezMenu) roda(true); }, pilha.length ? 700 : 0);
       try { p = m.t === 'busca' ? pagBusca() : m.t === 'inicio' ? await pagInicio() : m.t === 'bib' ? await pagBib(m) : await pagMeu(); }
-      catch (e) { console.warn('[pobreflix] tv, pagina', e); avisar('Não foi possível carregar. Tente de novo.'); }
-      roda(false);
+      catch (e) { console.warn('[pobreflix] tv, pagina', e); if (v === vezMenu) avisar('Não foi possível carregar. Tente de novo.'); }
+      clearTimeout(tr);
       if (p && m.t !== 'meu') guardadas[ch] = { p: p, em: Date.now() };
     }
-    ocupado = false;
+    if (v !== vezMenu) return;
+    abrindo = false; roda(false);
     if (!p) return;
-    p.r = 0; pilha = [p]; if (!manter) mFoco = -1;
-    mostrarPagina(p);
+    if (!manter || querEntrar) mFoco = -1;
+    p.r = 0; pilha = [p]; mostrarPagina(p);
   }
-
+  function entrarPagina() {
+    var i = mFoco - 1; clearTimeout(tMenu);
+    if (i !== mSel || !P()) return irMenu(i);
+    if (abrindo) { querEntrar = true; return; }
+    mFoco = -1; pintarMenu(); pintar();
+  }
   /* ---------- pagina do titulo ---------- */
   /* ---------- previa: um trecho do proprio video, sem som, so quando a TV toca o arquivo direto ---------- */
   /* indoTocar: abrindo um video de verdade; muitas TVs so tocam um de cada vez */
@@ -597,28 +624,26 @@
     if (a.some(function (x) { return /atmos/i.test((x.Profile || '') + (x.DisplayTitle || '')); })) q.push('Atmos'); else if (a.some(function (x) { return x.Channels >= 6; })) q.push('5.1');
     return q.map(function (x) { return '<span class="qd">' + x + '</span>'; }).join('');
   }
-  function voto(t) { var u = t.UserData || {}; return u.Likes == null ? '' : !u.Likes ? 'nao' : u.Rating === 9 ? 'amei' : 'gostei'; }
+  function voto(t) { var u = t.UserData || {}; return u.Likes == null ? '' : u.Likes ? 'gostei' : 'nao'; }
   async function votar(t, qual) {
     var u = t.UserData = t.UserData || {}, r = A.getUrl('Users/' + uid() + '/Items/' + t.Id + '/Rating', qual === voto(t) ? {} : { likes: qual !== 'nao' });
-    if (qual === voto(t)) { await A.ajax({ type: 'DELETE', url: r }); u.Likes = null; u.Rating = null; return; }
+    if (qual === voto(t)) { await A.ajax({ type: 'DELETE', url: r }); u.Likes = null; return; }
     await A.ajax({ type: 'POST', url: r });
-    /* "Amei" e um gostei com nota 9; para o resto do Jellyfin continua sendo gostei */
-    if (qual === 'amei') await A.ajax({ type: 'POST', url: A.getUrl('UserItems/' + t.Id + '/UserData', { userId: uid() }), contentType: 'application/json', data: JSON.stringify({ Rating: 9 }) });
-    u.Likes = qual !== 'nao'; u.Rating = qual === 'amei' ? 9 : qual === 'gostei' ? 10 : 1;
+    u.Likes = qual !== 'nao';
   }
   async function guardar(t) {
     var u = t.UserData = t.UserData || {}, on = !u.IsFavorite;
     await A.ajax({ type: on ? 'POST' : 'DELETE', url: A.getUrl('Users/' + uid() + '/FavoriteItems/' + t.Id) }); u.IsFavorite = on; delete guardadas.meu;
   }
   function listaIcones(t, comLista) {
-    var v = voto(t), l = [['nao', 'Não é para mim', I.nao, I.naoC], ['gostei', 'Gostei', I.gostei, I.gosteiC], ['amei', 'Amei!', I.amei, I.ameiC]].map(function (x) {
+    var v = voto(t), l = [['nao', 'Não é para mim', I.nao, I.naoC], ['gostei', 'Gostei', I.gostei, I.gosteiC]].map(function (x) {
       return { n: v === x[0] ? 'Avaliado' : x[1], i: v === x[0] ? x[3] : x[2], faz: function () { return votar(t, x[0]); } };
     });
     if (comLista) l.unshift({ n: t.UserData && t.UserData.IsFavorite ? 'Remover da Minha lista' : 'Adicionar à Minha lista', i: t.UserData && t.UserData.IsFavorite ? I.ok : I.mais, faz: function () { return guardar(t); } });
     return l;
   }
   function htmlIcones(l, foco, comLista) { return l.map(function (x, i) { return '<div class="ic' + (i === foco ? ' foco' : '') + '">' + x.i + '<u>' + esc(x.n) + '</u></div>' + (comLista && !i ? '<div class="ic sp"></div>' : ''); }).join(''); }
-  function joia(t) { var v = voto(t); return v ? '<span class="joia">' + (v === 'nao' ? I.naoC : v === 'amei' ? I.ameiC : I.gosteiC) + '</span>' : ''; }
+  function joia(t) { var v = voto(t); return v ? '<span class="joia">' + (v === 'nao' ? I.naoC : I.gosteiC) + '</span>' : ''; }
   function rodar(f) { var r = f(); return Promise.resolve(r).catch(function (e) { console.warn('[pobreflix] tv, botao', e); avisar('Não deu certo. Tente de novo.'); }); }
 
   /* tudo o que a pagina de um titulo mostra */
@@ -814,7 +839,15 @@
     return p;
   }
 
-  async function tocar(it) { indoTocar = Date.now() + 15e3; pararPrevia(); roda(true); setTimeout(function () { roda(false); }, 12000); try { await X.tocar(it); } catch (e) { roda(false); } }
+  /* da pagina do titulo: ficam so o logo, a linha de informacoes e a imagem ate o video abrir */
+  async function tocar(it) {
+    indoTocar = Date.now() + 15e3; pararPrevia();
+    var p = P(), t = p && p.titulo, v = indoTocar; if (t) p.el.classList.add('indo');
+    function desfaz() { if (v !== indoTocar) return; roda(false); if (t) p.el.classList.remove('indo'); }
+    setTimeout(function () { if (v === indoTocar && ligada()) roda(true); }, t ? 1500 : 0);
+    setTimeout(desfaz, 15e3);
+    try { await X.tocar(it); } catch (e) { desfaz(); }
+  }
   async function doInicio(it) { return tocar(Object.assign({}, it, { pfInicio: true })); }
 
   /* ---------- telas de duas colunas ---------- */
@@ -924,44 +957,58 @@
 
   /* ---------- busca ---------- */
   function pagBusca() {
-    var T = 'abcdefghijklmnopqrstuvwxyz1234567890'.split(''), COL = 5;
-    var p = { el: el('<div class="pag"><div class="cpo vz"></div><div class="tec"></div><div class="sug"></div><div class="gr"><div><h2></h2><div class="cx"></div></div></div></div>'), linhas: [], q: '', zona: 'tec', k: 2, s: 0, g: 0, its: [], sugs: [] };
-    var cpo = p.el.querySelector('.cpo'), tec = p.el.querySelector('.tec'), sug = p.el.querySelector('.sug'), gr = p.el.querySelector('.gr'), espera, vez = 0;
-    /* 36 letras (6 por linha) e, embaixo, espaco e apagar */
+    var T = 'abcdefghijklmnopqrstuvwxyz1234567890'.split(''), COL = 4, FIXO = 5, CABE = 11;
+    var p = { el: el('<div class="pag"><div class="gr"><div><h2></h2><div class="cx"></div></div></div><div class="bsc"><div class="tec"></div><div class="sug"><div></div></div></div></div>'), linhas: [], q: '', zona: 'tec', k: 2, s: 0, g: 0, its: [], sugs: [], de: 'tec' };
+    var bsc = p.el.querySelector('.bsc'), tec = p.el.querySelector('.tec'), sug = p.el.querySelector('.sug').firstElementChild, gr = p.el.querySelector('.gr'), h2 = gr.querySelector('h2'), espera, mem = {}, vendo = null, quer = null, cats = null;
+    /* espaco e apagar; embaixo, 36 letras (6 por linha) */
     tec.innerHTML = '<div class="lg2">' + I.espaco + '</div><div class="lg2">' + I.apaga + '</div>' + T.map(function (c) { return '<div>' + c + '</div>'; }).join('');
     p.pintar = function () {
-      var aqui = mFoco < 0;
-      cpo.textContent = p.q || 'Filmes, séries e pessoas'; cpo.classList.toggle('vz', !p.q);
+      var aqui = mFoco < 0, noSug = p.zona === 'sug' || p.zona === 'gr' && p.de === 'sug';
       [].forEach.call(tec.children, function (d, i) { d.classList.toggle('foco', aqui && p.zona === 'tec' && i === p.k); });
-      [].forEach.call(sug.children, function (d, i) { d.classList.toggle('foco', aqui && p.zona === 'sug' && i === p.s); });
+      [].forEach.call(sug.children, function (d, i) { d.classList.toggle('foco', aqui && p.zona === 'sug' && i === p.s); d.classList.toggle('sel', noSug && i === p.s && !(aqui && p.zona === 'sug')); });
       [].forEach.call(gr.querySelectorAll('.cz'), function (d, i) { d.classList.toggle('foco', aqui && p.zona === 'gr' && i === p.g); });
-      gr.firstElementChild.style.transform = 'translate3d(0,' + -Math.max(0, Math.floor(p.g / COL) - (p.zona === 'gr' ? 0 : 9)) * 355 + 'px,0)';
+      bsc.classList.toggle('sobe', noSug);
+      sug.style.transform = 'translate3d(0,' + -66 * (noSug ? Math.max(0, Math.min(p.s - FIXO, p.sugs.length - CABE)) : 0) + 'px,0)';
+      gr.firstElementChild.style.transform = 'translate3d(0,' + -(p.zona === 'gr' ? Math.floor(p.g / COL) : 0) * 420 + 'px,0)';
     };
-    function por(titulo, its) {
-      p.its = its; p.g = 0; gr.querySelector('h2').textContent = titulo;
-      gr.querySelector('.cx').innerHTML = its.map(function (it) { var u = cartaz(it); return '<div class="cz" style="background-image:' + esc(fundo(u)) + '">' + (u ? '' : '<b>' + esc(nome(it)) + '</b>') + '</div>'; }).join('');
-      if (!its.length && p.zona === 'gr') p.zona = 'tec';
-      p.pintar();
+    function porSugs(l) { p.sugs = l; if (p.s >= l.length) p.s = 0; if (!l.length && p.zona === 'sug') p.zona = 'tec'; sug.innerHTML = l.map(function (s) { return '<p>' + esc(s.n) + '</p>'; }).join(''); }
+    function por(r) {
+      p.its = r.its; p.g = 0; h2.textContent = r.t;
+      gr.querySelector('.cx').innerHTML = r.its.map(function (it) { var u = cartaz(it); return '<div class="cz" style="background-image:' + esc(fundo(u)) + '">' + (u ? '' : '<b>' + esc(nome(it)) + '</b>') + '</div>'; }).join('');
+      if (!r.its.length && p.zona === 'gr') p.zona = p.de;
     }
-    async function buscar(filtro) {
-      var v = ++vez, q = p.q.trim();
-      var base = { Recursive: true, IncludeItemTypes: 'Movie,Series', Limit: 60 };
-      try {
-        if (filtro) { var lf = X.semRepetir(await lista('Items', Object.assign(base, filtro.q))); if (v === vez) por(filtro.n, lf); return; }
-        if (!q) { p.sugs = []; sug.innerHTML = ''; var rec = await X.recomendados(); if (v === vez) por('Recomendados para você', rec.slice(0, 40)); return; }
-        var r = await Promise.all([lista('Items', Object.assign(base, { SearchTerm: q })),
-          q.length < 2 ? [] : semErro(A.getJSON(A.getUrl('Persons', { userId: uid(), searchTerm: q, limit: 20, EnableImages: false })).then(function (x) { return x.Items || []; })),
-          q.length < 3 ? [] : semErro(X.generosBusca())]);
-        if (v !== vez) return;
-        var its = X.semRepetir(r[0]), nq = X.semAcento(q);
-        r[1] = (r[1] || []).filter(function (x) { return (' ' + X.semAcento(x.Name)).indexOf(' ' + nq) >= 0; });
-        p.sugs = (r[2] || []).filter(function (g) { return X.semAcento(X.nomeGen(g.nome)).indexOf(nq) === 0; }).slice(0, 2).map(function (g) { return { n: X.nomeGen(g.nome), q: Object.assign({ SortBy: 'Random' }, X.filtroGenero(g.nome)) }; })
-          .concat((r[1] || []).map(function (x) { return { n: x.Name, q: { PersonIds: x.Id, SortBy: 'PremiereDate', SortOrder: 'Descending' } }; })).slice(0, 5);
-        sug.innerHTML = p.sugs.map(function (s) { return '<div>' + esc(s.n) + '</div>'; }).join('');
-        if (p.zona === 'sug') { p.s = 0; if (!p.sugs.length) p.zona = 'tec'; }
-        if (!its.length && p.sugs.length) { buscar(p.sugs[0]); return; }
-        por(its.length ? 'Resultados' : 'Nada encontrado para "' + q + '"', its);
-      } catch (e) { console.warn('[pobreflix] tv, busca', e); }
+    function porFiltro(f) { return lista('Items', Object.assign({ Recursive: true, IncludeItemTypes: 'Movie,Series', Limit: 60 }, f.q)).then(function (l) { return { t: f.n, its: X.semRepetir(l) }; }); }
+    async function porTexto(q) {
+      if (!q) {
+        var rec = await Promise.all([X.recomendados(), cats || semErro(X.generosBusca())]);
+        cats = cats || (rec[1] || []).map(function (g) { return { n: X.nomeGen(g.nome), q: Object.assign({ SortBy: 'Random' }, X.filtroGenero(g.nome)) }; }).sort(function (a, b) { return a.n.localeCompare(b.n, 'pt'); });
+        return { t: 'Recomendados para você', its: rec[0].slice(0, 40), sugs: cats };
+      }
+      var r = await Promise.all([lista('Items', { Recursive: true, IncludeItemTypes: 'Movie,Series', Limit: 60, SearchTerm: q }),
+        q.length < 2 ? [] : semErro(A.getJSON(A.getUrl('Persons', { userId: uid(), searchTerm: q, limit: 20, EnableImages: false })).then(function (x) { return x.Items || []; }))]);
+      var its = X.semRepetir(r[0]), nq = X.semAcento(q);
+      var ps = (r[1] || []).filter(function (x) { return (' ' + X.semAcento(x.Name)).indexOf(' ' + nq) >= 0; }).map(function (x) { return { n: x.Name, q: { PersonIds: x.Id, SortBy: 'PremiereDate', SortOrder: 'Descending' } }; });
+      var s = (cats || []).filter(function (g) { return X.semAcento(g.n).indexOf(nq) === 0; }).concat(ps).slice(0, 9);
+      if (!its.length && s.length) { var f = await porFiltro(s[0]); f.sugs = s; return f; }
+      return { t: its.length ? 'Resultados para "' + q + '"' : 'Nada encontrado para "' + q + '"', its: its, sugs: s };
+    }
+    /* parar numa categoria ja mostra os titulos dela; enquanto o foco anda, os de antes ficam apagados */
+    function mostrar(atraso) {
+      var s = p.zona === 'sug' ? p.sugs[p.s] : null, q = p.q.trim(), ch = s ? 'c:' + s.n : 'q:' + q;
+      clearTimeout(espera); quer = ch;
+      if (ch === vendo) { gr.classList.remove('apg', 'nada'); return; }
+      if (s) gr.classList.add('apg');
+      espera = setTimeout(async function () {
+        var r = mem[ch];
+        if (!r) {
+          if (s) gr.classList.add('nada');
+          try { r = await (s ? porFiltro(s) : porTexto(q)); mem[ch] = r; } catch (e) { console.warn('[pobreflix] tv, busca', e); r = { t: 'Não foi possível buscar agora', its: [], sugs: p.sugs }; }
+        }
+        if (quer !== ch) return;
+        vendo = ch; por(r); if (r.sugs && p.zona !== 'sug') porSugs(r.sugs);
+        gr.classList.add('ja'); gr.classList.remove('apg', 'nada'); gr.getBoundingClientRect(); gr.classList.remove('ja');
+        p.pintar();
+      }, atraso);
     }
     p.tecla = function (k) {
       var n = p.k;
@@ -969,25 +1016,27 @@
         var lin = n < 2 ? 0 : 1 + Math.floor((n - 2) / 6), col = n < 2 ? n * 3 : (n - 2) % 6;
         if (k === 'ok') {
           if (n === 0) { if (p.q && !/ $/.test(p.q)) p.q += ' '; } else if (n === 1) p.q = p.q.slice(0, -1); else p.q += T[n - 2];
-          clearTimeout(espera); espera = setTimeout(function () { buscar(); }, 350);
+          var d = tec.children[n]; d.classList.add('bate'); setTimeout(function () { d.classList.remove('bate'); }, 110);
+          h2.textContent = p.q ? 'Resultados para "' + p.q + '"' : 'Recomendados para você'; mostrar(350);
         } else if (k === 'esq') { if (n > 1 ? col > 0 : n > 0) p.k--; }
-        else if (k === 'dir') { if (n > 1 ? col < 5 : n < 1) p.k++; else if (p.its.length) p.zona = 'gr'; }
+        else if (k === 'dir') { if (n > 1 ? col < 5 : n < 1) p.k++; else if (p.its.length) { p.de = 'tec'; p.zona = 'gr'; } }
         else if (k === 'cima') { if (!lin) return false; p.k = lin === 1 ? (col < 3 ? 0 : 1) : n - 6; }
-        else if (k === 'baixo') { if (!lin) p.k = 2 + col; else if (lin < 6) p.k = n + 6; else if (p.sugs.length) { p.zona = 'sug'; p.s = 0; } }
+        else if (k === 'baixo') { if (!lin) p.k = 2 + col; else if (lin < 6) p.k = n + 6; else if (p.sugs.length) { p.zona = 'sug'; p.s = 0; mostrar(450); } }
         else return false;
       } else if (p.zona === 'sug') {
-        if (k === 'cima') { if (p.s) p.s--; else p.zona = 'tec'; } else if (k === 'baixo') p.s = Math.min(p.sugs.length - 1, p.s + 1);
-        else if (k === 'dir') { if (p.its.length) p.zona = 'gr'; } else if (k === 'ok') buscar(p.sugs[p.s]); else if (k !== 'esq') return false;
+        if (k === 'cima') { if (p.s) p.s--; else p.zona = 'tec'; mostrar(p.zona === 'tec' ? 0 : 450); }
+        else if (k === 'baixo') { if (p.s < p.sugs.length - 1) { p.s++; mostrar(450); } }
+        else if (k === 'dir' || k === 'ok') { if (vendo === quer && p.its.length) { p.de = 'sug'; p.zona = 'gr'; } }
+        else if (k !== 'esq') return false;
       } else {
-        if (k === 'esq') { if (p.g % COL) p.g--; else p.zona = 'tec'; } else if (k === 'dir') { if (p.g % COL < COL - 1 && p.g < p.its.length - 1) p.g++; }
+        if (k === 'esq') { if (p.g % COL) p.g--; else p.zona = p.de; } else if (k === 'dir') { if (p.g % COL < COL - 1 && p.g < p.its.length - 1) p.g++; }
         else if (k === 'cima') { if (p.g < COL) return false; p.g -= COL; } else if (k === 'baixo') { if (Math.floor(p.g / COL) < Math.floor((p.its.length - 1) / COL)) p.g = Math.min(p.its.length - 1, p.g + COL); }
         else if (k === 'ok') abrirTitulo(p.its[p.g]); else if (k === 'play') tocar(p.its[p.g]); else return false;
       }
       p.pintar(); return true;
     };
-    buscar(); return p;
+    mostrar(0); return p;
   }
-
   /* ---------- caixas e avisos ---------- */
   function abrirCaixa(titulo, bts) {
     caixa = { bts: bts, f: 0, el: el('<div class="veu"><div class="cxa"><h1>' + esc(titulo) + '</h1><div></div></div></div>') };
@@ -1006,13 +1055,6 @@
   function fecharApp() {
     mandar('sair');
     try { if (window.NativeShell && NativeShell.AppHost && NativeShell.AppHost.exit) NativeShell.AppHost.exit(); else if (window.parent === window) window.close(); } catch (e) { /* sem como sair */ }
-  }
-  function caixaPerfil() {
-    abrirCaixa(eu ? eu.Name : 'Perfil', [
-      { n: previaLigada() ? 'Desligar as prévias' : 'Ligar as prévias', i: I.play, faz: function () { try { localStorage.setItem('pf-tv-previa', previaLigada() ? 'nao' : 'sim'); } catch (e) { /* sem memoria */ } avisar(previaLigada() ? 'Prévias ligadas.' : 'Prévias desligadas.'); pintar(); } },
-      { n: 'Ajustes', i: I.ajuste, faz: function () { location.hash = '#/mypreferencesmenu'; } },
-      { n: 'Sair da conta', i: I.sair, faz: function () { abrirCaixa('Sair da conta nesta TV?', [{ n: 'Cancelar' }, { n: 'Sair da conta', faz: function () { A.logout().then(function () { location.hash = ''; location.reload(); }, function () { location.reload(); }); } }]); } },
-      { n: 'Fechar', i: I.tirar }]);
   }
   function caixaSair() { abrirCaixa('Deseja sair?', [{ n: 'Sair', faz: fecharApp }, { n: 'Cancelar' }]); }
   /* segurar OK num cartao: acoes rapidas */
@@ -1059,12 +1101,20 @@
       return pintarCaixa();
     }
     var p = P(); if (!p || ocupado) { if (k === 'voltar' && !ocupado) caixaSair(); return; }
+    if (mFoco === 0 && k !== 'dir') {
+      if (k === 'cima') pFoco--; else if (k === 'baixo') pFoco++;
+      else if (k === 'voltar') { mFoco = mSel + 1; pFoco = 0; }
+      else if (k === 'ok') { var it = itensPerfil()[pFoco]; it.faz(); }
+      return pintarMenu();
+    }
     if (mFoco >= 0) {
-      if (k === 'esq') mFoco = Math.max(0, mFoco - 1); else if (k === 'dir') mFoco = Math.min(menu.length, mFoco + 1);
-      else if (k === 'ok') { if (!mFoco) return caixaPerfil(); if (mFoco - 1 !== mSel) return irMenu(mFoco - 1); mFoco = -1; }
-      else if (k === 'baixo') { if (!mFoco || mFoco - 1 === mSel) mFoco = -1; else return irMenu(mFoco - 1); }
-      else if (k === 'voltar') { if (mSel !== 1) return irMenu(1, true).then(function () { mFoco = 2; pintarMenu(); pintar(); }); return caixaSair(); }
-      pintarMenu(); return pintar();
+      if (k === 'esq' || k === 'dir') {
+        var f0 = mFoco; mFoco = Math.max(0, Math.min(menu.length, mFoco + (k === 'dir' ? 1 : -1))); if (f0 === mFoco) return;
+        clearTimeout(tMenu); pFoco = 0;
+        if (mFoco && mFoco - 1 !== mSel) tMenu = setTimeout(function () { irMenu(mFoco - 1, true); }, 650);
+      } else if (k === 'ok' || k === 'baixo') return entrarPagina();
+      else if (k === 'voltar') { if (mSel !== 1 || mFoco !== 2) { mFoco = 2; if (mSel !== 1) return irMenu(1, true); } else return caixaSair(); }
+      return pintarMenu();
     }
     if (k === 'voltar') {
       if (pilha.length > 1) return voltar();
@@ -1102,7 +1152,7 @@
   };
   /* voltou do video: o ponto e a fileira Continuar assistindo mudaram */
   async function atualizar() {
-    roda(false); indoTocar = 0;
+    roda(false); indoTocar = 0; pilha.forEach(function (x) { x.el.classList.remove('indo'); });
     delete guardadas.meu;
     var p = P(), g = guardadas.inicio;
     try {
