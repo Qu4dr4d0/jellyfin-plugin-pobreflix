@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.18.0.0",
+        "changelog": "Tela de TV: página do título refeita (avaliar com Não é para mim, Gostei e Amei; Episódios, Títulos semelhantes, Idioma e legendas, Créditos), coleção na parte de baixo, telas novas de episódios e de títulos semelhantes, movimentos mais rápidos e prévia sem som do próprio vídeo, que dá para desligar no menu do perfil. No celular e no computador nada muda.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.18.0.0.zip",
+        "checksum": "a2a21c5661c995a1364b821aeb0a2394",
+        "timestamp": "2026-12-27T02:56:53Z"
+      },
+      {
         "version": "1.17.0.0",
         "changelog": "Tela própria para TV: no modo TV do Jellyfin, a tela inicial, a busca, os episódios e o player são desenhados para o controle remoto. O cartão escolhido fica parado e aberto, e as fileiras correm por baixo dele. Vale para TVs que abrem o site do servidor. No celular e no computador nada muda.",
         "targetAbi": "12.4.0.0",
