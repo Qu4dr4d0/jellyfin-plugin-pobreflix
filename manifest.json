@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.21.0.0",
+        "changelog": "Tela de Conta nova, no computador, no tablet e no celular: menu ao lado, opções em cartões e atalhos numa visão geral. Grupos e Transmitir passam para o menu do usuário. Na abertura, a marca fica na tela até o conteúdo estar pronto.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.21.0.0.zip",
+        "checksum": "942649d8917851fb8658d3ef436433fd",
+        "timestamp": "2026-12-28T18:17:15Z"
+      },
+      {
         "version": "1.20.2.0",
         "changelog": "Pedidos: em Meus pedidos, cada pessoa pode remover do seu histórico os pedidos aprovados, recusados e que já chegaram. Eles continuam nas listas dos administradores.",
         "targetAbi": "12.4.0.0",
