@@ -92,7 +92,7 @@
     '#pf-pedidos .homeSectionsContainer .verticalSection>h2.sectionTitle{font-size:18px!important;font-weight:700!important;line-height:24px!important}',
     '.pf-pd-l{flex-wrap:wrap;gap:12px}.pf-pd-img{width:124px}.pf-pd-tx{min-width:calc(100% - 200px)}.pf-pd-st{font-size:14px;line-height:19px}',
     '.pf-pd-l:not(.larga) .pf-pd-fim :is(.pf-pd-st,.pf-pd-tag){display:none}.pf-pd-l:not(.larga) .pf-pd-bt{width:40px;padding:0;border-radius:50%}.pf-pd-l:not(.larga) .pf-pd-bt span{display:none}',
-    '.pf-pd-l.larga .pf-pd-fim{width:100%}.pf-pd-l.larga .pf-pd-bt{flex:1}.pf-pd-vazio{padding-top:48px}.pf-pd-vazio h2{font-size:20px;line-height:27px}}',
+    '.pf-pd-l:not(.larga) .pf-pd-fim{flex-direction:column;gap:12px}.pf-pd-l.larga .pf-pd-fim{width:100%}.pf-pd-l.larga .pf-pd-bt{flex:1}.pf-pd-vazio{padding-top:48px}.pf-pd-vazio h2{font-size:20px;line-height:27px}}',
     '@media(max-width:599.95px){.pf-pd-tp s{display:none}.pf-pd-tp{gap:12px;font-size:15px}.pf-pdp .pf-pd-bt{font-size:16px;padding:0 16px}.pf-pdp .pf-pd-bt.dito{flex:1 0 100%;justify-content:flex-start;height:28px;padding:0}}',
     '.pf-pd-tx .so-cel{display:none}@media(max-width:599.95px){.pf-pd-l:not(.larga) .so-cel{display:block;margin-top:5px;color:#d2d2d2}.so-cel .pf-pd-tag{font-size:12px;line-height:16px;padding:1px 6px}}'
   ].join('');
@@ -156,7 +156,7 @@
   }
   /* de onde vem cada lista e o que dizer quando ela esta vazia */
   var LISTAS = {
-    meus: ['Meus', 'Você ainda não pediu nada', 'Peça um filme ou uma série e acompanhe por aqui.<br><a class="pf-pd-bt" href="#/search?pfped=explorar">Explorar títulos</a>'],
+    meus: ['Meus', 'Nenhum pedido por aqui', 'Peça um filme ou uma série e acompanhe por aqui.<br><a class="pf-pd-bt" href="#/search?pfped=explorar">Explorar títulos</a>'],
     aprovar: ['Esperando', 'Nenhum pedido esperando', 'Quando alguém pedir um título, ele aparece aqui.'],
     aprovados: ['Aprovados', 'Nenhum pedido aprovado', 'Os pedidos que você aprovar aparecem aqui.'],
     recusados: ['Recusados', 'Nenhum pedido recusado', 'Os pedidos que você recusar aparecem aqui.']
@@ -168,7 +168,8 @@
       ? '<span class="pf-pd-st">Já está no site</span><button type="button" class="pf-pd-bt" data-a="Atendido">Dar como atendido</button>'
       : '<button type="button" class="pf-pd-bt e" data-a="Recusar">Recusar</button><button type="button" class="pf-pd-bt" data-a="Aprovar">Aprovar</button>';
     else fim = st + (p.Estado === 'espera' ? '<button type="button" class="pf-pd-x" data-a="cancelar" title="Cancelar pedido" aria-label="Cancelar o pedido de ' + esc(p.Nome) + '">' + P.ICO_X + '</button>'
-      : p.Estado === 'chegou' && p.Item ? '<button type="button" class="pf-pd-bt" data-a="assistir" aria-label="Assistir ' + esc(p.Nome) + '">' + P.ICO.play + '<span>Assistir</span></button>' : '');
+      : p.Estado === 'chegou' && p.Item ? '<button type="button" class="pf-pd-bt" data-a="assistir" aria-label="Assistir ' + esc(p.Nome) + '">' + P.ICO.play + '<span>Assistir</span></button>' : '') +
+      (aba === 'meus' && p.Estado !== 'espera' ? '<button type="button" class="pf-pd-x" data-a="Esconder" title="Remover do histórico" aria-label="Remover do histórico: ' + esc(p.Nome) + '">' + P.ICO_X + '</button>' : '');
     return '<div class="pf-pd-l' + (resposta ? ' larga' : '') + '" data-numero="' + p.Numero + '"><button type="button" class="pf-pd-img" data-a="abrir" aria-label="' + esc(p.Nome) + '"' + (im ? ' data-pf-bg="' + esc(im) + '"' : '') + '></button>' +
       '<div class="pf-pd-tx"><h3>' + esc(p.Nome) + '</h3><p>' + ponto(p.Tipo === 'tv' ? ['Série', textoTemporadas(p.Temporadas)] : ['Filme', ano(p.Data)]) + '</p>' +
       '<p>Pedido ' + (p.Por ? 'por ' + esc(p.Por) + ', ' : '') + quando(p.Em) + '</p>' + (resposta || !st ? '' : '<div class="so-cel">' + st + '</div>') + '</div>' +
@@ -180,7 +181,7 @@
     P.itensPorId([p.Item]).then(function (l) { if (l[0]) P.tocar(l[0]); else P.avisar('Não foi possível abrir. Tente de novo.'); });
   }
 
-  function ligarLista(cx, pedidos, resposta) {
+  function ligarLista(cx, pedidos, resposta, saiu) {
     cx.onclick = function (e) {
       var b = e.target.closest('[data-a]'), l = b && b.closest('.pf-pd-l'), p = l && pedidos[l.getAttribute('data-numero')], a = b && b.getAttribute('data-a');
       if (!p) return;
@@ -195,11 +196,15 @@
       var bts = l.querySelectorAll('.pf-pd-fim button');
       bts.forEach(function (x) { x.disabled = true; });
       (a === 'cancelar' ? mandar('DELETE', p.Numero) : mandar('POST', p.Numero + '/' + a)).then(function () {
-        l.remove();
+        l.remove(); saiu(p);
         if (resposta) { esperando = Math.max(0, esperando - 1); pintarAbas(); }
         if (a === 'cancelar') marcar(p.Tipo, p.Id, '');
-        P.avisar(a === 'cancelar' ? 'Pedido cancelado' : a === 'Aprovar' ? '"' + p.Nome + '" aprovado' : a === 'Recusar' ? '"' + p.Nome + '" recusado' : 'Pedido dado como atendido', a !== 'cancelar' ? null : function () {
-          mandar('POST', '', { Tipo: p.Tipo, Id: p.Id, Temporadas: p.Temporadas }).then(function () { if (chave && chave.aba === 'meus') desenhar(chave); }).catch(function (er) { P.avisar(motivo(er)); });
+        function redesenhar() { if (chave && chave.aba === 'meus') desenhar(chave); }
+        if (a === 'Esconder') P.avisar('Removido do histórico', function () {
+          mandar('DELETE', p.Numero + '/Esconder').then(redesenhar).catch(function (er) { P.avisar(motivo(er)); });
+        });
+        else P.avisar(a === 'cancelar' ? 'Pedido cancelado' : a === 'Aprovar' ? '"' + p.Nome + '" aprovado' : a === 'Recusar' ? '"' + p.Nome + '" recusado' : 'Pedido dado como atendido', a !== 'cancelar' ? null : function () {
+          mandar('POST', '', { Tipo: p.Tipo, Id: p.Id, Temporadas: p.Temporadas }).then(redesenhar).catch(function (er) { P.avisar(motivo(er)); });
         });
         if (!cx.querySelector('.pf-pd-l') && el) desenhar(chave);
       }).catch(function (er) {
@@ -234,7 +239,8 @@
       return;
     }
     corpo.prepend(cx);
-    ligarLista(cx, por, resposta);
+    /* a lista do servidor encolheu: a proxima pagina comeca um antes */
+    ligarLista(cx, por, resposta, function (p) { delete por[p.Numero]; vistos--; });
   }
   function porMais(corpo, fazer) {
     corpo.insertAdjacentHTML('beforeend', '<div class="pf-pd-mais"><button type="button" class="pf-pd-bt e">Mostrar mais</button></div>');
