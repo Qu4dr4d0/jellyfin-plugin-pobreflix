@@ -88,6 +88,16 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
     [GeneratedRegex("<link rel=\"(?:apple-touch-icon|(?:shortcut )?icon)\"[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex TagsIcone();
 
+    [GeneratedRegex("<body[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex TagCorpo();
+
+    /// <summary>
+    /// Abertura: a marca cobre a tela desde o primeiro instante e o pobreflix.js só a tira com tudo montado.
+    /// Se ele não carregar, ou passar tempo demais, ela sai sozinha.
+    /// </summary>
+    private const string Abertura = "<div id=\"pf-abre\" aria-hidden=\"true\"></div>"
+        + "<script>setTimeout(function(){var a=document.getElementById('pf-abre');if(a&&!a.pfViva)a.remove()},12000)</script>";
+
     /* endereços relativos a /web/: funcionam também quando o Jellyfin usa URL base */
     private string Peca(string nome) => $"../Pobreflix/Marca/{nome}?v={marca.Versao}";
 
@@ -105,7 +115,17 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             ? "display:flex;align-items:center;justify-content:center;width:80%;background-image:none}#reactRoot .splashLogo::before{content:" + TextoCss(marca.Nome)
                 + ";overflow:hidden;color:#e3262f;font:700 min(44px," + letra + "vw)/1.3 \"Helvetica Neue\",Helvetica,Arial,sans-serif;letter-spacing:-1px;white-space:nowrap;text-overflow:ellipsis}"
             : $"width:min({(img == "logo" ? "56vw,360px" : "30vw,140px")});background-image:url({Peca(img)})}}";
-        return $"<style>html{{background-color:{Cor}}}#reactRoot .splashLogo{{{css}</style>";
+        /* a mesma marca, na capa que fica por cima de tudo */
+        var capa = img is null
+            ? "}#pf-abre::before{content:" + TextoCss(marca.Nome) + ";max-width:80%;overflow:hidden;color:#e3262f;font:700 min(44px," + letra + "vw)/1.3 \"Helvetica Neue\",Helvetica,Arial,sans-serif;letter-spacing:-1px;white-space:nowrap;text-overflow:ellipsis}"
+            : $";background-image:url({Peca(img)});background-position:center;background-repeat:no-repeat;background-size:min({(img == "logo" ? "56vw,360px" : "30vw,140px")}) auto}}";
+        return $"<style>html{{background-color:{Cor}}}#reactRoot .splashLogo{{{css}"
+            + $"#pf-abre{{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background-color:{Cor};transition:opacity .3s{capa}"
+            + "#pf-abre.fim{opacity:0;pointer-events:none}"
+            /* conexão lenta: depois de um tempo, um sinal de que continua carregando */
+            + "#pf-abre::after{content:\"\";position:absolute;left:50%;top:68%;width:32px;height:32px;margin-left:-16px;box-sizing:border-box;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#e50914;opacity:0;animation:pf-abre-g .9s linear infinite,pf-abre-v .4s 3s forwards}"
+            + "@keyframes pf-abre-g{to{transform:rotate(360deg)}}@keyframes pf-abre-v{to{opacity:1}}</style>"
+            + $"<link rel=\"preload\" as=\"style\" href=\"../Pobreflix/web/pobreflix-tema.css?v={Arquivos.Versao}\">";
     }
 
     private string Linha(PluginConfiguration cfg)
@@ -140,7 +160,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             ainda = cfg.AindaAssistindo,
             apoio = ApoioController.Aberto
         });
-        return $"<script defer src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>";
+        return $"<script defer onerror=\"var a=document.getElementById('pf-abre');if(a)a.remove()\" src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>";
     }
 
     /// <summary>Nome e ícone que o navegador usa na aba e ao instalar o site como aplicativo.</summary>
@@ -159,7 +179,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
         }
 
         var fim = html.LastIndexOf("</head>", StringComparison.OrdinalIgnoreCase);
-        return html.Insert(fim, tags.Append(Carregando()).Append(Linha(cfg)).ToString());
+        return TagCorpo().Replace(html.Insert(fim, tags.Append(Carregando()).Append(Linha(cfg)).ToString()), m => m.Value + Abertura, 1);
     }
 
     private byte[]? Manifesto(byte[] original)
