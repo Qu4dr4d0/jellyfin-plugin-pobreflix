@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.21.1.0",
+        "changelog": "Topo com a mesma letra do resto do site e os espaços ajustados entre a lupa e a foto. Conta abre direto no Perfil, sem a Visão geral, e o menu fica fixo enquanto a página rola (no celular, uma faixa presa embaixo do topo).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.21.1.0.zip",
+        "checksum": "a6eb21815ece4a81843753c5806352de",
+        "timestamp": "2026-12-28T18:44:29Z"
+      },
+      {
         "version": "1.21.0.0",
         "changelog": "Tela de Conta nova, no computador, no tablet e no celular: menu ao lado, opções em cartões e atalhos numa visão geral. Grupos e Transmitir passam para o menu do usuário. Na abertura, a marca fica na tela até o conteúdo estar pronto.",
         "targetAbi": "12.4.0.0",
