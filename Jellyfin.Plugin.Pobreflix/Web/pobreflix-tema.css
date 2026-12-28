@@ -679,6 +679,8 @@ header.MuiAppBar-root .pf-ped .pf-fora { width: 14px; height: 14px; margin-left:
 html.pf-trocando header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root { display: none !important; }
 /* a barra de letras e o circulo de espera do Jellyfin ficam numa camada acima da cobertura */
 html.pf-trocando .mainAnimatedPage, html.pf-trocando .mainAnimatedPage *, html.pf-trocando :is(.docspinner, .mdl-spinner) { visibility: hidden !important; }
+/* a grade do Jellyfin nem chega a ser desenhada enquanto a nossa nao entra */
+html.pf-trocando :is(#moviesPage, #tvshowsPage) > :not(#pf-bib) { display: none !important; }
 html:not(.pf-bib-on) #pf-bib { display: none !important; }
 html.pf-bib-on .pf-bib-pg > :not(#pf-bib) { display: none !important; }
 #pf-bib { padding: 0 0 48px; }

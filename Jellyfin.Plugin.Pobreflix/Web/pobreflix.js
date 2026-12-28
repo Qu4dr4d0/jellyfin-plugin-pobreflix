@@ -4195,6 +4195,17 @@
     if (t === 'conta') { var c = document.querySelector('.page.pf-ct:not(.hide)'); return !!c && (c.id !== 'userProfilePage' || c.hasAttribute('data-pf-ed')); }
     return true;
   }
+  /* Em Filmes e Series a grade do Jellyfin fica escondida atras da nossa, mas montar e desmontar os
+     100 cartoes dela prendia o navegador por mais de um segundo a cada troca: basta pedir um. */
+  var abrirXhr = window.XMLHttpRequest && XMLHttpRequest.prototype.open;
+  if (abrirXhr) XMLHttpRequest.prototype.open = function (metodo, url) {
+    var a = [].slice.call(arguments);
+    try {
+      var u = String(url);
+      if (/^get$/i.test(metodo) && /\/Items\?/.test(u) && /[?&]startIndex=0(&|$)/i.test(u) && /[?&]includeItemTypes=(Movie|Series)(&|$)/i.test(u) && telaNossa().indexOf('bib|') === 0) a[1] = u.replace(/([?&]limit=)\d+/i, function (t, p) { return p + '1'; });
+    } catch (e) { console.warn('[pobreflix] grade', e); }
+    return abrirXhr.apply(this, a);
+  };
   var telaAtual = '';
   function trocou() {
     var nova = telaNossa(), minha = CORT.el && CORT.el.id === 'pf-troca';
