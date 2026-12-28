@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.20.0.0",
+        "changelog": "Pedidos dentro do próprio site, no computador, no tablet e no celular: explorar, pedir filmes e temporadas, acompanhar e aprovar, com o Seerr por trás. Para ligar, cole a chave de API do Seerr nas opções do plugin; sem ela, o botão abre o Seerr como antes. A busca ganhou o botão Fazer um pedido.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.20.0.0.zip",
+        "checksum": "c4ac2ff3655916b44abdb1158f323897",
+        "timestamp": "2026-12-28T14:06:39Z"
+      },
+      {
         "version": "1.19.3.0",
         "changelog": "Tela de TV: as prévias tocam com som; parado no botão de assistir, o vídeo abre sozinho; sinopse selecionável, que abre inteira com o OK; cores e letras da página do título ajustadas. No celular e no computador nada muda.",
         "targetAbi": "12.4.0.0",

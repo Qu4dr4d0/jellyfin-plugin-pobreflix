@@ -22,7 +22,8 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Fotos de perfil prontas, opcional: quem está sem foto recebe uma, e quem é novo escolhe a sua no primeiro acesso
 - Página *Editar perfil*: foto, nome e troca de senha na mesma tela
-- Tela de login própria e botão Pedidos (Seerr/Jellyseerr), opcional
+- Tela de login própria
+- Pedidos de filmes e séries dentro do próprio site, com o Seerr/Jellyseerr por trás (opcional): explorar, pedir temporadas, acompanhar e aprovar. Precisa da chave de API do Seerr, que fica só no servidor
 - Pedir acesso na tela de login, opcional: a pessoa escolhe usuário (de 3 a 16 letras, números, _ e -) e senha, e a conta só é criada quando um administrador aprova
 - *Apoie* no menu, opcional: QR code do Pix de quem cuida do servidor, com botão para copiar o código no celular
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
