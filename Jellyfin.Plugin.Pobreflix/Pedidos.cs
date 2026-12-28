@@ -203,13 +203,21 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
         }
 
         var r = await Chamar(HttpMethod.Get, $"request?take={PorPagina}&skip={pular}&filter=all&sort=added&requestedBy={conta}", null, conta).ConfigureAwait(false);
-        return await Montar(uid, r, false).ConfigureAwait(false);
+        return await Montar(uid, Lista(r, "results"), Num(Obj(r, "pageInfo"), "results"), false).ConfigureAwait(false);
     }
 
     public async Task<PaginaPedidos> Esperando(Guid uid, int pular)
     {
         var r = await Chamar(HttpMethod.Get, $"request?take={PorPagina}&skip={pular}&filter=pending&sort=added", null).ConfigureAwait(false);
-        return await Montar(uid, r, true).ConfigureAwait(false);
+        return await Montar(uid, Lista(r, "results"), Num(Obj(r, "pageInfo"), "results"), true).ConfigureAwait(false);
+    }
+
+    /// <summary>O que já teve resposta, de todas as pessoas, a mais recente primeiro. O Seerr não filtra os recusados: vem tudo e a escolha é aqui.</summary>
+    public async Task<PaginaPedidos> Respondidos(Guid uid, bool aprovados, int pular)
+    {
+        var r = await Chamar(HttpMethod.Get, "request?take=1000&skip=0&filter=all&sort=modified", null).ConfigureAwait(false);
+        var l = Lista(r, "results").Where(p => aprovados ? Num(p, "status") is 2 or 4 or 5 : Num(p, "status") == 3).ToList();
+        return await Montar(uid, l.Skip(pular).Take(PorPagina), l.Count, true).ConfigureAwait(false);
     }
 
     /// <summary>A pessoa desiste do próprio pedido, enquanto ninguém respondeu.</summary>
@@ -256,10 +264,10 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
 
     /* ---------- pedidos ---------- */
 
-    private async Task<PaginaPedidos> Montar(Guid uid, JsonElement r, bool comNome)
+    private async Task<PaginaPedidos> Montar(Guid uid, IEnumerable<JsonElement> pedidos, int total, bool comNome)
     {
         using var vez = new SemaphoreSlim(6);
-        var feitos = await Task.WhenAll(Lista(r, "results").Select(async p =>
+        var feitos = await Task.WhenAll(pedidos.Select(async p =>
         {
             await vez.WaitAsync().ConfigureAwait(false);
             try
@@ -271,7 +279,7 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
                 vez.Release();
             }
         })).ConfigureAwait(false);
-        return new PaginaPedidos(feitos, Num(Obj(r, "pageInfo"), "results"));
+        return new PaginaPedidos(feitos, total);
     }
 
     private async Task<PedidoFeito> Feito(Guid uid, JsonElement p, bool comNome)
@@ -575,6 +583,14 @@ public class PedidosController(Pedidos pedidos) : ControllerBase
     [HttpGet("Esperando")]
     [Authorize(Policy = Policies.RequiresElevation)]
     public Task<ActionResult<PaginaPedidos>> Esperando([FromQuery] int pular = 0) => Tentar(uid => pedidos.Esperando(uid, Math.Max(0, pular)));
+
+    [HttpGet("Aprovados")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public Task<ActionResult<PaginaPedidos>> Aprovados([FromQuery] int pular = 0) => Tentar(uid => pedidos.Respondidos(uid, true, Math.Max(0, pular)));
+
+    [HttpGet("Recusados")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public Task<ActionResult<PaginaPedidos>> Recusados([FromQuery] int pular = 0) => Tentar(uid => pedidos.Respondidos(uid, false, Math.Max(0, pular)));
 
     [HttpPost("{numero:int}/Aprovar")]
     [Authorize(Policy = Policies.RequiresElevation)]
