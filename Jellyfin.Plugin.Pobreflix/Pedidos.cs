@@ -6,6 +6,7 @@ using System.Text.Json;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using MediaBrowser.Common.Api;
+using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Net;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.TV;
@@ -66,7 +67,7 @@ public class FalhaPedidos(int codigo, string texto, Exception? causa = null) : E
 /// Conversa com o Seerr em nome de quem está usando o site. A chave fica só no servidor: o navegador
 /// fala com o plugin, já autenticado pelo Jellyfin, e nunca com o Seerr.
 /// </summary>
-public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUserManager usuarios, ILogger<Pedidos> logger)
+public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUserManager usuarios, IApplicationPaths caminhos, ILogger<Pedidos> logger)
 {
     public const int PorPagina = 20;
     private const string Pt = "language=pt-BR";
@@ -78,6 +79,9 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
     private DateTime _idsEm;
     private ILookup<(string Tipo, int Id), BaseItem>? _locais;
     private DateTime _locaisEm;
+    private readonly string _arquivo = Path.Combine(caminhos.DataPath, "pobreflix", "pedidos-escondidos.json");
+    private readonly object _travaEscondidos = new();
+    private Dictionary<Guid, HashSet<int>>? _escondidos;
 
     /// <summary>Com endereço e chave, os pedidos são feitos dentro do site; sem a chave, o menu só abre o Seerr.</summary>
     public static bool Aberto => Plugin.Instance?.Configuration is { Ativo: true } c && Endereco(c) is not null && !string.IsNullOrWhiteSpace(c.PedidosChave);
@@ -202,8 +206,95 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
             return new PaginaPedidos([], 0);
         }
 
-        var r = await Chamar(HttpMethod.Get, $"request?take={PorPagina}&skip={pular}&filter=all&sort=added&requestedBy={conta}", null, conta).ConfigureAwait(false);
-        return await Montar(uid, Lista(r, "results"), Num(Obj(r, "pageInfo"), "results"), false).ConfigureAwait(false);
+        /* os que a pessoa tirou do histórico só existem aqui: vem tudo e a página é cortada depois */
+        var fora = Escondidos(uid);
+        var r = await Chamar(HttpMethod.Get, $"request?take=1000&skip=0&filter=all&sort=added&requestedBy={conta}", null, conta).ConfigureAwait(false);
+        var l = Lista(r, "results").Where(p => !fora.Contains(Num(p, "id"))).ToList();
+        return await Montar(uid, l.Skip(pular).Take(PorPagina), l.Count, false).ConfigureAwait(false);
+    }
+
+    /// <summary>Tira do histórico da pessoa um pedido dela que já teve resposta. Nada muda no Seerr nem para os administradores.</summary>
+    public async Task Esconder(Guid uid, int numero)
+    {
+        var conta = await Conta(uid, false).ConfigureAwait(false);
+        var p = await Chamar(HttpMethod.Get, $"request/{numero}", null).ConfigureAwait(false);
+        if (conta is null || Num(Obj(p, "requestedBy"), "id") != conta)
+        {
+            throw new FalhaPedidos(StatusCodes.Status404NotFound, "pedido de outra pessoa");
+        }
+
+        if (await Feito(uid, p, false).ConfigureAwait(false) is { Estado: "espera" })
+        {
+            throw new FalhaPedidos(StatusCodes.Status409Conflict, "o pedido ainda espera resposta");
+        }
+
+        MudarEscondidos(uid, l => l.Add(numero));
+    }
+
+    public Task Mostrar(Guid uid, int numero)
+    {
+        MudarEscondidos(uid, l => l.Remove(numero));
+        return Task.CompletedTask;
+    }
+
+    private HashSet<int> Escondidos(Guid uid)
+    {
+        lock (_travaEscondidos)
+        {
+            return LerEscondidos().TryGetValue(uid, out var l) ? [.. l] : [];
+        }
+    }
+
+    private void MudarEscondidos(Guid uid, Func<HashSet<int>, bool> mudar)
+    {
+        lock (_travaEscondidos)
+        {
+            var todos = LerEscondidos();
+            HashSet<int> l = todos.TryGetValue(uid, out var tem) ? [.. tem] : [];
+            if (!mudar(l))
+            {
+                return;
+            }
+
+            var novos = new Dictionary<Guid, HashSet<int>>(todos) { [uid] = l };
+            if (l.Count == 0)
+            {
+                novos.Remove(uid);
+            }
+
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_arquivo)!);
+                File.WriteAllText(_arquivo + ".novo", JsonSerializer.Serialize(novos));
+                File.Move(_arquivo + ".novo", _arquivo, true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                logger.LogWarning(e, "Pobreflix: não foi possível gravar pedidos-escondidos.json");
+                throw new FalhaPedidos(StatusCodes.Status500InternalServerError, "não gravou", e);
+            }
+
+            _escondidos = novos;
+        }
+    }
+
+    private Dictionary<Guid, HashSet<int>> LerEscondidos()
+    {
+        if (_escondidos is null)
+        {
+            try
+            {
+                _escondidos = File.Exists(_arquivo) ? JsonSerializer.Deserialize<Dictionary<Guid, HashSet<int>>>(File.ReadAllText(_arquivo)) : null;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+            {
+                logger.LogWarning(e, "Pobreflix: pedidos-escondidos.json ilegível");
+            }
+
+            _escondidos ??= [];
+        }
+
+        return _escondidos;
     }
 
     public async Task<PaginaPedidos> Esperando(Guid uid, int pular)
@@ -578,6 +669,13 @@ public class PedidosController(Pedidos pedidos) : ControllerBase
 
     [HttpDelete("{numero:int}")]
     public Task<ActionResult> Cancelar(int numero) => Fazer(uid => pedidos.Cancelar(uid, numero));
+
+    /// <summary>Tira do histórico de quem pediu; o DELETE desfaz.</summary>
+    [HttpPost("{numero:int}/Esconder")]
+    public Task<ActionResult> Esconder(int numero) => Fazer(uid => pedidos.Esconder(uid, numero));
+
+    [HttpDelete("{numero:int}/Esconder")]
+    public Task<ActionResult> Mostrar(int numero) => Fazer(uid => pedidos.Mostrar(uid, numero));
 
     /// <summary>Pedidos esperando resposta, de todas as pessoas. Só administradores, como tudo daqui para baixo.</summary>
     [HttpGet("Esperando")]
