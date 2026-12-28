@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.21.2.0",
+        "changelog": "Ao trocar de menu, a tela do Jellyfin não aparece mais por baixo: o topo fica no lugar e a página só aparece quando está pronta.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.21.2.0.zip",
+        "checksum": "91aaaa672ff1426bbb050df72b3d2313",
+        "timestamp": "2026-12-28T19:34:26Z"
+      },
+      {
         "version": "1.21.1.0",
         "changelog": "Topo com a mesma letra do resto do site e os espaços ajustados entre a lupa e a foto. Conta abre direto no Perfil, sem a Visão geral, e o menu fica fixo enquanto a página rola (no celular, uma faixa presa embaixo do topo).",
         "targetAbi": "12.4.0.0",
