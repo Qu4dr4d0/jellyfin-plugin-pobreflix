@@ -1308,6 +1308,8 @@
     if (!q.topParentId) return null;
     var page = document.querySelector('.mainAnimatedPage:not(.hide)');
     if (!page) return null;
+    /* ainda e a pagina de onde a pessoa saiu: espera a certa, para nao montar duas vezes */
+    if (page.id !== (m[1] === 'movies' ? 'moviesPage' : 'tvshowsPage') && /^(moviesPage|tvshowsPage|indexPage|searchPage)$/.test(page.id)) return null;
     return {
       tipo: m[1] === 'movies' ? 'Movie' : 'Series', rota: m[1], pid: q.topParentId, page: page,
       genero: q.pfgen || '', base: '#/' + m[1] + '?topParentId=' + q.topParentId + '&collectionType=' + (q.collectionType || (m[1] === 'movies' ? 'movies' : 'tvshows'))
@@ -2637,6 +2639,7 @@
     }
     if (ehTv() && CFG.tv) { carregarPlayer(); ligarTv(); return; }
     carregarPlayer();
+    trocou();                                                         // antes de qualquer montagem: e aqui que a troca as vezes aparece primeiro
     montarMenu();
     montarPedidos();
     montarApoio();
@@ -4090,13 +4093,13 @@
      A marca (#pf-abre, posta pelo servidor na pagina) cobre a tela enquanto o Jellyfin carrega e o
      plugin monta tudo por baixo. So sai com a pagina parada e as imagens visiveis ja baixadas; se
      algo demorar demais, sai assim mesmo. */
-  var CORT = { el: null, ini: 0, n: 0, mud: 0, olho: null, volta: 0, saindo: false };
+  var CORT = { el: null, ini: 0, n: 0, mud: 0, olho: null, volta: 0, saindo: false, vez: 0, tela: '' };
   function vigiado(f) {
     return function () {
-      var r = f.apply(this, arguments), el = CORT.el;
-      if (el && r && r.then) {
+      var r = f.apply(this, arguments), vez = CORT.vez;
+      if (CORT.el && r && r.then) {
         CORT.n++;
-        var de = Date.now(), foi = function () { if (CORT.el === el) { CORT.n--; if (Date.now() - de > 30) CORT.mud = Date.now(); } };
+        var de = Date.now(), foi = function () { if (CORT.el && CORT.vez === vez) { CORT.n--; if (Date.now() - de > 30) CORT.mud = Date.now(); } };
         r.then(foi, foi);
       }
       return r;
@@ -4105,24 +4108,30 @@
   montarDestaque = vigiado(montarDestaque); montarTop10 = vigiado(montarTop10); montarSemana = vigiado(montarSemana); montarTemas = vigiado(montarTemas);
   arrumarCartoes = vigiado(arrumarCartoes); preencherBib = vigiado(preencherBib); preencherMeu = vigiado(preencherMeu);
 
-  function cobrir(el) {
+  /* troca: cobre so a troca de menu, com menos espera que a abertura */
+  function cobrir(el, troca) {
     if (CORT.el || !el) return;
-    CORT.el = el; CORT.ini = CORT.mud = Date.now(); CORT.n = 0; CORT.saindo = false;
+    var calma = troca ? 100 : 300, limite = troca ? 4000 : 9000;
+    CORT.el = el; CORT.ini = CORT.mud = Date.now(); CORT.n = 0; CORT.saindo = false; CORT.vez++;
     el.pfViva = true;
     CORT.olho = new MutationObserver(function () { CORT.mud = Date.now(); });
     CORT.olho.observe(document.body, { childList: true, subtree: true });
     CORT.volta = setInterval(function () {
       /* olha antes de chamar as montagens: logo depois da chamada todas ainda contam como em andamento */
       var t = Date.now();
-      if (t - CORT.ini > 9000) { descobrir(); return; }
-      if (!CORT.saindo && !CORT.n && t - CORT.mud > 300 && paginaPronta()) { CORT.saindo = true; imagensVisiveis(2500).then(descobrir); }
+      if (t - CORT.ini > limite) { descobrir(); return; }
+      if (!CORT.saindo && !CORT.n && t - CORT.mud > calma && (troca ? telaPronta() : paginaPronta())) {
+        var vez = CORT.vez;
+        CORT.saindo = true; imagensVisiveis(troca ? 1200 : 2500).then(function () { if (CORT.vez === vez) descobrir(); });
+      }
       try { sincronizar(); } catch (e) { console.warn('[pobreflix] abertura', e); }
-    }, 100);
+    }, troca ? 50 : 100);
   }
   function descobrir() {
     var el = CORT.el;
     if (!el) return;
     clearInterval(CORT.volta); CORT.olho.disconnect(); CORT.el = null;
+    document.documentElement.classList.remove('pf-trocando');
     el.classList.add('fim');
     setTimeout(function () { el.remove(); }, 350);
   }
@@ -4156,6 +4165,53 @@
   }
   cobrir(document.getElementById('pf-abre'));
 
+  /* ---------- troca de menu ----------
+     O Jellyfin mostra a pagina dele assim que troca, antes de a nossa ser montada. Um fundo liso
+     (#pf-troca), por baixo do topo, cobre a tela desde o toque ate a nossa estar pronta. */
+  function telaNossa() {
+    var x = location.hash, m;
+    if (!ultimoUsuario || !tema || ehTv()) return '';
+    if (/^#\/home(\?|$)/.test(x)) return /[?&]tab=1(&|$)/.test(x) ? 'meu' : /[?&]tab=[2-9]/.test(x) ? '' : 'inicial';
+    if ((m = x.match(/^#\/(movies|tv)\?(.*)$/))) {
+      var p = new URLSearchParams(m[2]);
+      return BIB_LIGADO() && p.get('topParentId') && (!p.get('tab') || p.get('tab') === '0') ? 'bib|' + p.get('topParentId') + '|' + (p.get('pfgen') || '') : '';
+    }
+    return rotaPed() ? 'pedidos' : rotaBusca() ? 'busca' : ctRota() ? 'conta' : '';
+  }
+  function telaPronta() {
+    var h = document.documentElement.classList, t = CORT.tela, tem = function (s) { var e = document.querySelector('.mainAnimatedPage:not(.hide) ' + s); return e && e.childElementCount ? e : null; };
+    if (!tema || !tema.sheet) return false;
+    if (t === 'inicial') {
+      var home = tem('.tabContent.is-active .homeSectionsContainer');
+      return !!(home && home.id !== 'pf-meu' && !home.closest('#pf-meu') && home.querySelector('.verticalSection') && (home.querySelector(':scope > #pf-hero') || Date.now() < heroEspera));
+    }
+    if (t === 'meu') return h.contains('pf-meu-on') && !!tem('#pf-meu .pf-bsecoes');
+    if (t.indexOf('bib|') === 0) {
+      var b = tem('> #pf-bib');
+      return h.contains('pf-bib-on') && !!b && 'bib|' + b.getAttribute('data-chave') === t && !!b.querySelector('.pf-bsecoes > .verticalSection, .pf-bvazio');
+    }
+    if (t === 'pedidos') return h.contains('pf-ped-on') && !!document.querySelector('#pf-pedidos > *');
+    if (t === 'busca') return h.contains('pf-busca-on') && !!document.querySelector('#pf-busca > *');
+    if (t === 'conta') { var c = document.querySelector('.page.pf-ct:not(.hide)'); return !!c && (c.id !== 'userProfilePage' || c.hasAttribute('data-pf-ed')); }
+    return true;
+  }
+  var telaAtual = '';
+  function trocou() {
+    var nova = telaNossa(), minha = CORT.el && CORT.el.id === 'pf-troca';
+    if (nova === telaAtual) return;
+    telaAtual = nova;
+    if (CORT.el && !minha) return;                                    // a abertura ja cobre tudo
+    if (!nova) { if (minha) descobrir(); return; }
+    CORT.tela = nova;
+    if (minha) { CORT.vez++; CORT.n = 0; CORT.saindo = false; CORT.ini = CORT.mud = Date.now(); return; }   // trocou de novo antes de abrir
+    var velha = document.getElementById('pf-troca'); if (velha) velha.remove();
+    var c = document.createElement('div');
+    c.id = 'pf-troca'; c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    document.documentElement.classList.add('pf-trocando');
+    cobrir(c, true);
+  }
+
   /* acabou de entrar: a inicial tambem so aparece pronta. O Jellyfin troca de pagina pelo historico,
      sem hashchange, entao a troca e vista na propria chamada */
   function entrou(antes) {
@@ -4169,14 +4225,16 @@
     var orig = history[m];
     history[m] = function () {
       var antes = location.href, r = orig.apply(this, arguments);
-      try { entrou(antes); if (location.href !== antes) verConta(); } catch (e) { console.warn('[pobreflix] entrada', e); }
+      try { entrou(antes); if (location.href !== antes) { trocou(); verConta(); } } catch (e) { console.warn('[pobreflix] entrada', e); }
       return r;
     };
   });
 
+  /* o Jellyfin ja troca de pagina no popstate, que chega antes do hashchange */
+  window.addEventListener('popstate', function () { try { trocou(); } catch (e) { console.warn('[pobreflix] troca', e); } }, true);
   setInterval(function () { if (!document.hidden) sincronizar(); }, 500);
   window.addEventListener('hashchange', function (e) {
-    entrou(e.oldURL);
+    entrou(e.oldURL); trocou();
     if (/#\/video/.test(e.oldURL || '')) setTimeout(reverContinuar, 1500);
     var box = document.getElementById('pf-mob'); if (box) box.classList.remove('open');
     fecharPrevia(true);

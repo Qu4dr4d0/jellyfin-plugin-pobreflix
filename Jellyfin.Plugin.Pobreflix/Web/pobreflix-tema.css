@@ -672,6 +672,13 @@ header.MuiAppBar-root .pf-ped .pf-fora { width: 14px; height: 14px; margin-left:
 #pf-mob .pf-menu .pf-mped .pf-fora { width: 14px; height: 14px; margin-left: 6px; opacity: .7; }
 
 /* ===== Paginas Filmes e Series (estilo Netflix): titulo + Generos, destaque, fileiras ===== */
+/* troca de menu: cobre a pagina, por baixo do topo, ate a nossa estar pronta */
+#pf-troca { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1090; background: #141414; transition: opacity .2s; }
+#pf-troca.fim { opacity: 0; pointer-events: none; }
+#pf-troca::after { content: ""; position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: 32px; height: 32px; margin: -16px 0 0 -16px; border: 3px solid rgba(255,255,255,.18); border-top-color: #e50914; border-radius: 50%; opacity: 0; animation: pf-girando .9s linear infinite, pf-girando-surge .3s .8s forwards; }
+html.pf-trocando header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root { display: none !important; }
+/* a barra de letras e o circulo de espera do Jellyfin ficam numa camada acima da cobertura */
+html.pf-trocando .mainAnimatedPage, html.pf-trocando .mainAnimatedPage *, html.pf-trocando :is(.docspinner, .mdl-spinner) { visibility: hidden !important; }
 html:not(.pf-bib-on) #pf-bib { display: none !important; }
 html.pf-bib-on .pf-bib-pg > :not(#pf-bib) { display: none !important; }
 #pf-bib { padding: 0 0 48px; }
