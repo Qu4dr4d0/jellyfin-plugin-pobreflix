@@ -120,6 +120,15 @@
           <input is="emby-input" type="url" id="PedidosUrl" label="Endereço dos Pedidos (Seerr/Jellyseerr)">
           <div class="fieldDescription">Exemplo: https://pedidos.exemplo.com. Mostra o botão Pedidos no menu. Deixe vazio para esconder.</div>
         </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="password" id="PedidosChave" autocomplete="new-password" spellcheck="false" label="Chave de API do Seerr">
+          <div class="fieldDescription">Com ela, os pedidos são feitos aqui dentro, sem outro login. No Seerr, fica em Configurações, Geral, Chave de API. Sem ela, o botão só abre o Seerr em outra aba.</div>
+        </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="url" id="PedidosLocal" label="Endereço do Seerr na rede de casa (opcional)">
+          <div class="fieldDescription">Exemplo: http://192.168.0.10:5055. Com ele, os pedidos funcionam mesmo se a internet cair. Vazio usa o endereço de cima.</div>
+          <div class="fieldDescription" id="pfmSituacao" role="status" style="font-weight:600"></div>
+        </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Top10"><span>Fileiras do Top 10</span></label>
           <div class="fieldDescription checkboxFieldDescription">Os mais vistos somando todos os usuários. Ninguém vê quem assistiu a quê.</div>
@@ -181,7 +190,7 @@
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
       var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'PortuguesPrimeiro', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
-      var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PastasPorUltimo', 'ApoioPix', 'ApoioNome', 'ApoioCidade'];
+      var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PedidosChave', 'PedidosLocal', 'PastasPorUltimo', 'ApoioPix', 'ApoioNome', 'ApoioCidade'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
 
@@ -364,6 +373,12 @@
         el(id).addEventListener('input', function () { clearTimeout(apoioEspera); apoioEspera = setTimeout(mostrarApoio, 500); });
       });
 
+      function verPedidos(c) {
+        el('pfmSituacao').textContent = '';
+        if (!c.PedidosChave) return;
+        ApiClient.getJSON(ApiClient.getUrl('Pobreflix/Pedidos/Situacao')).then(function (s) { el('pfmSituacao').textContent = s.Texto; }).catch(function (e) { console.warn('[pobreflix] pedidos', e); });
+      }
+
       function enviarImagens() {
         return Promise.all(Object.keys(novas).map(function (tipo) {
           var url = ApiClient.getUrl('Pobreflix/Marca/' + tipo);
@@ -378,7 +393,7 @@
         Promise.all([ApiClient.getPluginConfiguration(ID).then(function (c) {
           CAIXAS.forEach(function (k) { el(k).checked = !!c[k]; });
           TEXTOS.forEach(function (k) { el(k).value = c[k] || ''; });
-          mostrarFotos(); mostrarApoio();
+          mostrarFotos(); mostrarApoio(); verPedidos(c);
         }), carregarMarca()]).then(mostrarNome).catch(function (e) { console.warn('[pobreflix] opcoes', e); }).then(function () { Dashboard.hideLoadingMsg(); });
       });
       el('PobreflixForm').addEventListener('submit', function (e) {
@@ -390,7 +405,7 @@
         }).then(function () { return ApiClient.getPluginConfiguration(ID); }).then(function (c) {
           CAIXAS.forEach(function (k) { c[k] = el(k).checked; });
           TEXTOS.forEach(function (k) { c[k] = el(k).value.trim(); });
-          return ApiClient.updatePluginConfiguration(ID, c);
+          return ApiClient.updatePluginConfiguration(ID, c).then(function (r) { verPedidos(c); return r; });
         }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); return carregarMarca(); }).catch(function (er) {
           console.warn('[pobreflix] salvar', er);
           Dashboard.hideLoadingMsg();
