@@ -39,7 +39,7 @@
 
   var CSS = [
     /* esconde os controles originais, que continuam existindo e recebendo os cliques */
-    'html.pf-pl-on #videoOsdPage .videoOsdBottom,html.pf-pl-on #videoOsdPage .upNextContainer,html.pf-pl-on .skinHeader,html.pf-pl-on .videoOsd-appBar,html.pf-pl-on .skip-button-container,html.pf-pl-on #pf-mob,html.pf-pl-on #pf-op{visibility:hidden!important;pointer-events:none!important}',
+    'html.pf-pl-on #videoOsdPage .videoOsdBottom,html.pf-pl-on #videoOsdPage .upNextContainer,html.pf-pl-on .skinHeader,html.pf-pl-on .videoOsd-appBar,html.pf-pl-on .skip-button-container,html.pf-pl-on #pf-mob{visibility:hidden!important;pointer-events:none!important}',
     'html.pf-pl-on .videoSubtitles{transition:transform .2s}html.pf-pl-ctl .videoSubtitles{transform:translateY(-7.5rem)}',
     'html.pf-pl-on .htmlvideoplayer::-webkit-media-text-track-container{transition:transform .2s}html.pf-pl-ctl .htmlvideoplayer::-webkit-media-text-track-container{transform:translateY(-15%)}',
     '@media(max-height:430px){html.pf-pl-ctl .videoSubtitles{transform:translateY(-5rem)}html.pf-pl-ctl .htmlvideoplayer::-webkit-media-text-track-container{transform:translateY(-7%)}}',

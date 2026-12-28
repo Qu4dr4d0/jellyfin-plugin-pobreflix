@@ -333,7 +333,6 @@
         }).join('') + (PEDIDOS ? '<a role="menuitem" class="pf-mped" href="' + esc(PEDIDOS) + '"' + (PEDIR ? '>Pedidos' : ' target="_blank" rel="noopener">Pedidos' + ICO_FORA) + '</a>' : '') + '</div></div>';
       box.querySelector('.pf-mais').onclick = function (e) {
         e.stopPropagation();
-        var po = document.getElementById('pf-op'); if (po) po.classList.remove('open');
         var aberto = box.classList.toggle('open');
         this.setAttribute('aria-expanded', aberto);
       };
@@ -380,10 +379,10 @@
   }
   window.addEventListener('resize', caberNoTopo);
 
-  /* ---------- celular: botao de opcoes (Transmitir e Grupos) ---------- */
+  /* ---------- Grupos e Transmitir: ficam no menu do usuario (ver itensDoTopo) ---------- */
   var OPCOES = [
-    { nome: 'Transmitir', alvo: /transmitir|cast/i },
-    { nome: 'Grupos', alvo: /sincronizad|syncplay/i }
+    { nome: 'Grupos', classe: 'pf-ogr', ico: 'grupos', alvo: /sincronizad|syncplay/i },
+    { nome: 'Transmitir', classe: 'pf-otr', ico: 'transmitir', alvo: /transmitir|cast/i }
   ];
 
   function botaoOriginal(re) {
@@ -391,52 +390,9 @@
       .filter(function (b) { return re.test(b.getAttribute('aria-label') || ''); })[0];
   }
 
-  function montarOpcoes() {
-    var tb = document.querySelector('header.MuiAppBar-root .MuiToolbar-root');
-    if (!tb || tb.querySelector(':scope > #pf-op')) return;
-    var busca = [].slice.call(tb.querySelectorAll(':scope > div.MuiBox-root'))
-      .filter(function (d) { return d.querySelector('a[href*="search"]'); })[0];
-    if (!busca) return;
-    var itens = OPCOES.map(function (o) {
-      var b = botaoOriginal(o.alvo);
-      return b ? { nome: o.nome, alvo: o.alvo, svg: (b.querySelector('svg') || {}).outerHTML || '' } : null;
-    }).filter(Boolean);
-    if (!itens.length) return;
-    var op = document.createElement('div');
-    op.id = 'pf-op';
-    op.innerHTML = '<button type="button" class="pf-opbt" aria-label="Opções" aria-haspopup="true">' +
-      '<svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>' +
-      '<div class="pf-opmenu" role="menu">' + itens.map(function (it, i) {
-        return '<button type="button" role="menuitem" data-i="' + i + '">' + it.svg + '<span>' + esc(it.nome) + '</span></button>';
-      }).join('') + '</div>';
-    op.querySelector('.pf-opbt').onclick = function (e) {
-      e.stopPropagation();
-      var m = document.getElementById('pf-mob'); if (m) m.classList.remove('open');
-      op.classList.toggle('open');
-    };
-    op.querySelector('.pf-opmenu').onclick = function (e) {
-      var item = e.target.closest('button[data-i]');
-      if (!item) return;
-      e.stopPropagation();
-      op.classList.remove('open');
-      var orig = botaoOriginal(itens[+item.getAttribute('data-i')].alvo);
-      if (!orig) return;
-      /* o botao original esta escondido: coloca-o invisivel sobre o nosso para o menu dele abrir no lugar certo */
-      var r = op.getBoundingClientRect();
-      ['display:inline-flex', 'visibility:hidden', 'position:fixed', 'top:' + r.top + 'px', 'left:' + r.left + 'px',
-        'width:' + r.width + 'px', 'height:' + r.height + 'px'].forEach(function (p) {
-        var kv = p.split(':'); orig.style.setProperty(kv[0], kv[1], 'important');
-      });
-      orig.click();
-    };
-    tb.insertBefore(op, busca);
-  }
-
   document.addEventListener('click', function (e) {
     var box = document.getElementById('pf-mob');
     if (box && !box.contains(e.target)) box.classList.remove('open');
-    var op = document.getElementById('pf-op');
-    if (op && !op.contains(e.target)) op.classList.remove('open');
   });
 
   /* ---------- tela de login no estilo Netflix ----------
@@ -808,7 +764,7 @@
     var limpo = function (s) { return String(s).replace(/-/g, '').toLowerCase(); };
     var de = (/[?&]userId=([^&]+)/i.exec(location.hash) || [])[1] || '', bloco = p.querySelector('.pf-ed');
     if (limpo(de) !== limpo(uid)) { if (bloco) bloco.remove(); p.setAttribute('data-pf-ed', 'outro'); return; }
-    if (PERFIL.uid !== uid) PERFIL = { uid: uid, em: 0, u: null };
+    if (PERFIL.uid !== uid) PERFIL = { uid: uid, em: 0, u: null, abrirSenha: PERFIL.abrirSenha };
     if (!PERFIL.u) {
       if (Date.now() - PERFIL.em < 5000) return;
       PERFIL.em = Date.now();
@@ -820,6 +776,8 @@
       bloco = criarPerfil(p, PERFIL.u);
       /* quando a pagina reaparece, o pedido ao servidor garante que "tem senha" e as permissoes estao em dia */
       dentro.appendChild(bloco);
+      if (PERFIL.abrirSenha && bloco.querySelector('.senha')) bloco.querySelector('.senha').click();
+      PERFIL.abrirSenha = false;
     }
     p.setAttribute('data-pf-ed', 'meu');
     /* a mesma imagem que o Jellyfin mostra, ou a que acabou de ser escolhida */
@@ -1157,8 +1115,135 @@
     stk.appendChild(d);
   }
 
-  /* itens nossos no menu do usuario, logo depois de Perfil */
-  function itemMenu(classe, icone, texto, endereco, fazer) {
+  /* ---------- Conta: as paginas de configuracao com menu lateral e cartoes ----------
+     Os campos continuam sendo os do Jellyfin, e e ele quem salva; aqui entram o menu, os titulos e a
+     pagina "Visao geral", no lugar da lista de links. Quando o administrador abre as de outra pessoa,
+     e na TV, ficam as do Jellyfin. */
+  function icoCt(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var CT_VOLTA = icoCt('<path d="M20.5 12h-17M10 5.5 3.5 12l6.5 6.5"/>'), CT_IR = '<svg class="ir" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 2 11.5 8l-6 6"/></svg>';
+  var CT_ICO = {
+    foto: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.8 9.2v.6M15.2 9.2v.6M7.8 14.2a5 5 0 0 0 8.4 0"/>',
+    senha: '<rect x="4" y="10.5" width="16" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.8v2"/>',
+    acesso: '<circle cx="9.2" cy="7" r="4.2"/><path d="M1.6 21.2v-1.4a5 5 0 0 1 5-5h5.2a5 5 0 0 1 5 5v1.4zM19.4 5.4v6.4M16.2 8.6h6.4"/>',
+    painel: '<rect x="3" y="3" width="7.5" height="9.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1"/>',
+    dados: '<path d="M3.5 20.5l1.1-5.2L16.2 3.7a2 2 0 0 1 2.8 0l1.3 1.3a2 2 0 0 1 0 2.8L8.7 19.4zM13.9 6l4.1 4.1"/>',
+    app: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.8h3"/>',
+    grupos: '<circle cx="8.6" cy="8" r="3.6"/><path d="M1.8 20v-1.2a4.6 4.6 0 0 1 4.6-4.6h4.4a4.6 4.6 0 0 1 4.6 4.6V20zM15.2 4.7a3.6 3.6 0 0 1 0 6.6M18.2 14.7a4.6 4.6 0 0 1 4 4.5V20h-3.4"/>',
+    transmitir: '<path d="M2.5 8.5V6a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H14M2.5 12.2a7.8 7.8 0 0 1 7.8 7.8M2.5 16.2A3.8 3.8 0 0 1 6.3 20M2.6 19.9h.01"/>'
+  };
+  /* r: endereco; s: o que so existe naquela pagina */
+  var CT = [
+    { r: 'mypreferencesmenu', s: '#myPreferencesMenuPage', n: 'Visão geral', i: '<path d="M3 10.5 12 3l9 7.5V21h-6.2v-6.5H9.2V21H3z"/>' },
+    { r: 'userprofile', s: '#userProfilePage', n: 'Perfil', d: 'Nome, foto e senha', i: '<circle cx="12" cy="7.5" r="4.5"/><path d="M4 21v-1a5.5 5.5 0 0 1 5.5-5.5h5A5.5 5.5 0 0 1 20 20v1z"/>' },
+    { r: 'mypreferencesplayback', s: '#languagePreferencesPage', n: 'Reprodução', d: 'Idioma do áudio, qualidade do vídeo e próximo episódio', i: '<circle cx="12" cy="12" r="9.5"/><path d="M10 8.2v7.6l6-3.8z"/>' },
+    { r: 'mypreferencessubtitles', s: '.subtitlesettings', n: 'Legendas', d: 'Idioma, tamanho e aparência', i: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M6 12h3.5M12.5 12H18M6 15.5h6M15 15.5h3"/>' },
+    { r: 'mypreferencesdisplay', s: '#displayPreferencesPage', n: 'Exibição', d: 'Idioma do site, datas e bibliotecas', i: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>' },
+    { r: 'mypreferenceshome', s: '.homeScreenSettingsContainer', n: 'Tela inicial', d: 'Fileiras e ordem das bibliotecas', i: '<rect x="3" y="4" width="18" height="6.5" rx="1.5"/><path d="M3 14.5h18M3 19h18"/>' },
+    { r: 'mypreferencescontrols', s: '#controlsPreferencesPage', n: 'Controles', d: 'Usar um controle de videogame', i: '<path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.4 2.4 0 0 1-4.3.9L15.300 15H8.700l-1.600 2.300a2.400 2.400 0 0 1-4.300-.9L2.100 13A5 5 0 0 1 7 7zM7.500 9.500v3M6 11h3M15.500 10.200h.01M17.500 12h.01"/>' },
+    { r: 'quickconnect', s: '#quickConnectPreferencesPage', n: 'Conexão rápida', d: 'Entrar em outro aparelho com um código', i: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12.800 7.500 10 12h4l-2.800 4.500"/>' }
+  ];
+  var ctRapida = null;
+  function ctLink(r) { return '#/' + r + '?userId=' + encodeURIComponent(ultimoUsuario); }
+  function ctRota() {
+    var m = /^#\/(\w+)/.exec(location.hash), it = m && CT.filter(function (x) { return x.r === m[1].toLowerCase(); })[0];
+    if (!it || !ultimoUsuario || ehTv()) return null;
+    var limpo = function (s) { return String(s).replace(/-/g, '').toLowerCase(); }, de = (/[?&]userId=([^&]+)/i.exec(location.hash) || [])[1];
+    return !de || limpo(de) === limpo(ultimoUsuario) ? it : null;
+  }
+  function ctLinha(o) {
+    var t = o.h ? 'a' : 'button';
+    return '<' + t + (o.h ? ' href="' + esc(o.h) + '"' : ' type="button"') + ' class="pf-ct-l' + (o.c ? ' ' + o.c : '') + '"' + (o.a ? ' data-a="' + o.a + '"' : '') + '>' + (o.i ? icoCt(o.i) : '') +
+      '<span class="tx"><b>' + esc(o.n) + '</b>' + (o.d ? '<small>' + esc(o.d) + '</small>' : '') + '</span>' + (o.x || '') + CT_IR + '</' + t + '>';
+  }
+  function montarConta() {
+    var it = ctRota(), h = document.documentElement;
+    h.classList.toggle('pf-conta', !!it);
+    if (!it) return;
+    if (ctRapida === null) {
+      ctRapida = false;
+      window.ApiClient.getJSON(window.ApiClient.getUrl('QuickConnect/Enabled')).then(function (r) { ctRapida = r === true; h.classList.toggle('pf-ct-rapida', ctRapida); }).catch(function () { /* sem conexao rapida */ });
+    }
+    var pg = [].filter.call(document.querySelectorAll('.page:not(.hide)'), function (p) { return p.matches(it.s) || p.querySelector(it.s); })[0];
+    if (!pg) return;
+    if (!pg.classList.contains('pf-ct')) {
+      var nav = document.createElement('nav'), geral = it === CT[0];
+      nav.className = 'pf-ct-nav'; nav.setAttribute('aria-label', 'Conta');
+      nav.innerHTML = '<a class="volta" href="#/home">' + CT_VOLTA + '<span>Voltar ao ' + esc(CFG.nome) + '</span></a>' + (geral ? '' : '<a class="volta cel" href="' + ctLink(CT[0].r) + '">' + CT_VOLTA + '<span>Conta</span></a>') +
+        '<div class="its">' + CT.map(function (x) { return '<a href="' + ctLink(x.r) + '" class="' + (x === it ? 'on' : '') + (x.r === 'quickconnect' ? ' rap' : '') + '"' + (x === it ? ' aria-current="page"' : '') + '>' + icoCt(x.i) + '<span>' + x.n + '</span></a>'; }).join('') + '</div>';
+      var t = document.createElement('h1');
+      t.className = 'pf-ct-t'; t.textContent = geral ? 'Conta' : it.n;
+      pg.appendChild(nav); pg.appendChild(t);
+      if (geral) pg.appendChild(criarGeral(pg));
+      pg.classList.add('pf-ct'); pg.classList.toggle('pf-ct-geral', geral);
+    }
+    if (it === CT[0]) atualizarGeral(pg); else arrumarTextos(pg, it);
+  }
+  /* o formulario do Jellyfin chega depois da pagina, e alguns nomes dele sao traducoes ao pe da letra */
+  var CT_NOMES = { 'Ainda procurando prompt': 'Perguntar se ainda estou assistindo', 'Ações de Segmento de Mídia': 'Partes que podem ser puladas', 'Abertura Segmentos': 'Abertura', 'Prévia Segmentos': 'Prévia do próximo episódio', 'Resumo Segmentos': 'Resumo do episódio anterior',
+    'Comercial Segmentos': 'Comerciais', 'Créditos Segmentos': 'Créditos finais', 'Intensidade do texto': 'Espessura do texto', 'Configurações de Áudio': 'Áudio', 'Qualidade do Vídeo': 'Qualidade do vídeo', 'Aparência da Legenda': 'Aparência da legenda' };
+  function arrumarTextos(pg, it) {
+    pg.querySelectorAll('form :is(h2, h3, .selectLabel):not([data-pf-n])').forEach(function (e) {
+      var t = e.textContent.trim();
+      if (!t || e.children.length) return;
+      e.setAttribute('data-pf-n', '');
+      if (CT_NOMES[t]) e.textContent = CT_NOMES[t];
+      /* a primeira parte com o mesmo nome da pagina: o titulo ja diz */
+      if (e.tagName === 'H2' && (t === it.n || t === 'Início' && it.r === 'mypreferenceshome') && e.parentElement.matches('form > .verticalSection:first-child')) e.parentElement.classList.add('pf-ct-igual');
+    });
+  }
+  function criarGeral(pg) {
+    var b = document.createElement('div');
+    b.className = 'pf-ct-g';
+    b.innerHTML = '<h2>Seu perfil</h2><div class="cx"><div class="eu"><span class="ft"></span><span class="tx"><b></b><small></small></span></div>' + ctLinha({ n: 'Editar perfil', h: ctLink('userprofile') }) + '</div>' +
+      '<h2>Atalhos</h2><div class="cx">' + ctLinha({ n: 'Trocar foto', i: CT_ICO.foto, a: 'foto', c: 'foto' }) + ctLinha({ n: 'Trocar senha', i: CT_ICO.senha, a: 'senha', c: 'senha' }) +
+      CT.slice(2).map(function (x) { return ctLinha({ n: x.n, d: x.d, i: x.i, h: ctLink(x.r), c: x.r === 'quickconnect' ? 'rap' : '' }); }).join('') + '</div>' +
+      '<div class="adm" hidden><h2>Administração</h2><div class="cx">' + ctLinha({ n: 'Pedidos de acesso', d: 'Aprovar contas novas', i: CT_ICO.acesso, h: '#/configurationpage?name=PobreflixAcesso', x: '<em></em>' }) +
+      ctLinha({ n: 'Painel', d: 'Bibliotecas, usuários e plugins', i: CT_ICO.painel, h: '#/dashboard' }) + ctLinha({ n: 'Gerenciador de metadados', d: 'Capas, títulos e descrições', i: CT_ICO.dados, h: '#/metadata' }) + '</div></div>' +
+      '<div class="cx fim">' + ctLinha({ n: 'Sair', a: 'sair' }) + '</div>';
+    /* no aplicativo do celular ha linhas a mais (ajustes do aplicativo, trocar de servidor): continuam aqui */
+    var conhecidas = /^#\/(mypreferences\w+|userprofile|quickconnect|dashboard|metadata)\b/i, extras = [].filter.call(pg.querySelectorAll('.readOnlyContent .emby-button'), function (a) {
+      return !a.closest('.hide') && !a.classList.contains('btnLogout') && !conhecidas.test(a.getAttribute('href') || '');
+    });
+    if (extras.length) {
+      var ap = document.createElement('div');
+      ap.innerHTML = '<h2>Aplicativo</h2><div class="cx">' + extras.map(function (a) { return ctLinha({ n: a.textContent.trim(), i: CT_ICO.app, a: 'extra' }); }).join('') + '</div>';
+      [].forEach.call(ap.querySelectorAll('button'), function (x, n) { x.onclick = function () { extras[n].click(); }; });
+      b.insertBefore(ap, b.querySelector('.adm'));
+    }
+    b.addEventListener('click', function (e) {
+      var x = e.target.closest('[data-a]'), a = x && x.getAttribute('data-a');
+      if (a === 'foto') { if (CFG.foto && FOTO.dados) abrirFotos(false); else location.hash = ctLink('userprofile'); }
+      else if (a === 'senha') { PERFIL.abrirSenha = true; location.hash = ctLink('userprofile'); }
+      else if (a === 'sair') { var s = pg.querySelector('.btnLogout'); if (s) s.click(); }
+    });
+    window.ApiClient.getCurrentUser().then(function (u) {
+      b.querySelector('.eu b').textContent = u.Name;
+      b.querySelector('.eu small').textContent = u.Policy && u.Policy.IsAdministrator ? 'Administrador' : 'Conta pessoal';
+      b.querySelector('.adm').hidden = !(u.Policy && u.Policy.IsAdministrator);
+      b.pfFoto = u.PrimaryImageTag ? window.ApiClient.getUserImageUrl(u.Id, { type: 'Primary', tag: u.PrimaryImageTag, height: 160 }) : '';
+      b.pfMuda = podeMudar(u);
+      atualizarGeral(pg);
+    }).catch(function (e) { console.warn('[pobreflix] conta', e); });
+    return b;
+  }
+  function atualizarGeral(pg) {
+    var b = pg.querySelector('.pf-ct-g');
+    if (!b) return;
+    var f = b.querySelector('.ft'), u = FOTO.nova ? urlFoto(FOTO.nova) : b.pfFoto || (FOTO.dados && FOTO.dados.Atual ? urlFoto(FOTO.dados.Atual) : '');
+    if (f.getAttribute('data-f') !== u) { f.setAttribute('data-f', u); f.style.backgroundImage = u ? 'url("' + u + '")' : ''; }
+    b.querySelector('.foto').hidden = !(CFG.foto ? FOTO.dados && FOTO.dados.Pode : b.pfMuda);
+    b.querySelector('.senha').hidden = !b.pfMuda;
+    var n = b.querySelector('.adm em'), t = acessoN ? String(acessoN) : '';
+    if (n.textContent !== t) n.textContent = t;
+  }
+  /* a pagina do Jellyfin nao pode aparecer antes da nossa */
+  window.addEventListener('hashchange', function () {
+    document.documentElement.classList.toggle('pf-conta', !!ctRota());
+    if (ctRota()) [0, 30, 80, 150, 250, 400].forEach(function (ms) { setTimeout(montarConta, ms); });
+  });
+
+  /* itens nossos no menu do usuario, logo depois de Perfil (ou do item dado) */
+  function itemMenu(classe, icone, texto, endereco, fazer, depois) {
     var m = document.querySelector('#app-user-menu ul[role="menu"]');
     if (!m) return null;
     var it = m.querySelector('.' + classe);
@@ -1175,12 +1260,48 @@
       if (f) f.click();
       if (fazer) fazer();
     };
-    igual.after(it);
+    (depois || igual).after(it);
     return it;
+  }
+  /* Grupos e Transmitir: os botoes do topo ficam escondidos e abrem daqui */
+  function itensDoTopo() {
+    var m = document.querySelector('#app-user-menu ul[role="menu"]'), aj = m && m.querySelector('[data-testid="SettingsIcon"]');
+    if (!aj) return;
+    aj = aj.closest('[role="menuitem"]');
+    var tx = aj.querySelector('.MuiListItemText-primary');
+    if (tx && tx.textContent !== 'Conta') tx.textContent = 'Conta';
+    OPCOES.slice().reverse().forEach(function (o) {
+      var orig = botaoOriginal(o.alvo), it = m.querySelector('.' + o.classe);
+      if (!orig) { if (it) it.remove(); return; }
+      it = itemMenu(o.classe, CT_ICO[o.ico], o.nome, '', function () { setTimeout(function () { abrirDoTopo(o.alvo); }, 260); }, aj);
+      if (!it) return;
+      /* em grupo, ou transmitindo para outro aparelho */
+      var t = orig.querySelector('.MuiBadge-dot:not(.MuiBadge-invisible), [data-testid="CastConnectedIcon"]') ? 'Ligado' : '';
+      if (it.lastChild.textContent !== t) it.lastChild.textContent = t;
+    });
+  }
+  /* o menu do Jellyfin abre junto ao botao dele: antes de clicar, poe o botao, invisivel, sobre a foto do usuario */
+  function abrirDoTopo(alvo) {
+    var orig = botaoOriginal(alvo), av = document.querySelector('header.MuiAppBar-root [aria-controls="app-user-menu"]');
+    if (!orig || !av) return;
+    var r = av.getBoundingClientRect(), p = { display: 'inline-flex', visibility: 'hidden', position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px' };
+    Object.keys(p).forEach(function (k) { orig.style.setProperty(k, p[k], 'important'); });
+    orig.click();
+    /* "Nao ha destinos de cast disponiveis", dito de um jeito que se entende */
+    [30, 150, 400, 1000].forEach(function (ms) {
+      setTimeout(function () {
+        document.querySelectorAll('#app-remote-play-menu .MuiListItemText-primary, #app-remote-play-menu li').forEach(function (e) {
+          var t = e.firstChild;
+          if (t && t.nodeType === 3 && /destinos de cast/i.test(t.nodeValue)) t.nodeValue = 'Nenhum aparelho encontrado';
+        });
+      }, ms);
+    });
+    setTimeout(function () { Object.keys(p).forEach(function (k) { orig.style.removeProperty(k); }); }, 600);
   }
   function marcarMenu() {
     if (CFG.foto && FOTO.dados && FOTO.dados.Pode) itemMenu('pf-fom', '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.8 9.2v.6M15.2 9.2v.6M7.8 14.2a5 5 0 0 0 8.4 0"/>', 'Trocar foto', '', function () { setTimeout(function () { abrirFotos(false); }, 260); });
     marcarAcesso();
+    itensDoTopo();
   }
   /* poe os itens assim que o menu abre, sem ele aparecer e crescer depois */
   document.addEventListener('click', function (e) {
@@ -2547,7 +2668,7 @@
       ultimoUsuario = uid;
       acessoN = 0; acessoEm = 0; acessoAdmin = null;
       bibliotecas = null; escolha = null; heroEspera = 0; DISP = {}; top10 = null; semana = null; perfil = null; recBusca = null; genBusca = null; sagasProm = null;
-      ['pf-mob', 'pf-op', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas', 'pf-app'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
+      ['pf-mob', 'pf-hero', 'pf-top10', 'pf-top10-s', 'pf-semana', 'pf-temas', 'pf-app'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     }
     var admin = !!uid;
     if (admin) marcarForaDoAr().catch(function (e) { console.warn('[pobreflix] fora do ar', e); });
@@ -2561,7 +2682,7 @@
       if (tema) { tema.remove(); tema = null; }
       var h = document.getElementById('pf-hero'); if (h) h.remove();
       var mb = document.getElementById('pf-mob'); if (mb) mb.remove();
-      var po = document.getElementById('pf-op'); if (po) po.remove();
+      document.documentElement.classList.remove('pf-conta'); ctRapida = null;
       if (window.PFTV && window.PFTV.sincronizar) window.PFTV.sincronizar();
       escolha = null; bibliotecas = null; FOTO.uid = null; fecharFotos('navegou'); fecharApoio('navegou');
       return;
@@ -2572,8 +2693,7 @@
     montarPedidos();
     montarApoio();
     caberNoTopo();
-    montarOpcoes();
-    try { montarPerfil(); } catch (e) { console.warn('[pobreflix] perfil', e); }
+    try { montarPerfil(); montarConta(); } catch (e) { console.warn('[pobreflix] perfil e conta', e); }
     try { verFoto(); marcarMenu(); verAcesso(); } catch (e) { console.warn('[pobreflix] foto e pedidos de acesso', e); }
     try { montarBib(); } catch (e) { console.warn('[pobreflix] biblioteca', e); }
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
@@ -4018,8 +4138,97 @@
     if (e.key === 'Escape' && document.getElementById('pf-painel') && !document.querySelector('.dialogContainer .dialog')) { e.stopPropagation(); fecharPainel(); }
   }, true);
 
+  /* ---------- abertura ----------
+     A marca (#pf-abre, posta pelo servidor na pagina) cobre a tela enquanto o Jellyfin carrega e o
+     plugin monta tudo por baixo. So sai com a pagina parada e as imagens visiveis ja baixadas; se
+     algo demorar demais, sai assim mesmo. */
+  var CORT = { el: null, ini: 0, n: 0, mud: 0, olho: null, volta: 0, saindo: false };
+  function vigiado(f) {
+    return function () {
+      var r = f.apply(this, arguments), el = CORT.el;
+      if (el && r && r.then) {
+        CORT.n++;
+        var de = Date.now(), foi = function () { if (CORT.el === el) { CORT.n--; if (Date.now() - de > 30) CORT.mud = Date.now(); } };
+        r.then(foi, foi);
+      }
+      return r;
+    };
+  }
+  montarDestaque = vigiado(montarDestaque); montarTop10 = vigiado(montarTop10); montarSemana = vigiado(montarSemana); montarTemas = vigiado(montarTemas);
+  arrumarCartoes = vigiado(arrumarCartoes); preencherBib = vigiado(preencherBib); preencherMeu = vigiado(preencherMeu);
+
+  function cobrir(el) {
+    if (CORT.el || !el) return;
+    CORT.el = el; CORT.ini = CORT.mud = Date.now(); CORT.n = 0; CORT.saindo = false;
+    el.pfViva = true;
+    CORT.olho = new MutationObserver(function () { CORT.mud = Date.now(); });
+    CORT.olho.observe(document.body, { childList: true, subtree: true });
+    CORT.volta = setInterval(function () {
+      /* olha antes de chamar as montagens: logo depois da chamada todas ainda contam como em andamento */
+      var t = Date.now();
+      if (t - CORT.ini > 9000) { descobrir(); return; }
+      if (!CORT.saindo && !CORT.n && t - CORT.mud > 300 && paginaPronta()) { CORT.saindo = true; imagensVisiveis(2500).then(descobrir); }
+      try { sincronizar(); } catch (e) { console.warn('[pobreflix] abertura', e); }
+    }, 100);
+  }
+  function descobrir() {
+    var el = CORT.el;
+    if (!el) return;
+    clearInterval(CORT.volta); CORT.olho.disconnect(); CORT.el = null;
+    el.classList.add('fim');
+    setTimeout(function () { el.remove(); }, 350);
+  }
+  function paginaPronta() {
+    var pg = document.querySelector('.page:not(.hide)');
+    if (!ultimoUsuario) return !!(CFG.login && document.querySelector('#loginPage:not(.hide)') ? document.querySelector('.pf-lg .pf-lg-topo') : pg);
+    if (!tema || !tema.sheet) return false;
+    if (ehTv() && CFG.tv) return !!(document.documentElement.classList.contains('pf-tv-on') ? document.querySelector('#tv .pag') : window.PFTV && window.PFTV.sincronizar && pg);
+    if (document.querySelector('.mdlSpinnerActive')) return false;
+    if (/^#\/home(\?|$)/.test(location.hash) && !/[?&]tab=[1-9]/.test(location.hash)) {
+      var home = document.querySelector('.homeSectionsContainer');
+      return !!(home && home.querySelector('.verticalSection') && (home.querySelector(':scope > #pf-hero') || Date.now() < heroEspera));
+    }
+    return !!pg;
+  }
+  /* espera as imagens que a pessoa vai ver primeiro, no maximo o tempo dado */
+  function imagensVisiveis(max) {
+    var urls = {}, alt = window.innerHeight, larg = window.innerWidth;
+    var dentro = function (e) { var r = e.getBoundingClientRect(); return r.width && r.top < alt && r.bottom > 0 && r.left < larg && r.right > 0; };
+    document.querySelectorAll('#pf-hero, #pf-hero-bib').forEach(function (h) { var u = /url\("(.*?)"\)/.exec(h.style.getPropertyValue('--pf-img')); if (u) urls[u[1]] = 1; });
+    document.querySelectorAll('.cardImageContainer, .pf-blimg').forEach(function (c) {
+      if (!dentro(c)) return;
+      var u = c.getAttribute('data-pf-bg') || (/url\("(.*?)"\)/.exec(c.style.backgroundImage) || [])[1];
+      if (u) urls[u] = 1;
+    });
+    document.querySelectorAll('#pf-hero img, #pf-hero-bib img, .card img, header img, .pf-lg-topo img').forEach(function (i) { if (i.src && !i.complete && dentro(i)) urls[i.src] = 1; });
+    var todas = Promise.all(Object.keys(urls).map(function (u) {
+      return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = u; });
+    }));
+    return Promise.race([todas, new Promise(function (ok) { setTimeout(ok, max); })]);
+  }
+  cobrir(document.getElementById('pf-abre'));
+
+  /* acabou de entrar: a inicial tambem so aparece pronta. O Jellyfin troca de pagina pelo historico,
+     sem hashchange, entao a troca e vista na propria chamada */
+  function entrou(antes) {
+    if (CORT.el || !/#\/login/i.test(antes || '') || !/^#\/home/.test(location.hash)) return;
+    var velha = document.getElementById('pf-abre'); if (velha) velha.remove();
+    var ab = document.createElement('div');
+    ab.id = 'pf-abre'; ab.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ab); cobrir(ab);
+  }
+  ['pushState', 'replaceState'].forEach(function (m) {
+    var orig = history[m];
+    history[m] = function () {
+      var antes = location.href, r = orig.apply(this, arguments);
+      try { entrou(antes); } catch (e) { console.warn('[pobreflix] entrada', e); }
+      return r;
+    };
+  });
+
   setInterval(function () { if (!document.hidden) sincronizar(); }, 500);
   window.addEventListener('hashchange', function (e) {
+    entrou(e.oldURL);
     if (/#\/video/.test(e.oldURL || '')) setTimeout(reverContinuar, 1500);
     var box = document.getElementById('pf-mob'); if (box) box.classList.remove('open');
     fecharPrevia(true);
