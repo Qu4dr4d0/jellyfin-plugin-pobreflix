@@ -38,7 +38,8 @@ public static class Arquivos
         {
             ("pobreflix.js", "text/javascript; charset=utf-8"),
             ("pobreflix-player.js", "text/javascript; charset=utf-8"),
-        ("pobreflix-tv.js", "text/javascript; charset=utf-8"),
+            ("pobreflix-tv.js", "text/javascript; charset=utf-8"),
+            ("pobreflix-pedidos.js", "text/javascript; charset=utf-8"),
             ("pobreflix-tema.css", "text/css; charset=utf-8")
         })
         {
@@ -125,6 +126,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             app = cfg.SugerirApp,
             foto = cfg.SugerirFoto,
             pedidos = valido ? uri!.AbsoluteUri.TrimEnd('/') : string.Empty,
+            pedir = Pedidos.Aberto,
             login = cfg.TelaLogin,
             acesso = Acesso.Aberto,
             bib = cfg.PaginasBiblioteca,

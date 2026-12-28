@@ -36,6 +36,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Endereço do Seerr/Jellyseerr. Vazio esconde o botão Pedidos.</summary>
     public string PedidosUrl { get; set; } = string.Empty;
 
+    /// <summary>Chave de API do Seerr. Com ela os pedidos são feitos dentro do site. Nunca vai para a página.</summary>
+    public string PedidosChave { get; set; } = string.Empty;
+
+    /// <summary>Endereço do Seerr na rede de casa, para o servidor não depender da internet. Vazio usa o de cima.</summary>
+    public string PedidosLocal { get; set; } = string.Empty;
+
     /// <summary>Mostra "Apoie" no menu, com o Pix abaixo. Só para quem já entrou.</summary>
     public bool Apoio { get; set; }
 
@@ -127,6 +133,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Disponibilidade>();
         serviceCollection.AddSingleton<Versoes>();
         serviceCollection.AddSingleton<Sagas>();
+        serviceCollection.AddSingleton<Pedidos>();
         serviceCollection.AddSingleton<Marca>();
         serviceCollection.AddSingleton<Acesso>();
         serviceCollection.AddSingleton<Fotos>();
