@@ -1116,49 +1116,38 @@
   }
 
   /* ---------- Conta: as paginas de configuracao com menu lateral e cartoes ----------
-     Os campos continuam sendo os do Jellyfin, e e ele quem salva; aqui entram o menu, os titulos e a
-     pagina "Visao geral", no lugar da lista de links. Quando o administrador abre as de outra pessoa,
+     Os campos continuam sendo os do Jellyfin, e e ele quem salva; aqui entram o menu e os titulos. A
+     lista de links do Jellyfin (mypreferencesmenu) leva direto ao Perfil. Quando o administrador abre as de outra pessoa,
      e na TV, ficam as do Jellyfin. */
   function icoCt(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
-  var CT_VOLTA = icoCt('<path d="M20.5 12h-17M10 5.5 3.5 12l6.5 6.5"/>'), CT_IR = '<svg class="ir" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 2 11.5 8l-6 6"/></svg>';
+  var CT_VOLTA = icoCt('<path d="M20.5 12h-17M10 5.5 3.5 12l6.5 6.5"/>');
   var CT_ICO = {
-    foto: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.8 9.2v.6M15.2 9.2v.6M7.8 14.2a5 5 0 0 0 8.4 0"/>',
-    senha: '<rect x="4" y="10.5" width="16" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.8v2"/>',
-    acesso: '<circle cx="9.2" cy="7" r="4.2"/><path d="M1.6 21.2v-1.4a5 5 0 0 1 5-5h5.2a5 5 0 0 1 5 5v1.4zM19.4 5.4v6.4M16.2 8.6h6.4"/>',
-    painel: '<rect x="3" y="3" width="7.5" height="9.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1"/>',
-    dados: '<path d="M3.5 20.5l1.1-5.2L16.2 3.7a2 2 0 0 1 2.8 0l1.3 1.3a2 2 0 0 1 0 2.8L8.7 19.4zM13.9 6l4.1 4.1"/>',
-    app: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.8h3"/>',
     grupos: '<circle cx="8.6" cy="8" r="3.6"/><path d="M1.8 20v-1.2a4.6 4.6 0 0 1 4.6-4.6h4.4a4.6 4.6 0 0 1 4.6 4.6V20zM15.2 4.7a3.6 3.6 0 0 1 0 6.6M18.2 14.7a4.6 4.6 0 0 1 4 4.5V20h-3.4"/>',
     transmitir: '<path d="M2.5 8.5V6a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H14M2.5 12.2a7.8 7.8 0 0 1 7.8 7.8M2.5 16.2A3.8 3.8 0 0 1 6.3 20M2.6 19.9h.01"/>'
   };
   /* r: endereco; s: o que so existe naquela pagina */
   var CT = [
-    { r: 'mypreferencesmenu', s: '#myPreferencesMenuPage', n: 'Visão geral', i: '<path d="M3 10.5 12 3l9 7.5V21h-6.2v-6.5H9.2V21H3z"/>' },
-    { r: 'userprofile', s: '#userProfilePage', n: 'Perfil', d: 'Nome, foto e senha', i: '<circle cx="12" cy="7.5" r="4.5"/><path d="M4 21v-1a5.5 5.5 0 0 1 5.5-5.5h5A5.5 5.5 0 0 1 20 20v1z"/>' },
-    { r: 'mypreferencesplayback', s: '#languagePreferencesPage', n: 'Reprodução', d: 'Idioma do áudio, qualidade do vídeo e próximo episódio', i: '<circle cx="12" cy="12" r="9.5"/><path d="M10 8.2v7.6l6-3.8z"/>' },
-    { r: 'mypreferencessubtitles', s: '.subtitlesettings', n: 'Legendas', d: 'Idioma, tamanho e aparência', i: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M6 12h3.5M12.5 12H18M6 15.5h6M15 15.5h3"/>' },
-    { r: 'mypreferencesdisplay', s: '#displayPreferencesPage', n: 'Exibição', d: 'Idioma do site, datas e bibliotecas', i: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>' },
-    { r: 'mypreferenceshome', s: '.homeScreenSettingsContainer', n: 'Tela inicial', d: 'Fileiras e ordem das bibliotecas', i: '<rect x="3" y="4" width="18" height="6.5" rx="1.5"/><path d="M3 14.5h18M3 19h18"/>' },
-    { r: 'mypreferencescontrols', s: '#controlsPreferencesPage', n: 'Controles', d: 'Usar um controle de videogame', i: '<path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.4 2.4 0 0 1-4.3.9L15.300 15H8.700l-1.600 2.300a2.400 2.400 0 0 1-4.300-.9L2.100 13A5 5 0 0 1 7 7zM7.500 9.500v3M6 11h3M15.500 10.200h.01M17.500 12h.01"/>' },
-    { r: 'quickconnect', s: '#quickConnectPreferencesPage', n: 'Conexão rápida', d: 'Entrar em outro aparelho com um código', i: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12.800 7.500 10 12h4l-2.800 4.500"/>' }
+    { r: 'userprofile', s: '#userProfilePage', n: 'Perfil', i: '<circle cx="12" cy="7.5" r="4.5"/><path d="M4 21v-1a5.5 5.5 0 0 1 5.5-5.5h5A5.5 5.5 0 0 1 20 20v1z"/>' },
+    { r: 'mypreferencesplayback', s: '#languagePreferencesPage', n: 'Reprodução', i: '<circle cx="12" cy="12" r="9.5"/><path d="M10 8.2v7.6l6-3.8z"/>' },
+    { r: 'mypreferencessubtitles', s: '.subtitlesettings', n: 'Legendas', i: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M6 12h3.5M12.5 12H18M6 15.5h6M15 15.5h3"/>' },
+    { r: 'mypreferencesdisplay', s: '#displayPreferencesPage', n: 'Exibição', i: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>' },
+    { r: 'mypreferenceshome', s: '.homeScreenSettingsContainer', n: 'Tela inicial', i: '<rect x="3" y="4" width="18" height="6.5" rx="1.5"/><path d="M3 14.5h18M3 19h18"/>' },
+    { r: 'mypreferencescontrols', s: '#controlsPreferencesPage', n: 'Controles', i: '<path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.4 2.4 0 0 1-4.3.9L15.300 15H8.700l-1.600 2.300a2.400 2.400 0 0 1-4.300-.9L2.100 13A5 5 0 0 1 7 7zM7.500 9.500v3M6 11h3M15.500 10.200h.01M17.500 12h.01"/>' },
+    { r: 'quickconnect', s: '#quickConnectPreferencesPage', n: 'Conexão rápida', i: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12.800 7.500 10 12h4l-2.800 4.500"/>' }
   ];
-  var ctRapida = null;
+  var CT_LISTA = {}, ctRapida = null;
   function ctLink(r) { return '#/' + r + '?userId=' + encodeURIComponent(ultimoUsuario); }
   function ctRota() {
-    var m = /^#\/(\w+)/.exec(location.hash), it = m && CT.filter(function (x) { return x.r === m[1].toLowerCase(); })[0];
+    var m = /^#\/(\w+)/.exec(location.hash), r = m && m[1].toLowerCase(), it = r === 'mypreferencesmenu' ? CT_LISTA : m && CT.filter(function (x) { return x.r === r; })[0];
     if (!it || !ultimoUsuario || ehTv()) return null;
     var limpo = function (s) { return String(s).replace(/-/g, '').toLowerCase(); }, de = (/[?&]userId=([^&]+)/i.exec(location.hash) || [])[1];
     return !de || limpo(de) === limpo(ultimoUsuario) ? it : null;
-  }
-  function ctLinha(o) {
-    var t = o.h ? 'a' : 'button';
-    return '<' + t + (o.h ? ' href="' + esc(o.h) + '"' : ' type="button"') + ' class="pf-ct-l' + (o.c ? ' ' + o.c : '') + '"' + (o.a ? ' data-a="' + o.a + '"' : '') + '>' + (o.i ? icoCt(o.i) : '') +
-      '<span class="tx"><b>' + esc(o.n) + '</b>' + (o.d ? '<small>' + esc(o.d) + '</small>' : '') + '</span>' + (o.x || '') + CT_IR + '</' + t + '>';
   }
   function montarConta() {
     var it = ctRota(), h = document.documentElement;
     h.classList.toggle('pf-conta', !!it);
     if (!it) return;
+    if (it === CT_LISTA) { location.replace(ctLink('userprofile')); return; }
     if (ctRapida === null) {
       ctRapida = false;
       window.ApiClient.getJSON(window.ApiClient.getUrl('QuickConnect/Enabled')).then(function (r) { ctRapida = r === true; h.classList.toggle('pf-ct-rapida', ctRapida); }).catch(function () { /* sem conexao rapida */ });
@@ -1166,17 +1155,19 @@
     var pg = [].filter.call(document.querySelectorAll('.page:not(.hide)'), function (p) { return p.matches(it.s) || p.querySelector(it.s); })[0];
     if (!pg) return;
     if (!pg.classList.contains('pf-ct')) {
-      var nav = document.createElement('nav'), geral = it === CT[0];
+      var nav = document.createElement('nav');
       nav.className = 'pf-ct-nav'; nav.setAttribute('aria-label', 'Conta');
-      nav.innerHTML = '<a class="volta" href="#/home">' + CT_VOLTA + '<span>Voltar ao ' + esc(CFG.nome) + '</span></a>' + (geral ? '' : '<a class="volta cel" href="' + ctLink(CT[0].r) + '">' + CT_VOLTA + '<span>Conta</span></a>') +
+      nav.innerHTML = '<a class="volta" href="#/home">' + CT_VOLTA + '<span>Voltar ao ' + esc(CFG.nome) + '</span></a>' +
         '<div class="its">' + CT.map(function (x) { return '<a href="' + ctLink(x.r) + '" class="' + (x === it ? 'on' : '') + (x.r === 'quickconnect' ? ' rap' : '') + '"' + (x === it ? ' aria-current="page"' : '') + '>' + icoCt(x.i) + '<span>' + x.n + '</span></a>'; }).join('') + '</div>';
       var t = document.createElement('h1');
-      t.className = 'pf-ct-t'; t.textContent = geral ? 'Conta' : it.n;
+      t.className = 'pf-ct-t'; t.textContent = it.n;
       pg.appendChild(nav); pg.appendChild(t);
-      if (geral) pg.appendChild(criarGeral(pg));
-      pg.classList.add('pf-ct'); pg.classList.toggle('pf-ct-geral', geral);
+      pg.classList.add('pf-ct');
+      /* no celular os itens ficam numa faixa que rola de lado: mostra o atual */
+      var its = nav.querySelector('.its'), on = its.querySelector('.on');
+      its.scrollLeft = on.offsetLeft - (its.clientWidth - on.offsetWidth) / 2;
     }
-    if (it === CT[0]) atualizarGeral(pg); else arrumarTextos(pg, it);
+    arrumarTextos(pg, it);
   }
   /* o formulario do Jellyfin chega depois da pagina, e alguns nomes dele sao traducoes ao pe da letra */
   var CT_NOMES = { 'Ainda procurando prompt': 'Perguntar se ainda estou assistindo', 'Ações de Segmento de Mídia': 'Partes que podem ser puladas', 'Abertura Segmentos': 'Abertura', 'Prévia Segmentos': 'Prévia do próximo episódio', 'Resumo Segmentos': 'Resumo do episódio anterior',
@@ -1191,56 +1182,13 @@
       if (e.tagName === 'H2' && (t === it.n || t === 'Início' && it.r === 'mypreferenceshome') && e.parentElement.matches('form > .verticalSection:first-child')) e.parentElement.classList.add('pf-ct-igual');
     });
   }
-  function criarGeral(pg) {
-    var b = document.createElement('div');
-    b.className = 'pf-ct-g';
-    b.innerHTML = '<h2>Seu perfil</h2><div class="cx"><div class="eu"><span class="ft"></span><span class="tx"><b></b><small></small></span></div>' + ctLinha({ n: 'Editar perfil', h: ctLink('userprofile') }) + '</div>' +
-      '<h2>Atalhos</h2><div class="cx">' + ctLinha({ n: 'Trocar foto', i: CT_ICO.foto, a: 'foto', c: 'foto' }) + ctLinha({ n: 'Trocar senha', i: CT_ICO.senha, a: 'senha', c: 'senha' }) +
-      CT.slice(2).map(function (x) { return ctLinha({ n: x.n, d: x.d, i: x.i, h: ctLink(x.r), c: x.r === 'quickconnect' ? 'rap' : '' }); }).join('') + '</div>' +
-      '<div class="adm" hidden><h2>Administração</h2><div class="cx">' + ctLinha({ n: 'Pedidos de acesso', d: 'Aprovar contas novas', i: CT_ICO.acesso, h: '#/configurationpage?name=PobreflixAcesso', x: '<em></em>' }) +
-      ctLinha({ n: 'Painel', d: 'Bibliotecas, usuários e plugins', i: CT_ICO.painel, h: '#/dashboard' }) + ctLinha({ n: 'Gerenciador de metadados', d: 'Capas, títulos e descrições', i: CT_ICO.dados, h: '#/metadata' }) + '</div></div>' +
-      '<div class="cx fim">' + ctLinha({ n: 'Sair', a: 'sair' }) + '</div>';
-    /* no aplicativo do celular ha linhas a mais (ajustes do aplicativo, trocar de servidor): continuam aqui */
-    var conhecidas = /^#\/(mypreferences\w+|userprofile|quickconnect|dashboard|metadata)\b/i, extras = [].filter.call(pg.querySelectorAll('.readOnlyContent .emby-button'), function (a) {
-      return !a.closest('.hide') && !a.classList.contains('btnLogout') && !conhecidas.test(a.getAttribute('href') || '');
-    });
-    if (extras.length) {
-      var ap = document.createElement('div');
-      ap.innerHTML = '<h2>Aplicativo</h2><div class="cx">' + extras.map(function (a) { return ctLinha({ n: a.textContent.trim(), i: CT_ICO.app, a: 'extra' }); }).join('') + '</div>';
-      [].forEach.call(ap.querySelectorAll('button'), function (x, n) { x.onclick = function () { extras[n].click(); }; });
-      b.insertBefore(ap, b.querySelector('.adm'));
-    }
-    b.addEventListener('click', function (e) {
-      var x = e.target.closest('[data-a]'), a = x && x.getAttribute('data-a');
-      if (a === 'foto') { if (CFG.foto && FOTO.dados) abrirFotos(false); else location.hash = ctLink('userprofile'); }
-      else if (a === 'senha') { PERFIL.abrirSenha = true; location.hash = ctLink('userprofile'); }
-      else if (a === 'sair') { var s = pg.querySelector('.btnLogout'); if (s) s.click(); }
-    });
-    window.ApiClient.getCurrentUser().then(function (u) {
-      b.querySelector('.eu b').textContent = u.Name;
-      b.querySelector('.eu small').textContent = u.Policy && u.Policy.IsAdministrator ? 'Administrador' : 'Conta pessoal';
-      b.querySelector('.adm').hidden = !(u.Policy && u.Policy.IsAdministrator);
-      b.pfFoto = u.PrimaryImageTag ? window.ApiClient.getUserImageUrl(u.Id, { type: 'Primary', tag: u.PrimaryImageTag, height: 160 }) : '';
-      b.pfMuda = podeMudar(u);
-      atualizarGeral(pg);
-    }).catch(function (e) { console.warn('[pobreflix] conta', e); });
-    return b;
-  }
-  function atualizarGeral(pg) {
-    var b = pg.querySelector('.pf-ct-g');
-    if (!b) return;
-    var f = b.querySelector('.ft'), u = FOTO.nova ? urlFoto(FOTO.nova) : b.pfFoto || (FOTO.dados && FOTO.dados.Atual ? urlFoto(FOTO.dados.Atual) : '');
-    if (f.getAttribute('data-f') !== u) { f.setAttribute('data-f', u); f.style.backgroundImage = u ? 'url("' + u + '")' : ''; }
-    b.querySelector('.foto').hidden = !(CFG.foto ? FOTO.dados && FOTO.dados.Pode : b.pfMuda);
-    b.querySelector('.senha').hidden = !b.pfMuda;
-    var n = b.querySelector('.adm em'), t = acessoN ? String(acessoN) : '';
-    if (n.textContent !== t) n.textContent = t;
-  }
   /* a pagina do Jellyfin nao pode aparecer antes da nossa */
-  window.addEventListener('hashchange', function () {
-    document.documentElement.classList.toggle('pf-conta', !!ctRota());
-    if (ctRota()) [0, 30, 80, 150, 250, 400].forEach(function (ms) { setTimeout(montarConta, ms); });
-  });
+  function verConta() {
+    var it = ctRota();
+    document.documentElement.classList.toggle('pf-conta', !!it);
+    if (it) [0, 30, 80, 150, 250, 400].forEach(function (ms) { setTimeout(montarConta, ms); });
+  }
+  window.addEventListener('hashchange', verConta);
 
   /* itens nossos no menu do usuario, logo depois de Perfil (ou do item dado) */
   function itemMenu(classe, icone, texto, endereco, fazer, depois) {
@@ -4221,7 +4169,7 @@
     var orig = history[m];
     history[m] = function () {
       var antes = location.href, r = orig.apply(this, arguments);
-      try { entrou(antes); } catch (e) { console.warn('[pobreflix] entrada', e); }
+      try { entrou(antes); if (location.href !== antes) verConta(); } catch (e) { console.warn('[pobreflix] entrada', e); }
       return r;
     };
   });

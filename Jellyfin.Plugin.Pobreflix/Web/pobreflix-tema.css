@@ -202,10 +202,13 @@ header.MuiAppBar-root { background-color: transparent !important; background-ima
 header.MuiAppBar-root.MuiAppBar-colorDefault { background-color: #000 !important; }
 header.MuiAppBar-root .MuiToolbar-root { min-height: 80px !important; padding-left: var(--pf-pad) !important; padding-right: var(--pf-pad) !important; }
 header.MuiAppBar-root .MuiStack-root { gap: 6px !important; align-items: center; }
+header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > * { margin-left: 0 !important; }
+/* o Jellyfin usa Noto Sans nos botoes e menus: a mesma letra do resto do site */
+html:not(.pf-gerencia) :is(.MuiButtonBase-root, .MuiTypography-root, .MuiInputBase-root, .MuiMenu-root) { font-family: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif !important; }
 header.MuiAppBar-root .MuiStack-root > a .MuiButton-startIcon { display: none !important; }
 /* marca: o logo escolhido nas opcoes do plugin; sem ele, o nome em vermelho.
    As medidas vem do pobreflix.js, conforme a proporcao do logo */
-header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge { justify-content: flex-start; min-width: 0; max-width: 240px; padding: 0 !important; margin-right: 18px !important; background: none !important; font-size: 0 !important; overflow: hidden; }
+header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge { justify-content: flex-start; min-width: 0; max-width: 240px; padding: 0 !important; margin: 0 18px 0 0 !important; background: none !important; font-size: 0 !important; overflow: hidden; }
 header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge * { display: none !important; }
 header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge:hover { opacity: .85; }
 header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge::before { content: var(--pf-nome); min-width: 0; color: var(--pf-accent); font-family: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif; font-size: var(--pf-nome-t); font-weight: 700; line-height: 32px; letter-spacing: -.5px; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -214,15 +217,17 @@ html.pf-com-logo header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge::b
 /* links: inativos a 70% de branco; mouse por cima = pilula 10%; pagina atual = pilula 20% */
 header.MuiAppBar-root .MuiStack-root > :is(a, button):not(.MuiButton-sizeLarge) { color: rgba(255,255,255,.7) !important; font-size: 16px !important; font-weight: 400 !important; text-transform: none !important; padding: 10px 16px !important; border-radius: 24px !important; min-width: 0; line-height: 21px; transition: background-color .2s, color .2s; }
 header.MuiAppBar-root .MuiStack-root > :is(a, button):not(.MuiButton-sizeLarge):hover { background: rgba(255,255,255,.1) !important; }
-header.MuiAppBar-root .MuiStack-root > a.MuiButton-colorPrimary { background: rgba(255,255,255,.2) !important; color: #fff !important; font-weight: 500 !important; }
+header.MuiAppBar-root .MuiStack-root > a.MuiButton-colorPrimary { background: rgba(255,255,255,.2) !important; color: #fff !important; font-weight: 700 !important; }
 /* icones da direita (40px, desenho de 24px) e perfil com setinha */
 header.MuiAppBar-root .MuiToolbar-root > div:not(:first-child) { gap: 12px; }
 header.MuiAppBar-root .MuiIconButton-root { color: #fff !important; width: 40px; height: 40px; }
 header.MuiAppBar-root .MuiIconButton-root .MuiSvgIcon-root { font-size: 24px !important; }
 header.MuiAppBar-root .MuiIconButton-root:hover { background: rgba(255,255,255,.1) !important; }
-header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root { width: auto; border-radius: 4px !important; padding: 2px !important; }
+/* botao da foto: 68x36, a 12px da lupa; foto de 32px e setinha de 8px a 12px dela */
+header.MuiAppBar-root .MuiToolbar-root > div:last-child { margin-left: 12px; }
+header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root { width: auto; height: 36px; border-radius: 4px !important; padding: 2px !important; }
 header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiAvatar-root { width: 32px !important; height: 32px !important; border-radius: 4px !important; }
-header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::after { content: ""; border: 5px solid transparent; border-top-color: #fff; margin: 6px 4px 0 10px; }
+header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::after { content: ""; border: 4px solid transparent; border-top-color: #fff; margin: 4px 12px 0 12px; }
 
 /* ===== Barra no celular (tela estreita) =====
    O Jellyfin troca os links por um botao de menu. O pobreflix.js poe no lugar
@@ -255,7 +260,7 @@ header.MuiAppBar-root .MuiToolbar-root > div:last-child .MuiIconButton-root::aft
 }
 #pf-mob { display: none; }
 @media (max-width: 899.95px) {
-  header.MuiAppBar-root .MuiToolbar-root { min-height: 72px !important; padding-left: var(--pf-pad) !important; padding-right: calc(var(--pf-pad) - 8px) !important; flex-wrap: nowrap !important; }
+  header.MuiAppBar-root .MuiToolbar-root { min-height: 72px !important; padding-left: var(--pf-pad) !important; padding-right: calc(var(--pf-pad) - 12px) !important; flex-wrap: nowrap !important; }
   /* botao do menu lateral do Jellyfin: escondido (volta apos redimensionar, por isso nao usa :first-child).
      No painel do servidor ele fica: e por ele que se chega as outras paginas, e o Mais e que sai */
   html:not(.pf-gerencia) header.MuiAppBar-root .MuiToolbar-root > button.MuiIconButton-root { display: none !important; }
@@ -1039,6 +1044,10 @@ html.pf-escolhendo, html.pf-escolhendo body { overflow: hidden !important; }
 /* preso na borda direita: letra grande no celular ou item que entra depois faz a caixa crescer para a esquerda */
 @media (max-width: 899.95px) { #app-user-menu .MuiPaper-root { left: auto !important; right: calc(12px + env(safe-area-inset-right, 0px)) !important; } }
 #app-user-menu hr { display: none; }
+/* Conta ja abre no Perfil: o item Perfil repetia, e Conta vai para o comeco */
+html:not(.layout-tv) #app-user-menu .MuiMenu-list { display: flex; flex-direction: column; }
+html:not(.layout-tv) #app-user-menu [role="menuitem"]:has([data-testid="AccountCircleIcon"]) { display: none; }
+html:not(.layout-tv) #app-user-menu [role="menuitem"]:has([data-testid="SettingsIcon"]) { order: -1; }
 #app-user-menu [role="menuitem"] { box-sizing: border-box; min-height: 48px; margin: 0 0 4px; padding: 8px 12px; border-radius: 8px; color: #fff; font-size: 16px; line-height: 24px; white-space: normal; overflow-wrap: anywhere; }
 #app-user-menu [role="menuitem"]:last-child { margin-bottom: 0; }
 #app-user-menu [role="menuitem"]:is(:hover, .Mui-focusVisible) { background: rgba(128,128,128,.4); }
@@ -1207,42 +1216,22 @@ html.pf-conta .userPreferencesPage:not(.pf-ct) > * { animation: pf-ct-espera 2s 
 .pf-ct [hidden] { display: none !important; }
 .pf-ct > .pf-ct-t { grid-column: 2; grid-row: 1; margin: 0 0 8px; font-size: 40px; font-weight: 700; line-height: 51px; letter-spacing: -.4px; }
 .pf-ct > div { grid-column: 2; grid-row: 2; min-width: 0; padding: 0 !important; margin: 0 !important; }
-.pf-ct-geral > div:not(.pf-ct-g) { display: none !important; }
 /* menu lateral */
-.pf-ct-nav { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 104px; align-self: start; }
+/* o Jellyfin prende a pagina na altura da tela (contain: size) e o menu deixava de acompanhar */
+.libraryPage.pf-ct:not(.hide) { contain: style !important; bottom: auto; height: auto; min-height: 100%; }
+.pf-ct-nav { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 112px; align-self: start; max-height: calc(100vh - 124px); overflow-y: auto; scrollbar-width: none; }
+.pf-ct-nav::-webkit-scrollbar { display: none; }
 .pf-ct-nav a { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 8px; padding: 8px 12px; border-radius: 4px; color: var(--ct-tx2) !important; font-size: 16px; font-weight: 500; line-height: 20px; text-decoration: none !important; transition: color .15s; }
 .pf-ct-nav a svg { flex: none; width: 24px; height: 24px; }
 .pf-ct-nav a.volta { margin-bottom: 32px; color: var(--ct-tx) !important; font-size: 14px; font-weight: 400; }
 .pf-ct-nav a.volta svg { stroke-width: 2; }
-.pf-ct-nav a.volta.cel { display: none; }
 .pf-ct-nav a.on { color: var(--ct-tx) !important; font-weight: 700; }
 .pf-ct-nav a.on svg { stroke-width: 2.2; }
 html:not(.pf-ct-rapida) .pf-ct .rap { display: none; }
 .pf-ct :is(a, button):focus { outline: 0; }
 .pf-ct :is(a, button):focus-visible { outline: 2px solid var(--ct-tx); outline-offset: 2px; }
-/* visao geral */
-.pf-ct-g h2 { margin: 32px 0 16px; color: var(--ct-tx2); font-size: 18px; font-weight: 400; line-height: 27px; }
-.pf-ct-g > h2:first-child { margin-top: 0; }
-.pf-ct-g .cx { padding: 0 20px; border: 1px solid var(--ct-bd); border-radius: 8px; background: var(--ct-cx); overflow: hidden; }
-.pf-ct-g .cx.fim { margin-top: 32px; }
-.pf-ct-l { position: relative; display: flex; align-items: center; gap: 20px; width: calc(100% + 40px); min-height: 80px; margin: 0 -20px; padding: 12px 24px; border: 0; background: none; color: var(--ct-tx) !important; font: inherit; text-align: left; text-decoration: none !important; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s; }
-.pf-ct-l::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; border-top: 1px solid var(--ct-ln); }
-.pf-ct-g .cx > .pf-ct-l:first-child::before, .pf-ct-g .cx > .pf-ct-l[hidden]:first-child + .pf-ct-l::before { display: none; }
-.pf-ct-l:focus-visible { outline-offset: -4px !important; border-radius: 8px; }
-.pf-ct-l > svg { flex: none; width: 24px; height: 24px; color: var(--ct-tx2); }
-.pf-ct-l > svg.ir { width: 16px; height: 16px; margin-left: auto; color: var(--ct-tx); }
-.pf-ct-g .tx { min-width: 0; }
-.pf-ct-g .tx b { display: block; font-size: 18px; font-weight: 500; line-height: 27px; overflow-wrap: anywhere; }
-.pf-ct-g .tx small { display: block; padding-top: 2px; color: var(--ct-tx2); font-size: 14px; line-height: 21px; }
-.pf-ct-l em { flex: none; min-width: 24px; height: 24px; margin-left: auto; padding: 0 7px; border-radius: 12px; background: #e50914; color: #fff; font-size: 13px; font-style: normal; font-weight: 700; line-height: 24px; text-align: center; }
-.pf-ct-l em:empty { display: none; }
-.pf-ct-l em:not(:empty) + svg.ir { margin-left: 0; }
-.pf-ct-g .eu { display: flex; align-items: center; gap: 16px; padding: 24px 4px; }
-.pf-ct-g .eu .ft { flex: none; width: 64px; height: 64px; border-radius: 4px; background: #333 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3b3b3'%3E%3Ccircle cx='12' cy='9' r='4'/%3E%3Cpath d='M4.500 21a7.500 6.500 0 0 1 15 0z'/%3E%3C/svg%3E") center / cover no-repeat; }
-.pf-ct-g .eu b { font-size: 20px; font-weight: 700; }
 @media (hover: hover) {
   .pf-ct-nav a:hover { color: var(--ct-tx) !important; }
-  .pf-ct-l:hover { background: rgba(128,128,128,.12); }
 }
 /* Editar perfil dentro da conta: o titulo e o menu ja estao na pagina */
 .pf-ct .pf-ed { max-width: none; margin: 0; padding: 8px 0 0; }
@@ -1329,21 +1318,18 @@ html:not(.pf-ct-rapida) .pf-ct .rap { display: none; }
 .pf-ct form :is(button.button-submit, button[type="submit"]):hover { opacity: .85; }
 @media (max-width: 899.95px) {
   .pf-ct:not(.hide) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 12px var(--pf-pad) 48px !important; }
-  .pf-ct-nav { grid-column: 1; grid-row: 1; position: static; }
-  .pf-ct-nav .its { display: none; }
-  .pf-ct-nav a { margin: 0 0 4px -12px; }
-  .pf-ct-nav a.volta { margin-bottom: 8px; }
-  .pf-ct:not(.pf-ct-geral) .pf-ct-nav a.volta:not(.cel) { display: none; }
-  .pf-ct-nav a.volta.cel { display: flex; }
-  .pf-ct > .pf-ct-t { grid-column: 1; grid-row: 2; font-size: 32px; line-height: 40px; }
-  .pf-ct > div { grid-column: 1; grid-row: 3; }
+  /* celular e tablet em pe: os itens viram uma faixa presa embaixo do topo */
+  .pf-ct-nav { display: contents; }
+  .pf-ct-nav a.volta { grid-column: 1; grid-row: 1; margin: 0 0 4px -12px; }
+  .pf-ct-nav .its { grid-column: 1; grid-row: 2; position: sticky; top: 72px; z-index: 3; display: flex; gap: 8px; margin: 0 calc(0px - var(--pf-pad)) 16px; padding: 8px var(--pf-pad); background: #141414; overflow-x: auto; scrollbar-width: none; }
+  .pf-ct-nav .its::-webkit-scrollbar { display: none; }
+  .pf-ct-nav .its a { flex: none; gap: 8px; margin: 0; padding: 8px 14px 8px 12px; border-radius: 20px; background: rgba(255,255,255,.1); white-space: nowrap; }
+  .pf-ct-nav .its a svg { width: 20px; height: 20px; }
+  .pf-ct-nav .its a.on { background: #fff; color: #141414 !important; }
+  .pf-ct > .pf-ct-t { grid-column: 1; grid-row: 3; font-size: 32px; line-height: 40px; }
+  .pf-ct > div { grid-column: 1; grid-row: 4; }
 }
 @media (max-width: 599.95px) {
-  .pf-ct-g .cx { padding: 0 16px; }
-  .pf-ct-l { gap: 16px; width: calc(100% + 32px); min-height: 68px; margin: 0 -16px; padding: 12px 16px; }
-  .pf-ct-l::before { left: 16px; right: 16px; }
-  .pf-ct-g .tx b { font-size: 16px; line-height: 22px; }
-  .pf-ct-g .eu { padding: 20px 0; }
   .pf-ct form :is(.verticalSection, .detailSection):not(.verticalSection .verticalSection), .pf-ct form > .MuiStack-root > .MuiStack-root, .pf-ct form > .checkboxContainer { padding-left: 16px !important; padding-right: 16px !important; }
   .pf-ct form :is(.selectContainer, .inputContainer), .pf-ct form .MuiFormControl-root:has(> .MuiInputBase-root) { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
   .pf-ct form :is(.selectContainer, .inputContainer) > :is(select, input), .pf-ct form .MuiFormControl-root > .MuiInputBase-root { grid-column: 1; }
