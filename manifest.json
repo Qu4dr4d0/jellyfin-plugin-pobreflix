@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.21.3.0",
+        "changelog": "Filmes e Séries abrem mais rápido ao trocar de menu.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.21.3.0.zip",
+        "checksum": "a4e8e37e4f3ec9bdb65de8fedc48d39f",
+        "timestamp": "2026-12-28T19:49:07Z"
+      },
+      {
         "version": "1.21.2.0",
         "changelog": "Ao trocar de menu, a tela do Jellyfin não aparece mais por baixo: o topo fica no lugar e a página só aparece quando está pronta.",
         "targetAbi": "12.4.0.0",
