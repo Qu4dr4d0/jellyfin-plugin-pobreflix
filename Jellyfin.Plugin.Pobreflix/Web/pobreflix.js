@@ -2013,7 +2013,7 @@
   function rotaPed() {
     var m = PEDIR && !ehTv() && location.hash.match(/^#\/search\?(.*)$/), p = m && new URLSearchParams(m[1]);
     if (!p || !p.has('pfped')) return null;
-    return { aba: /^(meus|aprovar)$/.test(p.get('pfped')) ? p.get('pfped') : 'explorar', q: (p.get('pfpq') || '').trim() };
+    return { aba: /^(meus|aprovar|aprovados|recusados)$/.test(p.get('pfped')) ? p.get('pfped') : 'explorar', q: (p.get('pfpq') || '').trim() };
   }
   function linkPedir(q) { return '#/search?pfped=explorar&pfpq=' + encodeURIComponent(q); }
   function montarPed() {

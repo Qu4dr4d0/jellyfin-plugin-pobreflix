@@ -154,16 +154,24 @@
   function htmlStatus(p) {
     return p.Estado === 'chegou' ? '<span class="pf-pd-tag">Já chegou</span>' : '<span class="pf-pd-st' + (p.Estado === 'recusado' ? ' fraco' : '') + '">' + ESTADO[p.Estado] + '</span>';
   }
-  function htmlLinha(p, resposta) {
+  /* de onde vem cada lista e o que dizer quando ela esta vazia */
+  var LISTAS = {
+    meus: ['Meus', 'Você ainda não pediu nada', 'Peça um filme ou uma série e acompanhe por aqui.<br><a class="pf-pd-bt" href="#/search?pfped=explorar">Explorar títulos</a>'],
+    aprovar: ['Esperando', 'Nenhum pedido esperando', 'Quando alguém pedir um título, ele aparece aqui.'],
+    aprovados: ['Aprovados', 'Nenhum pedido aprovado', 'Os pedidos que você aprovar aparecem aqui.'],
+    recusados: ['Recusados', 'Nenhum pedido recusado', 'Os pedidos que você recusar aparecem aqui.']
+  };
+  function htmlLinha(p, aba) {
+    var resposta = aba === 'aprovar', st = aba === 'meus' || p.Estado === 'chegou' ? htmlStatus(p) : aba === 'aprovados' ? '<span class="pf-pd-st">Ainda não chegou</span>' : '';
     var im = p.Fundo ? IMG + 'w500' + p.Fundo : p.Poster ? IMG + 'w342' + p.Poster : '', fim;
     if (resposta) fim = p.Estado === 'chegou'
       ? '<span class="pf-pd-st">Já está no site</span><button type="button" class="pf-pd-bt" data-a="Atendido">Dar como atendido</button>'
       : '<button type="button" class="pf-pd-bt e" data-a="Recusar">Recusar</button><button type="button" class="pf-pd-bt" data-a="Aprovar">Aprovar</button>';
-    else fim = htmlStatus(p) + (p.Estado === 'espera' ? '<button type="button" class="pf-pd-x" data-a="cancelar" title="Cancelar pedido" aria-label="Cancelar o pedido de ' + esc(p.Nome) + '">' + P.ICO_X + '</button>'
+    else fim = st + (p.Estado === 'espera' ? '<button type="button" class="pf-pd-x" data-a="cancelar" title="Cancelar pedido" aria-label="Cancelar o pedido de ' + esc(p.Nome) + '">' + P.ICO_X + '</button>'
       : p.Estado === 'chegou' && p.Item ? '<button type="button" class="pf-pd-bt" data-a="assistir" aria-label="Assistir ' + esc(p.Nome) + '">' + P.ICO.play + '<span>Assistir</span></button>' : '');
     return '<div class="pf-pd-l' + (resposta ? ' larga' : '') + '" data-numero="' + p.Numero + '"><button type="button" class="pf-pd-img" data-a="abrir" aria-label="' + esc(p.Nome) + '"' + (im ? ' data-pf-bg="' + esc(im) + '"' : '') + '></button>' +
       '<div class="pf-pd-tx"><h3>' + esc(p.Nome) + '</h3><p>' + ponto(p.Tipo === 'tv' ? ['Série', textoTemporadas(p.Temporadas)] : ['Filme', ano(p.Data)]) + '</p>' +
-      '<p>Pedido ' + (p.Por ? 'por ' + esc(p.Por) + ', ' : '') + quando(p.Em) + '</p>' + (resposta ? '' : '<div class="so-cel">' + htmlStatus(p) + '</div>') + '</div>' +
+      '<p>Pedido ' + (p.Por ? 'por ' + esc(p.Por) + ', ' : '') + quando(p.Em) + '</p>' + (resposta || !st ? '' : '<div class="so-cel">' + st + '</div>') + '</div>' +
       '<div class="pf-pd-fim">' + fim + '</div></div>';
   }
 
@@ -201,17 +209,17 @@
     };
   }
 
-  async function listar(corpo, resposta, vale) {
-    var cx = document.createElement('div'), por = {}, vistos = 0;
+  async function listar(corpo, aba, vale) {
+    var resposta = aba === 'aprovar', cx = document.createElement('div'), por = {}, vistos = 0;
     cx.className = 'pf-pd-lista';
     async function pagina() {
-      var r = await ler(resposta ? 'Esperando' : 'Meus', { pular: vistos });
+      var r = await ler(LISTAS[aba][0], { pular: vistos });
       if (!vale()) return;
       vistos += r.Pedidos.length;
       if (resposta) { esperando = r.Total; pintarAbas(); }
       var novos = r.Pedidos.filter(function (p) { return !por[p.Numero]; });
       novos.forEach(function (p) { por[p.Numero] = p; });
-      cx.insertAdjacentHTML('beforeend', novos.map(function (p) { return htmlLinha(p, resposta); }).join(''));
+      cx.insertAdjacentHTML('beforeend', novos.map(function (p) { return htmlLinha(p, aba); }).join(''));
       P.imagens(cx);
       var m = corpo.querySelector('.pf-pd-mais'); if (m) m.remove();
       if (r.Pedidos.length && vistos < r.Total) porMais(corpo, pagina);
@@ -222,8 +230,7 @@
     if (!vale()) return;
     corpo.querySelectorAll('.pf-pd-carreg').forEach(function (x) { x.remove(); });
     if (!n) {
-      corpo.innerHTML = resposta ? '<div class="pf-pd-vazio"><h2>Nenhum pedido esperando</h2>Quando alguém pedir um título, ele aparece aqui.</div>'
-        : '<div class="pf-pd-vazio"><h2>Você ainda não pediu nada</h2>Peça um filme ou uma série e acompanhe por aqui.<br><a class="pf-pd-bt" href="#/search?pfped=explorar">Explorar títulos</a></div>';
+      corpo.innerHTML = '<div class="pf-pd-vazio"><h2>' + LISTAS[aba][1] + '</h2>' + LISTAS[aba][2] + '</div>';
       return;
     }
     corpo.prepend(cx);
@@ -267,11 +274,14 @@
   function endereco(aba, q) { return '#/search?pfped=' + aba + (q ? '&pfpq=' + encodeURIComponent(q) : ''); }
   function pintarAbas() {
     if (!el) return;
-    var abas = [['explorar', 'Explorar'], ['meus', 'Meus pedidos']].concat(admin ? [['aprovar', 'Para aprovar']] : []);
-    el.querySelector('.pf-pd-abas').innerHTML = abas.map(function (a) {
+    var abas = [['explorar', 'Explorar'], ['meus', 'Meus pedidos']].concat(admin ? [['aprovar', 'Para aprovar'], ['aprovados', 'Aprovados'], ['recusados', 'Recusados']] : []), nav = el.querySelector('.pf-pd-abas');
+    nav.innerHTML = abas.map(function (a) {
       var on = chave && chave.aba === a[0];
       return '<a href="' + endereco(a[0]) + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + a[1] + (a[0] === 'aprovar' && esperando ? '<b>' + esperando + '</b>' : '') + '</a>';
     }).join('');
+    /* no celular as abas rolam: a escolhida fica a vista */
+    var on = nav.querySelector('.on');
+    if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }
 
   async function desenhar(r) {
@@ -284,8 +294,7 @@
     pintarAbas();
     corpo.classList.add('indo');
     try {
-      if (r.aba === 'meus') await listar(corpo, false, vale);
-      else if (r.aba === 'aprovar') await listar(corpo, true, vale);
+      if (LISTAS[r.aba]) await listar(corpo, r.aba, vale);
       else await explorar(corpo, r.q, vale);
     } catch (e) {
       console.warn('[pobreflix] pedidos', e);
