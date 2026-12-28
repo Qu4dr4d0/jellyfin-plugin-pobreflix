@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.20.2.0",
+        "changelog": "Pedidos: em Meus pedidos, cada pessoa pode remover do seu histórico os pedidos aprovados, recusados e que já chegaram. Eles continuam nas listas dos administradores.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.20.2.0.zip",
+        "checksum": "afee6fdcf8d9fae81c5f18d80a748b6f",
+        "timestamp": "2026-12-28T17:14:37Z"
+      },
+      {
         "version": "1.20.1.0",
         "changelog": "Pedidos: novas abas Aprovados e Recusados para administradores, com os pedidos de todas as pessoas.",
         "targetAbi": "12.4.0.0",
