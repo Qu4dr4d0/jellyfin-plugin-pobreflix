@@ -797,7 +797,7 @@ html.pf-busca-indo #searchPage > :not(#pf-busca) { display: none !important; }
 #pf-campo .pf-cp-x[hidden] { display: none; }
 #pf-campo .pf-cp-x svg, #pf-campo .pf-cp-volta svg { display: block; width: 24px; height: 24px; }
 #pf-campo button:focus-visible, #pf-busca button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-@media (max-width: 899.95px) { header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"] { display: none !important; } }
+@media (max-width: 899.95px) { header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) a[href*="search"]:not([href*="pfped"]) { display: none !important; } }
 /* computador: lupa recolhida num botao de 40px, antes dos outros icones; o campo abre por cima, da direita para a esquerda, em 150 ms */
 @media (min-width: 900px) {
   html:not(.layout-tv) header.MuiAppBar-root .MuiToolbar-root:has(> #pf-campo) { position: relative; }
@@ -1181,3 +1181,20 @@ html.layout-tv .pf-ed p { font-size: 2.5vh; }
 /* no controle remoto o olho seria uma parada a mais entre um campo e outro */
 html.layout-tv .pf-ed .olho { display: none; }
 html.layout-tv .pf-ed .bts button { min-height: 7.4vh; padding: 1vh 5vh; font-size: 2.7vh; }
+
+/* ===== Pedidos (a pagina tem os estilos dela, em pobreflix-pedidos.js) ===== */
+html.pf-ped-on .pf-ped-pg > :not(#pf-pedidos) { display: none !important; }
+html:not(.pf-ped-on) #pf-pedidos { display: none !important; }
+header.MuiAppBar-root .MuiStack-root > a.pf-ped.on { background: rgba(255,255,255,.2) !important; color: #fff !important; font-weight: 500 !important; }
+#pf-busca .pf-bsoutro { display: flex; align-items: center; gap: 16px; padding: 4px var(--pf-pad); font-size: 16px; line-height: 22px; color: rgba(255,255,255,.7); }
+#pf-busca .pf-bsoutro .pf-bspedir { flex: none; background: rgba(128,128,128,.4); color: #fff !important; }
+#pf-busca .pf-bsoutro .pf-bspedir:hover { background: rgba(128,128,128,.6); }
+#pf-busca .pf-bsnada-ped { padding-top: 120px; text-align: center; }
+#pf-busca .pf-bsnada-ped h2 { margin: 0 0 8px; padding: 0; font-size: 24px; font-weight: 600; line-height: 32px; }
+#pf-busca .pf-bsnada-ped p { margin: 0 0 24px; color: rgba(255,255,255,.7); }
+@media (max-width: 599.95px) {
+  #pf-busca .pf-bsoutro { justify-content: space-between; gap: 12px; font-size: 14px; line-height: 19px; }
+  #pf-busca .pf-bsoutro .pf-bspedir { height: 36px; padding: 0 16px; font-size: 14px; }
+  #pf-busca .pf-bsnada-ped { padding-top: 72px; }
+  #pf-busca .pf-bsnada-ped h2 { font-size: 20px; line-height: 27px; }
+}

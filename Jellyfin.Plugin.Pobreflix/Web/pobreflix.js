@@ -330,7 +330,7 @@
         '<div class="pf-mwrap"><button type="button" class="pf-mais" aria-haspopup="true" aria-expanded="false">Mais<i></i></button>' +
         '<div class="pf-menu" role="menu">' + bibliotecas.map(function (b) {
           return '<a role="menuitem" href="' + b.h + '" data-id="' + b.id + '">' + esc(b.n) + '</a>';
-        }).join('') + (PEDIDOS ? '<a role="menuitem" class="pf-mped" href="' + esc(PEDIDOS) + '" target="_blank" rel="noopener">Pedidos' + ICO_FORA + '</a>' : '') + '</div></div>';
+        }).join('') + (PEDIDOS ? '<a role="menuitem" class="pf-mped" href="' + esc(PEDIDOS) + '"' + (PEDIR ? '>Pedidos' : ' target="_blank" rel="noopener">Pedidos' + ICO_FORA) + '</a>' : '') + '</div></div>';
       box.querySelector('.pf-mais').onclick = function (e) {
         e.stopPropagation();
         var po = document.getElementById('pf-op'); if (po) po.classList.remove('open');
@@ -358,8 +358,9 @@
     if (!ult || itens.length < 2) return;
     var a = document.createElement('a');
     a.className = ult.className.replace(/\bMui-selected\b|\bMui-focusVisible\b/g, '') + ' pf-ped';
-    a.href = PEDIDOS; a.target = '_blank'; a.rel = 'noopener';
-    a.innerHTML = 'Pedidos' + ICO_FORA;
+    a.href = PEDIDOS;
+    if (!PEDIR) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.innerHTML = 'Pedidos' + (PEDIR ? '' : ICO_FORA);
     stk.appendChild(a);
   }
 
@@ -443,7 +444,8 @@
      entrar, Quick Connect, esqueci a senha). Medidas da tela de entrar da Netflix:
      topo de 92px com linha fina, coluna de 440px, campos de 56px, botao de 48px. */
   var L = 'body.pf-login #loginPage.pf-lg';
-  var PEDIDOS = CFG.pedidos;
+  /* com a chave do Seerr no painel, os pedidos sao uma pagina do proprio site; sem ela, o menu abre o Seerr */
+  var PEDIR = !!CFG.pedir, PEDIDOS = PEDIR ? '#/search?pfped=explorar' : CFG.pedidos;
   var ICO_FORA = '<svg class="pf-fora" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   var CSS_LOGIN = [
     'body.pf-login{background:#000!important}',
@@ -2001,9 +2003,34 @@
 
   function rotaBusca() {
     var m = location.hash.match(/^#\/search(?:\?(.*))?$/);
-    if (!CFG.busca || !m || document.documentElement.classList.contains('layout-tv')) return null;
+    if (!CFG.busca || !m || rotaPed() || document.documentElement.classList.contains('layout-tv')) return null;
     var p = new URLSearchParams(m[1] || '');
     return { q: p.get('pfq') || p.get('query') || '', f: p.get('pff') || '' };
+  }
+
+  /* ---------- pagina de pedidos (pobreflix-pedidos.js), no lugar da busca original do Jellyfin ---------- */
+  var pedCarga = 0;
+  function rotaPed() {
+    var m = PEDIR && !ehTv() && location.hash.match(/^#\/search\?(.*)$/), p = m && new URLSearchParams(m[1]);
+    if (!p || !p.has('pfped')) return null;
+    return { aba: /^(meus|aprovar)$/.test(p.get('pfped')) ? p.get('pfped') : 'explorar', q: (p.get('pfpq') || '').trim() };
+  }
+  function linkPedir(q) { return '#/search?pfped=explorar&pfpq=' + encodeURIComponent(q); }
+  function montarPed() {
+    if (!PEDIR) return;
+    var r = rotaPed(), page = r && document.querySelector('#searchPage:not(.hide)');
+    document.documentElement.classList.toggle('pf-ped-on', !!page);
+    document.querySelectorAll('header.MuiAppBar-root .pf-ped, #pf-mob .pf-mped:not(.pf-map)').forEach(function (a) { a.classList.toggle('on', !!r); });
+    if (!page) { if (!r && window.PFPED && window.PFPED.esconder) window.PFPED.esconder(); return; }
+    if (window.PFPED && window.PFPED.mostrar) { window.PFPED.mostrar(page, r); return; }
+    if (Date.now() < pedCarga) return;
+    pedCarga = Date.now() + 15e3;                                     // nao carregou: tenta de novo depois
+    window.PFPED = { cfg: CFG, esc: esc, ICO: ICO, ICO_X: ICO_X, avisar: avisar, tocar: tocar, abrirPainel: abrirPainel, duracao: duracao, imagens: observarImagens, setas: montarSetas,
+      itensPorId: function (ids) { return itensPorId(ids, CAMPOS_BIB); } };
+    var s = document.createElement('script');
+    s.src = BASE + 'pobreflix-pedidos.js?v=' + VER;
+    s.onload = montarPed;
+    document.head.appendChild(s);
   }
 
   function gravarBusca() {
@@ -2114,7 +2141,7 @@
   window.addEventListener('resize', function () { if (BQ.campo) posCampo(); });
   /* ja no toque da lupa: o iPhone so abre o teclado se o foco vier do proprio toque */
   document.addEventListener('click', function (e) {
-    var lk = e.target.closest && e.target.closest('header.MuiAppBar-root a[href*="search"]');
+    var lk = e.target.closest && e.target.closest('header.MuiAppBar-root a[href*="search"]:not([href*="pfped"])');
     if (!lk || !CFG.busca || !document.getElementById('pf-tema') || e.ctrlKey || e.metaKey || e.shiftKey || document.documentElement.classList.contains('layout-tv')) return;
     BQ.q = ''; BQ.f = '';
     if (!porCampo()) return;
@@ -2235,6 +2262,7 @@
     }).join('') + '</div></div>';
   }
   function htmlNada(q) {
+    if (PEDIR) return '<div class="pf-bsnada pf-bsnada-ped"><h2>Nenhum resultado para \u201c' + esc(q) + '\u201d</h2><p>Confira se o nome está certo ou faça um pedido.</p><a class="pf-bspedir" href="' + esc(linkPedir(q)) + '">Fazer um pedido</a></div>';
     return '<div class="pf-bsnada"><p>Não encontramos resultados para "' + esc(q) + '".</p><p>Sugestões:</p><ul><li>Tente palavras-chave diferentes</li><li>Busque por filme, série, ator ou diretor</li><li>Busque um gênero, como comédia, romance ou ação</li></ul>' +
       (PEDIDOS ? '<a class="pf-bspedir" href="' + esc(PEDIDOS.replace(/\/+$/, '') + '/search?query=' + encodeURIComponent(q)) + '" target="_blank" rel="noopener">Fazer um pedido</a>' : '') + '</div>';
   }
@@ -2317,10 +2345,10 @@
         sim = semRepetir((await semErro(pedir({ limit: 20 }, 'Items/' + itens[0].Id + '/Similar'))).Items).filter(function (i) { return /^(Movie|Series)$/.test(i.Type) && !ja[i.Id] && !ja[kja(i)]; });
         if (!vale()) return;
       }
-      pintarBusca(html + htmlGrade(itens) + (sim.length > 3 ? htmlGrade(sim, 'Talvez você também goste') : ''));
+      pintarBusca(html + htmlGrade(itens) + (PEDIR ? '<div class="pf-bsoutro"><span>Procurando outro título?</span><a class="pf-bspedir" href="' + esc(linkPedir(q)) + '">Fazer um pedido</a></div>' : '') + (sim.length > 3 ? htmlGrade(sim, 'Talvez você também goste') : ''));
       return;
     }
-    var rec = await recomendados().catch(function () { return []; });
+    var rec = PEDIR ? [] : await recomendados().catch(function () { return []; });
     if (vale()) pintarBusca(html + htmlNada(q) + (rec.length ? htmlGrade(rec.slice(0, 18), 'Talvez você goste') : ''));
   }
 
@@ -2551,6 +2579,7 @@
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
     try { marcarContinuar(); } catch (e) { console.warn('[pobreflix] continuar', e); }
     try { montarBusca(); } catch (e) { console.warn('[pobreflix] busca', e); }
+    try { montarPed(); } catch (e) { console.warn('[pobreflix] pedidos', e); }
     var naInicial = /^#\/home(\?|$)/.test(location.hash) && !/[?&]tab=[1-9]/.test(location.hash);
     try { vigiarInicial(naInicial); } catch (e) { console.warn('[pobreflix] inicial', e); }
     if (!naInicial) { avisoApp(null); return; }
