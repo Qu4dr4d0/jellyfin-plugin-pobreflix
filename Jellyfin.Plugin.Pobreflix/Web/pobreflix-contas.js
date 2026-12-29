@@ -235,7 +235,9 @@
     location.reload();
   }
 
-  var bilhete = null, erroVolta = '', usarSenha = false;
+  /* com ?senha no endereco, usuario e senha aparecem mesmo no modo so e-mail: e a saida de quem administra se o e-mail falhar */
+  var comEndereco = /[?&]senha(?=[=&]|$)/.test(location.search), so = !!C.so && !comEndereco;
+  var bilhete = null, erroVolta = '', usarSenha = comEndereco;
   (function () {
     /* o que veio no endereco sai dele na hora */
     var m = /[?&]pftv=(\d+)/.exec(location.search), h = /[?&](pfg|pfl|pfge)=(\w+)/.exec(location.hash);
@@ -280,7 +282,7 @@
       lp.classList.toggle('pf-mail-on', !usarSenha); telaEmail(cx, '');
     }
     var topo = lp.querySelector('.pf-lg-topo');
-    if (topo && !topo.querySelector('.pfc-en')) {
+    if (topo && !so && !topo.querySelector('.pfc-en')) {
       var en = document.createElement('button'); en.type = 'button'; en.className = 'pfc-en'; en.textContent = 'Entrar';
       en.onclick = function () { comSenha(cx); };
       topo.appendChild(en);
@@ -403,7 +405,7 @@
   function telaCodigo(cx, email, pedido) {
     var q = trocarTela(cx, '<h1 tabindex="-1">Informe o código que enviamos para o seu email</h1>' + faixa(email) + '<form novalidate>' + htmlNums(6, false, 'Código de 6 números') +
       '<div class="err" role="alert"></div></form><p class="nt">Este código expira em 15 minutos.<br>Não recebeu o código? <button type="button" class="elo novo"></button></p>' +
-      '<div class="aju"><button type="button" aria-expanded="false" aria-controls="pfc-aju">Ajuda' + I.seta + '</button><div id="pfc-aju" hidden><p>O código pode levar um minuto para chegar. Veja também a caixa de spam e a aba Promoções.</p><button type="button" class="elo sen">Entrar com usuário e senha</button></div></div>');
+      '<div class="aju"><button type="button" aria-expanded="false" aria-controls="pfc-aju">Ajuda' + I.seta + '</button><div id="pfc-aju" hidden><p>O código pode levar um minuto para chegar. Veja também a caixa de spam e a aba Promoções.</p>' + (so ? '' : '<button type="button" class="elo sen">Entrar com usuário e senha</button>') + '</div></div>');
     porta(cx, false);
     var err = q('.err'), cx6 = q('.pfc-n'), indo = false, n = ligarNums(cx6, function () { enviar(); });
     function enviar() {
@@ -422,7 +424,7 @@
     reenviar(q('.novo'), err, function () { return api('POST', '/Codigo', { Email: email }).then(function (r) { if (r.Resultado === 'ok') { pedido = r.Pedido; n.por(''); n.foco(); } else err.textContent = falha(r.Resultado); }); });
     q('.outro').onclick = function () { telaEmail(cx, email); };
     q('.aju>button').onclick = function () { var d = q('#pfc-aju'); d.hidden = !d.hidden; this.setAttribute('aria-expanded', !d.hidden); };
-    q('.sen').onclick = function () { comSenha(cx); };
+    if (!so) q('.sen').onclick = function () { comSenha(cx); };
     n.foco();
   }
 
@@ -479,10 +481,10 @@
       tvl.abrindo = false;
       if (vez !== tvl.vez || M.usuario()) return;
       var r = x[0], qr = x[1];
-      var t = abrir('<div class="tvl"><div><h1>Entre pelo celular</h1><ol><li><b>1</b><span>Aponte a câmera para o código ao lado, ou abra <strong>' + esc(qr.Endereco) + '</strong></span></li><li><b>2</b><span>Entre na sua conta, se o celular pedir</span></li><li><b>3</b><span>Confirme este código<span class="cod">' + r.Code.slice(0, 3) + ' ' + r.Code.slice(3) + '</span></span></li></ol><button type="button" class="ger">Entrar com usuário e senha</button></div>' +
+      var t = abrir('<div class="tvl"><div><h1>Entre pelo celular</h1><ol><li><b>1</b><span>Aponte a câmera para o código ao lado, ou abra <strong>' + esc(qr.Endereco) + '</strong></span></li><li><b>2</b><span>Entre na sua conta, se o celular pedir</span></li><li><b>3</b><span>Confirme este código<span class="cod">' + r.Code.slice(0, 3) + ' ' + r.Code.slice(3) + '</span></span></li></ol><button type="button" class="ger">' + (so ? 'Mostrar outro código' : 'Entrar com usuário e senha') + '</button></div>' +
         '<div class="qr"><svg viewBox="0 0 ' + qr.Lado + ' ' + qr.Lado + '" shape-rendering="crispEdges" role="img" aria-label="QR"><path d="' + qr.Traco + '" fill="#000"/></svg></div></div>');
       t.pfDono = 'login';
-      t.querySelector('.ger').onclick = function () { tvl.senha = true; tvl.vez++; fechar(); var n = document.querySelector('#loginPage #txtManualName'); if (n) n.focus(); };
+      t.querySelector('.ger').onclick = function () { if (so) { tvl.vez++; fechar(); return; } tvl.senha = true; tvl.vez++; fechar(); var n = document.querySelector('#loginPage #txtManualName'); if (n) n.focus(); };
       (function ver() {
         if (vez !== tvl.vez) return;
         A.getJSON(A.getUrl('QuickConnect/Connect', { secret: r.Secret })).then(function (s) {
@@ -719,7 +721,7 @@
   /* ---------- e-mail da conta ---------- */
   function telaMeuEmail(convite) {
     var tem = EU.d && EU.d.Email, sai = function () { if (convite) gravar('localStorage', 'pf-email-depois', Date.now()); fechar(); };
-    var t = abrir('<div class="pfc-f"><h1>' + (tem ? 'Trocar e-mail' : 'Cadastre seu e-mail') + '</h1><p>' + (tem ? 'Um código vai para o e-mail novo, para confirmar.' : 'Com ele você entra sem senha: é só digitar o código que chega. O usuário e a senha de agora continuam valendo.') + '</p><form novalidate>' +
+    var t = abrir('<div class="pfc-f"><h1>' + (tem ? 'Trocar e-mail' : 'Cadastre seu e-mail') + '</h1><p>' + (tem ? 'Um código vai para o e-mail novo, para confirmar.' : 'Com ele você entra sem senha: é só digitar o código que chega.' + (C.so ? '' : ' O usuário e a senha de agora continuam valendo.')) + '</p><form novalidate>' +
       campo('meu', 'E-mail', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120"') + '<div class="err" role="alert"></div><button type="submit" class="bt">Continuar</button><button type="button" class="bt g">' + (convite ? 'Agora não' : 'Cancelar') + '</button></form></div>', { fecha: sai });
     var i = t.querySelector('input'), err = t.querySelector('.err');
     t.querySelector('.g').onclick = sai;
@@ -784,7 +786,7 @@
     if (!d) { setTimeout(function () { if (EU.d) atualizarConta(); }, 1500); return; }
     estilos();
     var eu = d.Lista.filter(function (p) { return limpo(p.Id) === limpo(EU.uid); })[0], velho = b.querySelector('.pfc-ct');
-    b.classList.toggle('pfc-ss', !d.Dono || d.SemSenha);
+    b.classList.toggle('pfc-ss', !d.Dono || d.SemSenha || !!C.so && !!d.Email);
     if (eu) b.querySelector('.nome b').textContent = eu.Nome;
     if (velho) velho.remove();
     var c = document.createElement('div'), linha = function (k, rot, val, acao) { return '<button type="button" class="pf-ed-c senha pfc-l" data-k="' + k + '"><span><small>' + rot + '</small><b>' + esc(val) + '</b></span><span class="tr"><em>' + acao + '</em>' + svg('<path d="M9 5l7 7-7 7"/>') + '</span></button>'; };
