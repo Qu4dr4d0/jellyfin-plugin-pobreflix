@@ -160,7 +160,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             sagas = cfg.Sagas,
             ainda = cfg.AindaAssistindo,
             apoio = ApoioController.Aberto,
-            contas = Contas.ComPerfis || Contas.Aberto ? new { perfis = Contas.ComPerfis, email = Contas.Aberto, mural = cfg.Mural, google = Google.Aberto ? Google.Publico(cfg)!.GetLeftPart(UriPartial.Authority) : string.Empty } : null
+            contas = Contas.ComPerfis || Contas.Aberto ? new { perfis = Contas.ComPerfis, email = Contas.Aberto, mural = cfg.Mural, so = cfg.SoEmail && Contas.Aberto, google = Google.Aberto ? Google.Publico(cfg)!.GetLeftPart(UriPartial.Authority) : string.Empty } : null
         });
         return $"<script defer onerror=\"var a=document.getElementById('pf-abre');if(a)a.remove()\" src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>"
             + (Contas.ComPerfis || Contas.Aberto ? $"<script defer onerror=\"window.PFCT=null\" src=\"../Pobreflix/web/pobreflix-contas.js?v={Arquivos.Versao}\"></script>" : string.Empty);

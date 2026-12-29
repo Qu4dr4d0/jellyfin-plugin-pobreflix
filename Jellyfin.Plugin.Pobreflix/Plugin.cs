@@ -105,6 +105,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Entrar com um código no e-mail. Só vale com a chave e o endereço de quem envia.</summary>
     public bool EntrarComEmail { get; set; }
 
+    /// <summary>Tira usuário e senha da tela de entrar. O endereço com ?senha continua mostrando.</summary>
+    public bool SoEmail { get; set; }
+
     /// <summary>Capas do catálogo atrás da tela de entrar com e-mail. Só títulos até 14 anos.</summary>
     public bool Mural { get; set; } = true;
 
