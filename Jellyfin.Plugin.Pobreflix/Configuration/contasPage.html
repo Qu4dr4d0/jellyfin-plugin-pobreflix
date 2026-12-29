@@ -59,6 +59,10 @@
             <div class="fieldDescription">Qualquer nome antes do @, no domínio verificado. Exemplo: entrar@exemplo.com</div>
           </div>
         </div>
+        <div class="checkboxContainer checkboxContainer-withDescription" id="pfxMural" hidden>
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Mural"><span>Capas do catálogo atrás da tela de entrar</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Qualquer visitante do site vê. Só aparecem títulos com classificação até 14 anos.</div>
+        </div>
         <div class="inputContainer">
           <input is="emby-input" type="url" id="EnderecoPublico" label="Endereço do site na internet">
           <div class="fieldDescription">Exemplo: https://filmes.exemplo.com. Vai nos e-mails e no código para entrar na TV pelo celular.</div>
@@ -86,13 +90,13 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['Perfis', 'EntrarComEmail'], TEXTOS = ['EmailChave', 'EmailRemetente', 'EnderecoPublico', 'GoogleId', 'GoogleSegredo'];
+      var CAIXAS = ['Perfis', 'EntrarComEmail', 'Mural'], TEXTOS = ['EmailChave', 'EmailRemetente', 'EnderecoPublico', 'GoogleId', 'GoogleSegredo'];
       var ERROS = { invalido: 'Esse e-mail não parece certo.', usado: 'Esse e-mail já está em outra conta.', sumiu: 'Essa conta não existe mais.' };
       var pg = document.querySelector('#PobreflixContasPage');
       function el(id) { return pg.querySelector('#' + id); }
       function cria(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e; }
       function mandar(rota, d) { return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Pobreflix/Contas/' + rota), contentType: 'application/json', dataType: 'json', data: JSON.stringify(d || {}) }); }
-      function mostrarPartes() { el('pfxEmail').hidden = el('pfxGoogle').hidden = !el('EntrarComEmail').checked; }
+      function mostrarPartes() { el('pfxEmail').hidden = el('pfxMural').hidden = el('pfxGoogle').hidden = !el('EntrarComEmail').checked; }
 
       function linha(c) {
         var li = cria('div', 'pfx-li'), tx = cria('div', 'pfx-tx'), ac = cria('div', 'pfx-ac'), rec = cria('small');
