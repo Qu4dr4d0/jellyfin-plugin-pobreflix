@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.23.0.0",
+        "changelog": "Contas e perfis, opcionais e desligados de início: vários perfis em cada conta, com Quem está assistindo?, PIN e perfil infantil; entrar com um código no e-mail ou com o Google; entrar na TV pelo celular; aparelhos conectados e troca de e-mail na página Conta.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.23.0.0.zip",
+        "checksum": "02c3b7212f123ccf05d41f4300842870",
+        "timestamp": "2026-12-29T17:08:23Z"
+      },
+      {
         "version": "1.22.0.0",
         "changelog": "Na TV: página de Pedidos para o controle (pedir, acompanhar, cancelar, aprovar e recusar), pedido pela busca e tela de Conta. Gêneros sempre em português nos Pedidos.",
         "targetAbi": "12.4.0.0",

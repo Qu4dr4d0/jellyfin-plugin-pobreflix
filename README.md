@@ -25,6 +25,8 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Tela de login própria
 - Pedidos de filmes e séries dentro do próprio site, com o Seerr/Jellyseerr por trás (opcional): explorar, pedir temporadas, acompanhar e aprovar. Precisa da chave de API do Seerr, que fica só no servidor
 - Pedir acesso na tela de login, opcional: a pessoa escolhe usuário (de 3 a 16 letras, números, _ e -) e senha, e a conta só é criada quando um administrador aprova
+- Vários perfis em cada conta, opcional: "Quem está assistindo?", com foto, PIN e perfil infantil
+- Entrar com e-mail, opcional: a pessoa recebe um código e não precisa de senha. Também dá para entrar com o Google e, na TV, pelo celular
 - *Apoie* no menu, opcional: QR code do Pix de quem cuida do servidor, com botão para copiar o código no celular
 - O logo, o nome e o ícone que você escolher, também ao instalar o site como aplicativo
 
@@ -77,6 +79,20 @@ As contas que já existem ficam como estão. Para mudar uma delas, use nas confi
 Vem desligado. Em *Painel › Pedidos de acesso*, marque as bibliotecas e o que quem for aprovado pode fazer, e ligue *Mostrar "Pedir acesso" na tela de login*.
 
 Ninguém entra antes da aprovação: até lá existe só o pedido, guardado em `data/pobreflix/acessos.json` com a senha embaralhada como o Jellyfin faz. Contas criadas assim nunca são de administrador. Há limite de pedidos por hora e de pedidos esperando.
+
+## Contas e perfis
+
+Vem desligado. Fica em *Painel › Contas e perfis*. As duas opções são independentes.
+
+**Vários perfis em cada conta.** Até 5, cada um com histórico, lista e preferências próprios. Cada perfil é um usuário do Jellyfin criado pelo plugin, com as mesmas permissões e bibliotecas da conta, e nunca de administrador. O perfil infantil só mostra o que tem classificação livre ou até 10 anos: título sem classificação fica de fora. Se o perfil principal for de administrador, ele precisa de um PIN antes de haver outros. Apps com tela própria, que não abrem o site, entram sempre no perfil principal.
+
+**Entrar com e-mail.** Os códigos saem pela [Resend](https://resend.com), com a sua chave e um domínio seu verificado lá. O código vale 10 minutos e uma vez só. A tela nunca diz se um e-mail tem conta. Usuário e senha continuam funcionando, e quem já tem conta cadastra o e-mail no primeiro acesso. Pelo painel dá para pôr ou trocar o e-mail de alguém e gerar um link de entrada de uso único.
+
+**Entrar com o Google.** Precisa do e-mail ligado e de um ID de cliente OAuth seu. Só entra quem já tem conta com o mesmo e-mail.
+
+**Na TV.** A tela de entrada mostra um código para o celular. Usa a Conexão rápida do Jellyfin, que precisa estar ligada.
+
+Tudo fica em `data/pobreflix/contas.json`, no seu servidor. Os PINs são guardados embaralhados.
 
 ## Apoie
 
