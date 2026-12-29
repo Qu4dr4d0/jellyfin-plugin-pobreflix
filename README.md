@@ -88,6 +88,8 @@ Vem desligado. Fica em *Painel › Contas e perfis*. As duas opções são indep
 
 **Entrar com e-mail.** Os códigos saem pela [Resend](https://resend.com), com a sua chave e um domínio seu verificado lá. A tela de entrar tem um campo só: quem tem conta recebe um código de 6 números, que vale 15 minutos e uma vez só, e quem não tem segue para criar a conta, que passa pela sua aprovação. Atrás dela aparecem capas do catálogo, só de títulos até 14 anos (dá para desligar no painel). Usuário e senha continuam funcionando, e quem já tem conta cadastra o e-mail no primeiro acesso. Pelo painel dá para pôr ou trocar o e-mail de alguém e gerar um link de entrada de uso único.
 
+**Só e-mail.** Opcional: tira usuário e senha da tela de entrar, e o painel mostra quais contas ainda estão sem e-mail. As senhas continuam valendo nos aplicativos do Jellyfin. Se o envio de e-mails falhar, `/web/?senha` no fim do endereço do servidor abre a tela com usuário e senha.
+
 **Entrar com o Google.** Precisa do e-mail ligado e de um ID de cliente OAuth seu. Só entra quem já tem conta com o mesmo e-mail.
 
 **Na TV.** A tela de entrada mostra um código para o celular. Usa a Conexão rápida do Jellyfin, que precisa estar ligada.

@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.25.0.0",
+        "changelog": "Nova opção Só e-mail: tira usuário e senha da tela de entrar. Vem desligada. O painel mostra quais contas ainda estão sem e-mail e o endereço reservado para entrar com senha se o e-mail falhar.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.25.0.0.zip",
+        "checksum": "a762e04f8672fac72a85c9155c8dc556",
+        "timestamp": "2026-12-29T21:24:36Z"
+      },
+      {
         "version": "1.24.0.0",
         "changelog": "Entrada com e-mail refeita: capas do catálogo ao fundo e um campo só. Quem tem conta recebe o código, quem não tem segue para criar a conta. As capas são só de títulos até 14 anos e podem ser desligadas no painel.",
         "targetAbi": "12.4.0.0",
