@@ -362,6 +362,8 @@
       return ler('Esperando').then(function (x) { esperando = x.Total; pintarAbas(); });
     }).catch(function (e) { console.warn('[pobreflix] pedidos', e); });
   };
+  /* a TV usa as mesmas regras e textos, com telas proprias (pobreflix-tv.js) */
+  P.util = { ler: ler, mandar: mandar, motivo: motivo, quando: quando, dia: dia, porExtenso: porExtenso, ano: ano, plural: plural, textoTemporadas: textoTemporadas, estado: ESTADO, img: IMG };
   P.esconder = function () { if (!el) return; clearTimeout(espera); el.remove(); el = null; chave = null; seq++; };
 
   /* ---------- painel do titulo ---------- */
@@ -428,7 +430,7 @@
       '<button type="button" class="pf-pn-x" data-a="fechar" aria-label="Fechar">' + P.ICO_X + '</button>' +
       '<div class="pf-pn-capa"><h2 class="pf-pn-tit">' + esc(f.Nome) + '</h2><div class="pf-pn-bts">' + bts + '</div></div></div>' +
       '<div class="pf-pn-corpo"><div class="pf-pn-det"><div><div class="pf-pn-meta">' + meta + '</div>' + (f.Sinopse ? '<p class="pf-pn-sin">' + esc(f.Sinopse) + '</p>' : '') + '</div>' +
-      '<div class="pf-pn-dir">' + (f.Elenco.length ? '<p><span class="pf-pn-rot">Elenco:</span> ' + esc(f.Elenco.join(', ')) + '</p>' : '') + (f.Generos.length ? '<p><span class="pf-pn-rot">Gêneros:</span> ' + esc(f.Generos.join(', ')) + '</p>' : '') + '</div></div>' +
+      '<div class="pf-pn-dir">' + (f.Elenco.length ? '<p><span class="pf-pn-rot">Elenco:</span> ' + esc(f.Elenco.join(', ')) + '</p>' : '') + (f.Generos.length ? '<p><span class="pf-pn-rot">Gêneros:</span> ' + esc(f.Generos.map(P.nomeGen).join(', ')) + '</p>' : '') + '</div></div>' +
       (serie && f.Temporadas.length ? '<section><h3>' + (pode ? 'Quais temporadas você quer?' : 'Temporadas') + '</h3><div class="pf-pd-tps">' +
         (livres.length > 1 ? '<button type="button" class="pf-pd-tp" role="checkbox" aria-checked="false" data-t="0"><i>' + P.ICO.ok + '</i><b>' + (livres.length === f.Temporadas.length ? 'Todas as temporadas' : 'Todas as que faltam') + '</b></button>' : '') +
         f.Temporadas.map(function (t) {

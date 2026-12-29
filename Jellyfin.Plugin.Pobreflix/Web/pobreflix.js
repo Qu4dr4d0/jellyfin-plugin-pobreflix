@@ -2096,11 +2096,14 @@
     if (window.PFPED && window.PFPED.mostrar) { window.PFPED.mostrar(page, r); return; }
     if (Date.now() < pedCarga) return;
     pedCarga = Date.now() + 15e3;                                     // nao carregou: tenta de novo depois
-    window.PFPED = { cfg: CFG, esc: esc, ICO: ICO, ICO_X: ICO_X, avisar: avisar, tocar: tocar, abrirPainel: abrirPainel, duracao: duracao, imagens: observarImagens, setas: montarSetas,
+    carregarPed(montarPed);
+  }
+  function carregarPed(pronto, falhou) {
+    window.PFPED = { cfg: CFG, esc: esc, ICO: ICO, ICO_X: ICO_X, avisar: avisar, tocar: tocar, abrirPainel: abrirPainel, duracao: duracao, imagens: observarImagens, setas: montarSetas, nomeGen: nomeGen,
       itensPorId: function (ids) { return itensPorId(ids, CAMPOS_BIB); } };
     var s = document.createElement('script');
     s.src = BASE + 'pobreflix-pedidos.js?v=' + VER;
-    s.onload = montarPed;
+    s.onload = pronto; s.onerror = falhou || null;
     document.head.appendChild(s);
   }
 
@@ -2674,7 +2677,12 @@
       buscarSagas: buscarSagas, sagaDe: sagaDe, filmesDaSaga: filmesDaSaga, nomeSaga: nomeSaga, itensPorId: itensPorId, prepararTemas: prepararTemas,
       listarGeneros: listarGeneros, generosBusca: generosBusca, nomeGen: nomeGen, filtroGenero: filtroGenero, recomendados: recomendados,
       semRepetir: semRepetir, noArPrimeiro: noArPrimeiro, conferirIds: conferirIds, foraDoAr: foraDoAr, textoSelo: textoSelo, buscarDados: buscarDados,
-      duracao: duracao, seloIdade: seloIdade, pessoas: pessoas, semAcento: semAcento, removerDeContinuar: removerDeContinuar, numeros: NUM_T10 };
+      duracao: duracao, seloIdade: seloIdade, pessoas: pessoas, semAcento: semAcento, removerDeContinuar: removerDeContinuar, numeros: NUM_T10,
+      foto: CFG.foto ? function () { if (!FOTO.dados) return false; abrirFotos(); return true; } : null,
+      pedidos: !PEDIR ? null : function () {
+        if (window.PFPED && window.PFPED.util) return Promise.resolve(window.PFPED.util);
+        return new Promise(function (ok, erro) { carregarPed(function () { ok(window.PFPED.util); }, erro); });
+      } };
     var s = document.createElement('script');
     s.src = BASE + 'pobreflix-tv.js?v=' + VER;
     s.onerror = function () { tvPedida = false; };

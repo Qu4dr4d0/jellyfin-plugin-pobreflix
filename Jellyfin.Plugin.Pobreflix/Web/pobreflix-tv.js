@@ -33,6 +33,7 @@
     gostei: ico('<path d="M7 11v10H3V11zM7 11l4-8c1.700 0 3 1.300 3 3v4h5.500a2 2 0 0 1 2 2.300l-1.200 7A2 2 0 0 1 18.300 21H7"/>'),
     nao: ico('<path d="M17 13V3h4v10zM17 13l-4 8c-1.700 0-3-1.300-3-3v-4H4.500a2 2 0 0 1-2-2.300l1.200-7A2 2 0 0 1 5.700 3H17"/>'),
     tirar: ico('<path d="M5 5l14 14M19 5L5 19"/>'), ajuste: ico('<circle cx="12" cy="12" r="3.200"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+    cxV: ico('<rect x="4" y="4" width="16" height="16" rx="2.5"/>'), cxC: ico('<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 12.300l3 3 5.200-6"/>'),
     sair: ico('<path d="M10 3H4v18h6M9 12h12M17 8l4 4-4 4"/>'), apaga: ico('<path d="M8 5h13v14H8l-6-7z"/><path d="M12 9.500l5 5M17 9.500l-5 5"/>'), espaco: ico('<path d="M3 10v5h18v-5"/>')
   };
 
@@ -186,7 +187,22 @@
     '#tv .cxa .bt{justify-content:center;margin:0 0 14px;padding:0 28px}',
     '#tv .avs{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:9;background:#fff;color:#000;border-radius:10px;padding:18px 34px;font-size:27px;font-weight:600;white-space:nowrap}',
     '#tv .roda{position:absolute;left:924px;top:504px;width:72px;height:72px;border-radius:50%;border:5px solid transparent;border-top-color:#e50914;border-right-color:#e50914;animation:tvroda .8s linear infinite;z-index:7}',
-    '@keyframes tvroda{to{transform:rotate(360deg)}}'
+    '@keyframes tvroda{to{transform:rotate(360deg)}}',
+    /* pedidos */
+    '#tv .ep{position:absolute;left:0;right:0;bottom:0;padding:64px 8px 16px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92) 62%);text-align:center;font-size:24px;line-height:30px;font-weight:600;color:#fff}',
+    '#tv .abt{position:absolute;left:0;top:584px;display:flex}#tv .abt .bt{min-width:250px;justify-content:center}',
+    '#tv .rec{position:absolute;left:0;top:420px;width:1920px;text-align:center}#tv .rec h1{margin:0 0 14px;font-size:44px;line-height:56px;font-weight:700}#tv .rec p{margin:0;color:#b3b3b3}',
+    '#tv .pd .txt .cab{width:780px}#tv .pd .cor .sn{color:#f0f0f0;-webkit-line-clamp:4;max-height:156px}#tv .pd .cor .sn.curta{-webkit-line-clamp:3;max-height:117px}#tv .pd .pes.av{white-space:normal;color:#e5e5e5}#tv .pd .cor .ng{margin-top:26px}',
+    '#tv .pd .jan .li{width:640px}#tv .pd .li s{margin-left:auto;padding:0 32px 0 20px;text-decoration:none;font-size:24px}#tv .pd .li.preso{color:#8f8f8f}#tv .pd .li.preso.foco{background:#6e6e6e;color:#fff}#tv .pd.nacol .jan{opacity:0}',
+    '#tv .pdb{position:absolute;left:80px;top:962px;width:640px;height:72px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#e50914;font-size:29px;font-weight:700}#tv .pdb svg{width:34px;height:34px;margin-right:14px}#tv .pdb.vazio{background:#333;color:#a8a8a8}#tv .pdb.foco{background:#fff;color:#000}',
+    '#tv .pd .cl h4{left:80px}#tv .pd .cl .ep{font-size:22px}#tv .pd:not(.nacol) .cl{opacity:.5}',
+    '#tv .pdg h1{position:absolute;left:68px;top:54px;margin:0;width:1780px;font-size:40px;line-height:52px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tv .pdg>.mt{position:absolute;left:68px;top:92px;width:1780px;color:#bcbcbc}#tv .pdg>.mt b{color:#fff}#tv .pdg .gr{left:60px;top:176px;width:1830px;height:904px}',
+    '#tv .pdr{padding:26px 0 30px 8px;display:flex;align-items:center;color:#b3b3b3}#tv .pdr .bt{margin:0 0 0 28px;color:#fff}#tv .pdr .bt.foco{color:#000}#tv .pdr.so{display:block;padding-top:220px;text-align:center}#tv .pdr.so h3{margin:0 0 12px;font-size:42px;line-height:54px;color:#fff}#tv .pdr.so .bt{display:inline-flex;margin:34px 0 0}',
+    /* conta */
+    '#tv .cta h1{position:absolute;left:80px;top:92px;margin:0;font-size:56px;line-height:68px;font-weight:800}#tv .cta .dir{position:absolute;left:793px;top:104px;width:1050px;transition:opacity .16s linear}#tv .cta .dir.apg{opacity:.5}#tv .cta .dir h2{margin:0 0 34px;font-size:36px;line-height:48px;font-weight:700}#tv .cta .dir>p{margin:22px 34px;color:#a3a3a3;font-size:25px}',
+    '#tv .opc{display:flex;align-items:center;min-height:124px;padding:0 34px;margin-bottom:14px;border-radius:14px;background:#1f1f1f}#tv .opc>div{flex:1}#tv .opc b{display:block;font-size:30px;line-height:40px;font-weight:600}#tv .opc small{display:block;font-size:24px;line-height:34px;color:#a8a8a8}#tv .opc u{text-decoration:none;font-size:26px;margin-left:24px;color:#d8d8d8;max-width:440px;text-align:right}#tv .opc.foco{background:#fff;color:#1a1a1a}#tv .opc.foco small,#tv .opc.foco u{color:#4a4a4a}',
+    '#tv .chv{position:relative;width:76px;height:42px;border-radius:21px;background:#5a5a5a;flex:none}#tv .chv::after{content:"";position:absolute;left:5px;top:5px;width:32px;height:32px;border-radius:50%;background:#fff}#tv .chv.on{background:#e50914}#tv .chv.on::after{left:39px}#tv .opc .chv+u{width:130px}#tv .fot{width:76px;height:76px;border-radius:8px;background:#333 center/cover;flex:none}',
+    '#tv .cxa>svg{width:84px;height:84px;margin:-10px auto 14px}#tv .cxa>p{margin:-18px 0 32px;color:#cfcfcf;line-height:38px}'
   ].join('');
 
   /* ---------- pecas ---------- */
@@ -194,11 +210,13 @@
   function url(id, tipo, tag, q) { return A.getUrl('Items/' + id + '/Images/' + tipo, Object.assign({ tag: tag, quality: 85 }, q)); }
   function fundo(u) { return u ? 'url("' + u + '")' : 'none'; }
   function cartaz(it) {
+    if (it.pf) return it.pf.Poster ? U.img + 'w342' + it.pf.Poster : '';
     var t = it.ImageTags || {}, q = { maxWidth: 330 };
     if (it.Type === 'Episode' && it.SeriesPrimaryImageTag) return url(it.SeriesId, 'Primary', it.SeriesPrimaryImageTag, q);
     return t.Primary && it.Type !== 'Episode' ? url(it.Id, 'Primary', t.Primary, q) : '';
   }
   function cena(it, larg) {
+    if (it.pf) return imgPed(it.pf, larg);
     var t = it.ImageTags || {}, q = { maxWidth: larg || 960 };
     if (it.BackdropImageTags && it.BackdropImageTags.length) return url(it.Id, 'Backdrop/0', it.BackdropImageTags[0], q);
     if (it.ParentBackdropImageTags && it.ParentBackdropImageTags.length) return url(it.ParentBackdropItemId, 'Backdrop/0', it.ParentBackdropImageTags[0], q);
@@ -251,6 +269,7 @@
       if (v.CollectionType === 'movies' || v.CollectionType === 'tvshows') menu.push({ t: 'bib', n: esc(v.Name), id: v.Id, tipo: v.CollectionType === 'movies' ? 'Movie' : 'Series' });
     });
     menu.push({ t: 'meu', n: esc(CFG.pagina ? CFG.meu : 'Minha lista') });
+    if (X.pedidos) menu.push({ t: 'ped', n: 'Pedidos' });
     menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('') + '<i class="pil ja"></i>';
     var f = menuEl.querySelector('.eu');
     if (eu.PrimaryImageTag) { f.style.backgroundImage = fundo(A.getUrl('Users/' + eu.Id + '/Images/Primary', { tag: eu.PrimaryImageTag, height: 120 })); f.textContent = ''; }
@@ -274,7 +293,7 @@
   function itensPerfil() {
     return [{ n: eu ? eu.Name : 'Perfil', s: 'Trocar de perfil', faz: function () { abrirCaixa('Sair desta conta para entrar com outra?', [{ n: 'Cancelar' }, { n: 'Trocar de perfil', i: I.sair, faz: function () { A.logout().then(function () { location.hash = ''; location.reload(); }, function () { location.reload(); }); } }]); } },
       { n: previaLigada() ? 'Desligar as prévias' : 'Ligar as prévias', i: I.play, fica: true, faz: function () { try { localStorage.setItem('pf-tv-previa', previaLigada() ? 'nao' : 'sim'); } catch (e) { /* sem memoria */ } avisar(previaLigada() ? 'Prévias e início automático ligados.' : 'Prévias e início automático desligados.'); } },
-      { n: 'Ajustes', i: I.ajuste, faz: function () { location.hash = '#/mypreferencesmenu'; } },
+      { n: 'Conta', i: I.ajuste, faz: abrirConta },
       { n: 'Fechar o ' + (CFG.nome || 'aplicativo'), i: I.sair, faz: caixaSair }];
   }
   function pintarPerfil() {
@@ -304,7 +323,7 @@
   function criarCt(l, j) {
     var it = l.l[j], u = cartaz(it), g = 'tvn' + (++nGrad);
     var c = el('<div class="ct ja">' + (l.top ? '<svg class="num" viewBox="0 0 100 142" preserveAspectRatio="none"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="' + (j ? 63 : 18) + '" y1="0" x2="' + (j ? 103 : 128) + '" y2="0"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs><path d="' + X.numeros[j] + '" stroke="url(#' + g + ')"/></svg>' : '') +
-      '<div class="po">' + (u ? '' : '<b>' + esc(nome(it)) + '</b>') + barra(pct(it)) + '</div></div>');
+      '<div class="po">' + (u ? '' : '<b>' + esc(nome(it)) + '</b>') + barra(pct(it)) + (it.pf && estadoPed(it) ? '<span class="ep">' + estadoPed(it) + '</span>' : '') + '</div></div>');
     if (u) c.querySelector('.po').style.backgroundImage = fundo(u);
     if (X.foraDoAr(it.Id)) c.classList.add('fora');
     l.fx.appendChild(c); return c;
@@ -356,7 +375,7 @@
       if (l.l) {
         clearTimeout(l.fecha);
         if (i > p.r && l.aberta && p.vivo) l.fecha = setTimeout(function () { if (l.el && p.linhas.indexOf(l) > p.r) fecharFila(l); }, 290);
-        else if (i <= p.r) { pintarFila(l, true); pintarFoco(p, l, ativa, noMenu); }
+        else if (i <= p.r) { pintarFila(l, true); pintarFoco(p, l, ativa, noMenu); if (l.bot) pintarBots(l, ativa && !noMenu); if (l.traz && ativa && l.f > l.l.length - 7) l.traz(p); }
         else fecharFila(l);
       }
       else {
@@ -370,7 +389,7 @@
   /* parado num cartao, comeca a previa dentro dele; no destaque tambem */
   function previaDaFila(p, noMenu) {
     var l = p.linhas[p.r], it = l && (l.l ? l.l[l.f] : l.hero), k = p.r + ':' + (it && it.Id);
-    if (P() !== p || noMenu || !it) return pararPrevia();
+    if (P() !== p || noMenu || !it || it.pf) return pararPrevia();
     if (pv && pv.k === k) return;
     var h = l.hero && l.el.querySelector('.hero');
     previa(h || l.fc && l.fc.firstElementChild, it, 1500, h && function (on) { h.classList.toggle('vendo', on); }); if (pv) pv.k = k;
@@ -422,10 +441,11 @@
     tx.className = 'tx ja' + (pr ? ' pgs' : ''); d2.className = 'ds ja'; d2.style.transform = primeira ? 'none' : 'translate3d(' + 16 * dir + 'px,0,0)';
     tx.innerHTML = (lg ? '<img class="lg" src="' + esc(lg) + '">' : '<div class="nm">' + esc(nome(it)) + '</div>') + '<div class="selos"></div>' + barra(pr);
     var mt = d2.querySelector('.mt'), sn = d2.querySelector('.sn'), sl = tx.querySelector('.selos');
-    mt.innerHTML = linhaInfo({ it: it }, it); sn.textContent = it.Overview || '';
+    mt.innerHTML = it.pf ? infoPed(it) : linhaInfo({ it: it }, it); sn.textContent = it.Overview || '';
     var ss = [];
+    if (it.pf && estadoPed(it)) ss.push(estadoPed(it));
     if (X.foraDoAr(it.Id)) ss.push('Indisponível agora');
-    function selos() { sl.innerHTML = ss.map(function (s) { return '<span><i></i>' + esc(s) + '</span>'; }).join(''); }
+    function selos() { sl.innerHTML = ss.map(function (s) { return '<span>' + (it.pf ? '' : '<i></i>') + esc(s) + '</span>'; }).join(''); }
     selos();
     ts[v].classList.remove('on', 'ja'); ds[v].classList.remove('on', 'ja');
     tx.getBoundingClientRect();
@@ -436,6 +456,11 @@
     tFoco = setTimeout(function () {
       adiantar(l.l[l.f + 1]); adiantar(l.l[l.f - 1]); adiantar(l.l[l.f + 2]);
       var ab = p.linhas[p.r + 1]; if (ab && ab.l) adiantar(ab.l[ab.f]);
+      if (it.pf) {
+        /* a sinopse vem do servidor de pedidos: so para quem parou no cartao */
+        if (!l.bot) tFoco = setTimeout(function () { ficha(it.pf).then(function (f) { if (vale()) { mt.innerHTML = infoPed(it, f); sn.textContent = f.Sinopse || ''; } }).catch(function () {}); }, 260);
+        return;
+      }
       X.buscarDados(it.Id).then(function (d) {
         if (!vale()) return;
         mt.innerHTML = linhaInfo(d, it); sn.textContent = d.it.Overview || (d.serie && d.serie.Overview) || '';
@@ -555,14 +580,14 @@
     var u = h && cena(h, 1784); if (!u) return Promise.resolve();
     return new Promise(function (r) { var im = new Image(); setTimeout(r, 800); im.onerror = r; im.onload = function () { if (im.decode) im.decode().then(r, r); else r(); }; im.src = u; });
   }
-  function montarPagina(m) { return Promise.resolve(m.t === 'busca' ? pagBusca() : m.t === 'inicio' ? pagInicio() : m.t === 'bib' ? pagBib(m) : pagMeu()); }
+  function montarPagina(m) { return Promise.resolve(m.t === 'busca' ? pagBusca() : m.t === 'inicio' ? pagInicio() : m.t === 'bib' ? pagBib(m) : m.t === 'ped' ? pagPedidos() : pagMeu()); }
   /* com a tela inicial ja aberta, deixa as outras paginas do menu prontas, uma por vez */
   var fazendo = {};
   async function preparar() {
     var de = usuarioDe, g = guardadas;
     for (var i = 0; i < menu.length; i++) {
       var m = menu[i], ch = m.t + (m.id || '');
-      if (m.t === 'meu' || m.t === 'inicio' || g[ch]) continue;
+      if (m.t === 'meu' || m.t === 'ped' || m.t === 'inicio' || g[ch]) continue;
       await new Promise(function (r) { setTimeout(r, 400); });
       if (usuarioDe !== de || !ligada()) return;
       try { fazendo[ch] = montarPagina(m); var p = await fazendo[ch]; if (usuarioDe !== de) return; if (p && !g[ch]) g[ch] = { p: p, em: Date.now() }; await imagemPronta(p && p.linhas[0] && p.linhas[0].hero); }
@@ -580,14 +605,14 @@
       try { p = await (fazendo[ch] || montarPagina(m)); }
       catch (e) { console.warn('[pobreflix] tv, pagina', e); if (v === vezMenu) avisar('Não foi possível carregar. Tente de novo.'); }
       clearTimeout(tr);
-      if (p && m.t !== 'meu') guardadas[ch] = { p: p, em: Date.now() };
+      if (p && m.t !== 'meu' && m.t !== 'ped') guardadas[ch] = { p: p, em: Date.now() };
     }
     if (v === vezMenu && p && p.linhas[0]) { abrindo = true; await imagemPronta(p.linhas[0].hero); }
     if (v !== vezMenu) return;
     abrindo = false; roda(false);
     if (!p) return;
     if (!manter || querEntrar) mFoco = -1;
-    p.r = 0; pilha = [p]; mostrarPagina(p, 'menu');
+    p.r = p.comeca || 0; p.comeca = 0; pilha = [p]; mostrarPagina(p, 'menu');
   }
   function entrarPagina() {
     var i = mFoco - 1; clearTimeout(tMenu);
@@ -731,6 +756,7 @@
   /* ---------- pagina do titulo ----------
      a tela corta para o preto enquanto carrega; depois entra o texto e, por ultimo, a imagem */
   async function abrirTitulo(it, op) {
+    if (it.pf) { var lp = P().linhas[P().r]; return abrirPedir(it, lp && lp.ped ? [] : lp && lp.l, lp); }
     if (ocupado) return;
     var t = it;
     if (it.Type === 'Episode' && it.SeriesId) {
@@ -936,6 +962,7 @@
 
   /* da pagina do titulo: ficam so o logo, a linha de informacoes e a imagem ate o video abrir */
   async function tocar(it) {
+    if (it.pf) return abrirTitulo(it);
     indoTocar = Date.now() + 15e3; pararPrevia();
     var p = P(), t = p && p.titulo, v = indoTocar; if (t) p.el.classList.add('indo');
     pilha.forEach(function (x) { x.jaTocou = true; });
@@ -1063,15 +1090,21 @@
       [].forEach.call(tec.children, function (d, i) { d.classList.toggle('foco', aqui && p.zona === 'tec' && i === p.k); });
       [].forEach.call(sug.children, function (d, i) { d.classList.toggle('foco', aqui && p.zona === 'sug' && i === p.s); d.classList.toggle('sel', noSug && i === p.s && !(aqui && p.zona === 'sug')); });
       [].forEach.call(gr.querySelectorAll('.cz'), function (d, i) { d.classList.toggle('foco', aqui && p.zona === 'gr' && i === p.g); });
+      var bp = gr.querySelector('.pdr .bt'); if (bp) bp.classList.toggle('foco', aqui && !!noPed());
       bsc.classList.toggle('sobe', noSug);
       sug.style.transform = 'translate3d(0,' + -66 * (noSug ? Math.max(0, Math.min(p.s - FIXO, p.sugs.length - CABE)) : 0) + 'px,0)';
-      gr.firstElementChild.style.transform = 'translate3d(0,' + -(p.zona === 'gr' ? Math.floor(p.g / COL) : 0) * 420 + 'px,0)';
+      gr.firstElementChild.style.transform = 'translate3d(0,' + -(p.zona === 'gr' ? Math.floor(Math.max(0, Math.min(p.g, p.its.length - 1)) / COL) : 0) * 420 + 'px,0)';
     };
     function porSugs(l) { p.sugs = l; if (p.s >= l.length) p.s = 0; if (!l.length && p.zona === 'sug') p.zona = 'tec'; sug.innerHTML = l.map(function (s) { return '<p>' + esc(s.n) + '</p>'; }).join(''); }
     function por(r) {
       p.its = r.its; p.g = 0; h2.textContent = r.t;
       gr.querySelector('.cx').innerHTML = r.its.map(function (it) { var u = cartaz(it); return '<div class="cz" style="background-image:' + esc(fundo(u)) + '">' + (u ? '' : '<b>' + esc(nome(it)) + '</b>') + '</div>'; }).join('');
-      if (!r.its.length && p.zona === 'gr') p.zona = p.de;
+      /* depois dos resultados (ou no lugar deles), pedir o que nao temos */
+      p.ped = X.pedidos && r.ped || '';
+      var pd = gr.querySelector('.pdr'); if (pd) pd.remove();
+      h2.style.display = p.ped && !r.its.length ? 'none' : '';
+      if (p.ped) gr.firstElementChild.appendChild(el('<div class="pdr' + (r.its.length ? '' : ' so') + '">' + (r.its.length ? '<span>Procurando outro título?</span>' : '<h3>Nenhum resultado para "' + esc(p.ped) + '"</h3><span>Confira se o nome está certo ou faça um pedido.</span><br>') + '<div class="bt"><span>Fazer um pedido</span></div></div>'));
+      if (!r.its.length && !p.ped && p.zona === 'gr') p.zona = p.de;
     }
     function porFiltro(f) { return lista('Items', Object.assign({ Recursive: true, IncludeItemTypes: 'Movie,Series', Limit: 60 }, f.q)).then(function (l) { return { t: f.n, its: X.semRepetir(l) }; }); }
     async function porTexto(q) {
@@ -1085,9 +1118,10 @@
       var its = X.semRepetir(r[0]), nq = X.semAcento(q);
       var ps = (r[1] || []).filter(function (x) { return (' ' + X.semAcento(x.Name)).indexOf(' ' + nq) >= 0; }).map(function (x) { return { n: x.Name, q: { PersonIds: x.Id, SortBy: 'PremiereDate', SortOrder: 'Descending' } }; });
       var s = (cats || []).filter(function (g) { return X.semAcento(g.n).indexOf(nq) === 0; }).concat(ps).slice(0, 9);
-      if (!its.length && s.length) { var f = await porFiltro(s[0]); f.sugs = s; return f; }
-      return { t: its.length ? 'Resultados para "' + q + '"' : 'Nada encontrado para "' + q + '"', its: its, sugs: s };
+      if (!its.length && s.length) { var f = await porFiltro(s[0]); f.sugs = s; f.ped = q; return f; }
+      return { t: its.length ? 'Resultados para "' + q + '"' : 'Nada encontrado para "' + q + '"', its: its, sugs: s, ped: q };
     }
+    function noPed() { return p.zona === 'gr' && p.ped && p.g >= p.its.length; }
     /* parar numa categoria ja mostra os titulos dela; enquanto o foco anda, os de antes ficam apagados */
     function mostrar(atraso) {
       var s = p.zona === 'sug' ? p.sugs[p.s] : null, q = p.q.trim(), ch = s ? 'c:' + s.n : 'q:' + q;
@@ -1115,7 +1149,7 @@
           var d = tec.children[n]; d.classList.add('bate'); setTimeout(function () { d.classList.remove('bate'); }, 110);
           h2.textContent = p.q ? 'Resultados para "' + p.q + '"' : 'Recomendados para você'; mostrar(350);
         } else if (k === 'esq') { if (n > 1 ? col > 0 : n > 0) p.k--; }
-        else if (k === 'dir') { if (n > 1 ? col < 5 : n < 1) p.k++; else if (p.its.length) { p.de = 'tec'; p.zona = 'gr'; } }
+        else if (k === 'dir') { if (n > 1 ? col < 5 : n < 1) p.k++; else if (p.its.length || p.ped) { p.de = 'tec'; p.zona = 'gr'; } }
         else if (k === 'cima') { if (!lin) return false; p.k = lin === 1 ? (col < 3 ? 0 : 1) : n - 6; }
         else if (k === 'baixo') { if (!lin) p.k = 2 + col; else if (lin < 6) p.k = n + 6; else if (p.sugs.length) { p.zona = 'sug'; p.s = 0; mostrar(450); } }
         else return false;
@@ -1124,21 +1158,376 @@
         else if (k === 'baixo') { if (p.s < p.sugs.length - 1) { p.s++; mostrar(450); } }
         else if (k === 'dir' || k === 'ok') { if (vendo === quer && p.its.length) { p.de = 'sug'; p.zona = 'gr'; } }
         else if (k !== 'esq') return false;
+      } else if (noPed()) {
+        if (k === 'cima') { if (!p.its.length) return false; p.g = p.its.length - 1; } else if (k === 'esq') { p.zona = p.de; p.g = 0; } else if (k === 'ok') { procurarPedir(p.ped); return true; }
       } else {
         if (k === 'esq') { if (p.g % COL) p.g--; else p.zona = p.de; } else if (k === 'dir') { if (p.g % COL < COL - 1 && p.g < p.its.length - 1) p.g++; }
-        else if (k === 'cima') { if (p.g < COL) return false; p.g -= COL; } else if (k === 'baixo') { if (Math.floor(p.g / COL) < Math.floor((p.its.length - 1) / COL)) p.g = Math.min(p.its.length - 1, p.g + COL); }
+        else if (k === 'cima') { if (p.g < COL) return false; p.g -= COL; } else if (k === 'baixo') { if (Math.floor(p.g / COL) < Math.floor((p.its.length - 1) / COL)) p.g = Math.min(p.its.length - 1, p.g + COL); else if (p.ped) p.g = p.its.length; }
         else if (k === 'ok') abrirTitulo(p.its[p.g]); else if (k === 'play') tocar(p.its[p.g]); else return false;
       }
       p.pintar(); return true;
     };
     mostrar(0); return p;
   }
+  /* ---------- Pedidos ----------
+     Os titulos que ainda nao temos viram cartoes iguais aos outros: { pf: titulo ou pedido, ped: de que lista veio } */
+  var U = null, fichas = {}, pedVai = '', ultPed = {};
+  function ligarPed() { return U ? Promise.resolve(U) : X.pedidos().then(function (u) { U = u; return u; }); }
+  function paraPedir(t, ped) { return { Id: ped ? ped + t.Numero : t.Tipo + t.Id, Type: t.Tipo === 'tv' ? 'Series' : 'Movie', Name: t.Nome, pf: t, ped: ped || '' }; }
+  function imgPed(t, larg) { return t.Fundo ? U.img + (larg > 1000 ? 'w1280' : larg < 500 ? 'w500' : 'w1280') + t.Fundo : t.Poster ? U.img + 'w780' + t.Poster : ''; }
+  function ficha(t, nova) {
+    var k = t.Tipo + '/' + t.Id;
+    if (nova || !fichas[k]) { fichas[k] = U.ler('Titulo/' + k); fichas[k].catch(function () { delete fichas[k]; }); }
+    return fichas[k];
+  }
+  function estadoPed(it) {
+    var e = it.pf.Estado;
+    if (!it.ped) return e === 'tem' ? 'Já temos' : e === 'pedido' ? 'Já pedido' : '';
+    if (e === 'chegou') return it.ped === 'aprovar' ? 'Já está no site' : 'Já chegou';
+    return it.ped === 'aprovar' ? '' : it.ped === 'aprovados' ? 'Ainda não chegou' : U.estado[e] || '';
+  }
+  function infoPed(it, f) {
+    var t = it.pf, serie = t.Tipo === 'tv', d = U.dia(t.Data);
+    if (it.ped) return pontos([serie ? 'Série' : 'Filme', serie ? U.textoTemporadas(t.Temporadas) : U.ano(t.Data), 'Pedido ' + (t.Por ? 'por ' + esc(t.Por) + ', ' : '') + U.quando(t.Em)]);
+    return pontos([serie ? 'Série' : 'Filme', d && d > new Date() ? 'Estreia em ' + U.porExtenso(d) : U.ano(t.Data), !f ? '' : serie ? U.plural(f.Temporadas.length, 'temporada', 'temporadas') : f.Minutos ? X.duracao(f.Minutos * 6e8) : '', f && f.Generos[0] ? esc(X.nomeGen(f.Generos[0])) : '']);
+  }
+  function falhaPed(e, feito) { avisar(U ? U.motivo(e, feito) : 'Não deu certo agora. Tente de novo daqui a pouco.'); }
+
+  function filaPed(t, r, ped, rota) {
+    if (!r || !r.Pedidos.length) return null;
+    var l = fila(t, r.Pedidos.map(function (x) { return paraPedir(x, ped); }), { ped: ped, total: r.Total });
+    var indo = false;
+    l.nomear = function () { l.t = ped === 'aprovar' ? t + ' (' + l.total + ')' : t; };
+    l.nomear();
+    /* listas compridas chegam aos pedacos */
+    l.traz = function (p) {
+      if (indo || l.l.length >= l.total) return;
+      indo = true;
+      U.ler(rota, { pular: l.l.length }).then(function (n) {
+        var ha = {}; l.l.forEach(function (x) { ha[x.Id] = 1; });
+        var novos = n.Pedidos.map(function (x) { return paraPedir(x, ped); }).filter(function (x) { return !ha[x.Id]; });
+        l.total = novos.length ? n.Total : l.l.length; l.l = l.l.concat(novos); indo = false;
+        if (novos.length && P() === p) pintar(p);
+      }).catch(function (e) { console.warn('[pobreflix] tv, pedidos', e); l.total = l.l.length; });
+    };
+    if (ped === 'aprovar') { l.bot = function () { return botoesAprovar(l.l[l.f], l); }; l.nb = null; l.tecla = function (k) { return teclaAprovar(l, k); }; }
+    return l;
+  }
+  async function linhasPed() {
+    await ligarPed();
+    var adm = eu && eu.Policy && eu.Policy.IsAdministrator, falhou = 0;
+    /* uma lista que falhou fica como estava, em vez de sumir da tela */
+    if (ultPed.de !== uid()) ultPed = { de: uid() };
+    function pega(rota) { return U.ler(rota).then(function (r) { ultPed[rota] = r; return r; }, function (e) { falhou++; console.warn('[pobreflix] tv, pedidos', e); return ultPed[rota] || null; }); }
+    var r = await Promise.all([pega('Inicio'), pega('Meus'), adm ? pega('Esperando') : null, adm ? pega('Aprovados') : null, adm ? pega('Recusados') : null]);
+    var i = r[0] || { Filmes: [], Series: [], Breve: [] };
+    function cartoes(l) { return l.map(function (t) { return paraPedir(t); }); }
+    var ls = [filaPed('Para aprovar', r[2], 'aprovar', 'Esperando'), fila('Em alta', cartoes(i.Filmes)), filaPed('Meus pedidos', r[1], 'meus', 'Meus'),
+      fila('Séries em alta', cartoes(i.Series)), fila('Em breve nos cinemas', cartoes(i.Breve)), filaPed('Aprovados', r[3], 'aprovados', 'Aprovados'), filaPed('Recusados', r[4], 'recusados', 'Recusados')].filter(Boolean);
+    if (!ls.length && falhou) throw new Error('pedidos fora do ar');
+    return ls;
+  }
+  async function pagPedidos() {
+    var ls;
+    try { ls = await linhasPed(); } catch (e) { console.warn('[pobreflix] tv, pedidos', e); }
+    if (!ls || !ls.length) return recado('Os pedidos estão fora do ar', 'Tente de novo daqui a pouco.');
+    var p = novaPagina(ls); p.ped = true;
+    if (pedVai) { ls.forEach(function (l, i) { if (l.ped === pedVai) p.comeca = i; }); pedVai = ''; }
+    /* voltando de um titulo: o que foi pedido, cancelado ou respondido aparece mudado */
+    p.reaparecer = function () { if (p.sujo) recarregarPed(p); };
+    return p;
+  }
+  function recado(t, s) {
+    var p = novaPagina([]);
+    p.el.innerHTML = '<div class="rec"><h1>' + esc(t) + '</h1><p>' + esc(s) + '</p></div>';
+    p.pintar = function () {}; p.tecla = function (k) { return k !== 'cima'; }; return p;
+  }
+  async function recarregarPed(p) {
+    p.sujo = false;
+    try {
+      var velha = p.linhas[p.r], ls = await linhasPed(), r = -1;
+      if (!ls.length) return;
+      ls.forEach(function (l, i) { p.linhas.forEach(function (v) { if (v.t === l.t || v.ped && v.ped === l.ped) l.f = Math.min(v.f, l.l.length - 1); }); if (velha && (velha.ped ? l.ped === velha.ped : l.t === velha.t)) r = i; });
+      p.linhas.forEach(function (l) { if (l.el) l.el.remove(); });
+      p.linhas = ls; p.r = r >= 0 ? r : Math.min(p.r, ls.length - 1); p.vivo = false;
+      if (P() === p) pintar(p);
+    } catch (e) { console.warn('[pobreflix] tv, pedidos', e); }
+  }
+  function sujarPed() { pilha.forEach(function (x) { if (x.ped) x.sujo = true; }); }
+  function verMeus() { pedVai = 'meus'; for (var i = 0; i < menu.length; i++) if (menu[i].t === 'ped') return irMenu(i); }
+
+  /* responder: os botoes ficam embaixo do cartao, na propria fileira */
+  function botoesAprovar(it, l) {
+    if (it.pf.Estado === 'chegou') return [{ n: 'Dar como atendido', i: I.ok, faz: function () { return responder(it, l, 'Atendido', 'Pedido dado como atendido'); } }];
+    return [{ n: 'Aprovar', i: I.ok, faz: function () { return responder(it, l, 'Aprovar', '"' + it.Name + '" aprovado'); } },
+      { n: 'Recusar', i: I.tirar, faz: function () { abrirCaixa('Recusar "' + it.Name + '"?', [{ n: 'Cancelar' }, { n: 'Recusar', faz: function () { responder(it, l, 'Recusar', '"' + it.Name + '" recusado'); } }]); } }];
+  }
+  function teclaAprovar(l, k) {
+    if (l.nb == null) { if (k !== 'baixo') return false; l.nb = 0; return true; }
+    var b = l.bot();
+    if (k === 'esq') l.nb = Math.max(0, l.nb - 1); else if (k === 'dir') l.nb = Math.min(b.length - 1, l.nb + 1);
+    else if (k === 'cima') l.nb = null; else if (k === 'baixo') { l.nb = null; return false; }
+    else if (k === 'ok') b[l.nb].faz();
+    return true;
+  }
+  function pintarBots(l, ativa) {
+    var c = l.fc && l.fc.querySelector('.abt'); if (!l.fc) return;
+    if (!c) { c = el('<div class="abt"></div>'); l.fc.appendChild(c); }
+    var no = ativa && l.nb != null; l.fc.classList.toggle('solta', !ativa || no);
+    c.innerHTML = l.bot().map(function (b, i) { return '<div class="bt' + (no && i === l.nb ? ' foco' : '') + '">' + b.i + '<span>' + b.n + '</span></div>'; }).join('');
+  }
+  async function responder(it, l, acao, texto) {
+    if (it.indo) return; it.indo = true;
+    try {
+      await U.mandar('POST', it.pf.Numero + '/' + acao); avisar(texto); ficha(it.pf, true).catch(function () {});
+    } catch (e) {
+      it.indo = false;
+      avisar(e && e.status === 404 ? 'Este pedido não existe mais.' : U.motivo(e));
+      if (!e || e.status !== 404 && e.status !== 409) return;
+    }
+    var topo = P();
+    pilha.forEach(function (p) {
+      if (p.linhas.indexOf(l) < 0) return;
+      var i = l.l.indexOf(it); if (i >= 0) { l.l.splice(i, 1); l.total--; }
+      l.f = Math.max(0, Math.min(l.f, l.l.length - 1)); l.nb = null; l.nomear(); p.sujo = true;
+      if (p === topo) { trocarFila(p, l); recarregarPed(p); }
+    });
+    if (topo.pedir) voltar();
+  }
+
+  /* ---------- pagina de um titulo que da para pedir ---------- */
+  async function abrirPedir(it, grupo, fileira) {
+    if (ocupado) return; ocupado = true;
+    var tr = setTimeout(function () { roda(true); }, 500), t = it.pf;
+    try {
+      /* filme que ja temos: abre a pagina normal dele */
+      if (t.Item && t.Tipo === 'movie' && !it.ped) {
+        var real = (await X.itensPorId([t.Item], IMG.Fields))[0];
+        if (real) { ocupado = false; abrirTitulo(real); return; }
+      }
+      await ligarPed();
+      abrir(pagPedir(it, await ficha(t, true), grupo || [], fileira), 'lado');
+    } catch (e) { falhaPed(e); }
+    finally { clearTimeout(tr); roda(false); ocupado = false; }
+  }
+  function assistirPed(id) {
+    return X.itensPorId([id], IMG.Fields).then(function (l) { if (!l[0]) return avisar('Não foi possível abrir. Tente de novo.'); if (l[0].Type === 'Movie') return tocar(l[0]); return abrirTitulo(l[0]); });
+  }
+  function pagPedir(it, f, grupo, fileira) {
+    var p = { linhas: [], pedir: true, k: 0, top: 0, zona: 'l', f: f, esc: {}, rows: [], indo: false,
+      el: el('<div class="pag tt pd"><div class="fun"><div class="fi"></div></div><div class="txt"></div><div class="jan"></div><div class="pdb"></div><div class="cl"></div></div>') };
+    var q = function (s) { return p.el.querySelector(s); }, txt = q('.txt'), jan = q('.jan'), pdb = q('.pdb'), cl = q('.cl'), serie = f.Tipo === 'tv', fim = 430, nc = 0, livres = [], comTemp = false;
+    grupo = grupo.filter(function (x) { return x.Id !== it.Id && !(x.pf.Tipo === f.Tipo && x.pf.Id === f.Id); }).slice(0, 24);
+    var u = imgPed(f, 1280), im = new Image();
+    im.onload = function () { var e = q('.fi'); e.style.backgroundImage = fundo(u); e.classList.add('on'); }; if (u) im.src = u;
+
+    function meus() { return it.ped === 'meus' && it.pf.Estado !== 'espera'; }
+    function montar() {
+      f = p.f; livres = f.Temporadas.filter(function (t) { return t.Estado === '' || t.Estado === 'parte'; });
+      var pode = serie ? livres.length > 0 : f.Estado === '', r = [], adm = /^(aprovar|aprovados|recusados)$/.test(it.ped);
+      comTemp = serie && f.Temporadas.length > 0 && !it.ped;
+      p.pode = pode && !adm && !(serie && it.ped);
+      if (it.ped === 'aprovar') r = botoesAprovar(it, fileira);
+      if (f.Item) r.push({ n: 'Assistir', i: I.play, faz: function () { return assistirPed(f.Item); } });
+      if (!serie && p.pode) r.push({ n: 'Pedir filme', i: I.mais, faz: function () { return pedir(null); } });
+      var num = it.ped === 'meus' && it.pf.Estado === 'espera' ? it.pf.Numero : f.Meu;
+      if (num && !adm) r.push({ n: 'Cancelar pedido', i: I.tirar, faz: function () { abrirCaixa('Cancelar o pedido de "' + f.Nome + '"?', [{ n: 'Voltar' }, { n: 'Cancelar pedido', faz: function () { cancelar(num); } }]); } });
+      if (meus() && !p.fora) r.push({ n: 'Remover do histórico', i: I.tirar, faz: esconder });
+      if (it.ped === 'meus' && serie && livres.length) r.push({ n: 'Pedir outras temporadas', i: I.mais, faz: function () { return abrirPedir(paraPedir({ Tipo: f.Tipo, Id: f.Id, Nome: f.Nome, Data: f.Data, Poster: f.Poster, Fundo: f.Fundo, Estado: f.Estado, Item: f.Item })); } });
+      var antes = r.length;
+      if (!it.ped && !serie) r.push({ n: 'Meus pedidos', i: I.eps, faz: verMeus });
+      if (comTemp) {
+        if (p.pode && livres.length > 1) r.push({ n: livres.length === f.Temporadas.length ? 'Todas as temporadas' : 'Todas as que faltam', todas: true });
+        f.Temporadas.forEach(function (t) {
+          var d = U.dia(t.Data), livre = t.Estado === '' || t.Estado === 'parte';
+          r.push({ n: 'Temporada ' + t.Numero, t: t.Numero, preso: !livre, s: t.Estado === 'tem' ? 'Já temos' : t.Estado === 'pedido' ? 'Já pedida' : t.Estado === 'parte' ? 'Temos ' + t.Tem + ' de ' + t.Episodios : d && d > new Date() ? 'Estreia em ' + U.porExtenso(d) : U.plural(t.Episodios, 'episódio', 'episódios') });
+        });
+        if (livres.length === 1) p.esc[livres[0].Numero] = true;
+      }
+      p.rows = r; p.k = Math.max(0, Math.min(p.k, r.length - 1)); if (p.zona === 'bt' && !(comTemp && p.pode)) p.zona = 'l';
+      var nota = f.Nota ? '\u2605 ' + f.Nota.toFixed(1).replace('.', ',') : '', dt = U.dia(f.Data), st = it.ped ? estadoPed(it) : f.Meu ? 'Aguardando aprovação' : f.Estado === 'tem' ? 'Já temos' : f.Estado === 'pedido' && !pode ? 'Já pedido' : '';
+      if (p.novoEstado != null) st = p.novoEstado;
+      var aviso = it.ped === 'aprovar' ? 'Pedido por ' + (it.pf.Por || 'alguém') + ', ' + U.quando(it.pf.Em) + (it.pf.Temporadas && it.pf.Temporadas.length ? '. ' + U.textoTemporadas(it.pf.Temporadas) : '') + '.'
+        : f.Meu ? 'Você acompanha a resposta em Meus pedidos.' : p.pode ? 'O pedido passa por aprovação.' : f.Estado === 'pedido' && !it.ped ? 'Alguém já pediu este título. Quando chegar, ele aparece aqui.' : f.Estado === 'tem' && !f.Item ? 'Este título já está no site, mas não aparece na sua conta.' : '';
+      txt.innerHTML = '<div class="cab"><div class="nm">' + esc(f.Nome) + '</div></div><div class="cor"><div class="mt">' +
+        pontos([dt && dt > new Date() ? 'Estreia em ' + U.porExtenso(dt) : U.ano(f.Data), serie ? U.plural(f.Temporadas.length, 'temporada', 'temporadas') : f.Minutos ? X.duracao(f.Minutos * 6e8) : '', f.Generos[0] ? esc(X.nomeGen(f.Generos[0])) : '', nota]) + (st ? '<span class="qd">' + esc(st) + '</span>' : '') + '</div>' +
+        (f.Sinopse ? '<div class="sn' + (comTemp ? ' curta' : '') + '">' + esc(f.Sinopse) + '</div>' : '') + (!comTemp && f.Elenco.length ? '<div class="pes"><div>Elenco: ' + esc(f.Elenco.slice(0, 4).join(', ')) + '</div></div>' : '') +
+        (comTemp && !antes ? '<div class="ng">' + (p.pode ? 'Quais temporadas você quer?' : 'Temporadas') + '</div>' : '') + (aviso && !(comTemp && p.pode) ? '<div class="pes av">' + esc(aviso) + '</div>' : '') + '</div>';
+    }
+    function escolhidas() { return livres.filter(function (t) { return p.esc[t.Numero]; }).map(function (t) { return t.Numero; }); }
+    p.pintar = function () {
+      var cor = txt.querySelector('.cor'), n = p.rows.length, naCol = p.zona === 'col', bar = comTemp && p.pode, y0, cabe, ne = escolhidas().length;
+      fim = 230 + cor.offsetHeight; y0 = fim + 56; cabe = Math.max(2, Math.floor(((bar ? 930 : 1010) - y0) / 69) + (bar ? 0 : 1));
+      if (p.k > p.top + cabe - 1) p.top = p.k - cabe + 1; else if (p.k < p.top) p.top = p.k;
+      p.top = Math.max(0, Math.min(p.top, n - cabe));
+      p.el.classList.toggle('nacol', naCol);
+      while (jan.children.length > n) jan.lastChild.remove();
+      p.rows.forEach(function (r, i) {
+        var e = jan.children[i]; if (!e) { e = document.createElement('div'); jan.appendChild(e); }
+        var marca = r.t || r.todas, on = r.todas ? ne === livres.length : !!p.esc[r.t] || r.preso;
+        var h = (marca ? on ? I.cxC : I.cxV : r.i) + '<span>' + esc(r.n) + '</span>' + (r.s ? '<s>' + esc(r.s) + '</s>' : '');
+        e.className = 'li' + (p.zona === 'l' && i === p.k ? ' foco' : '') + (r.preso ? ' preso' : '');
+        if (e._h !== h) { e.innerHTML = h; e._h = h; }
+        e.style.opacity = i < p.top || i > p.top + cabe - 1 ? 0 : i === p.top && p.top > 0 || i === p.top + cabe - 1 && i < n - 1 ? .5 : 1;
+        e.style.transform = 'translate3d(0,' + (y0 + (i - p.top) * 69) + 'px,0)';
+      });
+      pdb.style.display = bar ? '' : 'none';
+      if (bar) { pdb.style.top = Math.min(962, y0 + n * 69 + 4) + 'px'; pdb.className = 'pdb' + (p.zona === 'bt' ? ' foco' : '') + (ne ? '' : ' vazio'); pdb.innerHTML = ne ? I.mais + '<span>Pedir ' + U.plural(ne, 'temporada', 'temporadas') + '</span>' : '<span>Escolha as temporadas</span>'; }
+      var temCol = !serie && grupo.length > 1; cl.style.display = temCol ? '' : 'none';
+      if (!temCol) return;
+      if (!cl.firstChild) cl.innerHTML = '<h4><span>Outros que você pode pedir</span></h4>' + grupo.map(function (x) { var c = cartaz(x), s = estadoPed(x); return '<div class="cp"' + (c ? ' style="background-image:' + esc(fundo(c)) + '"' : '') + '>' + (c ? '' : '<b>' + esc(x.Name) + '</b>') + (s ? '<span class="ep">' + s + '</span>' : '') + '</div>'; }).join('');
+      var ini = Math.max(0, nc - 5), ps = cl.querySelectorAll('.cp');
+      for (var j = 0; j < ps.length; j++) {
+        ps[j].classList.toggle('foco', j === nc);
+        ps[j].style.transform = 'translate3d(' + (80 + (j - ini) * 219 - (j < nc ? 15 : 0) + (j > nc ? 15 : 0)) + 'px,0,0) scale(' + (j === nc ? 1 : .873) + ')';
+      }
+      cl.style.transform = 'translate3d(0,' + (naCol ? 660 : Math.min(1002, Math.max(800, y0 + n * 69 + 20))) + 'px,0)';
+    };
+    async function refazer(estado) {
+      sujarPed(); p.novoEstado = estado;
+      try { p.f = await ficha(f, true); } catch (e) { console.warn('[pobreflix] tv, pedidos', e); }
+      /* os cartazes das telas de tras acompanham */
+      pilha.forEach(function (x) { (x.its || []).forEach(function (y) { if (y.pf && !y.ped && y.pf.Tipo === p.f.Tipo && y.pf.Id === p.f.Id) y.pf.Estado = p.f.Estado; }); });
+      montar(); if (P() === p) p.pintar();
+    }
+    async function agirUma(fazer) { if (p.indo) return; p.indo = true; try { await fazer(); } catch (e) { falhaPed(e, 'Este título já foi pedido.'); if (e && e.status === 409) await refazer(null); } finally { p.indo = false; } }
+    function pedir(temps) {
+      return agirUma(async function () {
+        await U.mandar('POST', '', { Tipo: f.Tipo, Id: f.Id, Temporadas: temps });
+        p.esc = {}; p.k = 0; p.zona = 'l'; await refazer(null);
+        /* pedido de administrador ja nasce aprovado */
+        abrirCaixa('Pedido enviado!', [{ n: 'Continuar' }, { n: 'Ver meus pedidos', faz: verMeus }], { i: I.ok, t: '"' + f.Nome + '"' + (p.f.Meu ? ' está esperando aprovação. Acompanhe em Meus pedidos.' : ' foi pedido. Acompanhe em Meus pedidos.') });
+      });
+    }
+    function cancelar(num) { return agirUma(async function () { await U.mandar('DELETE', num); avisar('Pedido cancelado'); if (it.ped === 'meus') { sujarPed(); ficha(f, true).catch(function () {}); if (P() === p) voltar(); } else await refazer(''); }); }
+    function esconder() { return agirUma(async function () { await U.mandar('POST', it.pf.Numero + '/Esconder'); avisar('Removido do histórico'); sujarPed(); if (P() === p) voltar(); }); }
+    p.tecla = function (k) {
+      var r = p.rows[p.k], bar = comTemp && p.pode, n = p.rows.length;
+      if (p.zona === 'col') {
+        if (k === 'esq' && nc) nc--; else if (k === 'dir' && nc < grupo.length - 1) nc++; else if (k === 'cima') p.zona = 'l';
+        else if (k === 'ok') { abrirPedir(grupo[nc], grupo); return true; }
+      } else if (p.zona === 'bt') {
+        if (k === 'cima' || k === 'esq') p.zona = 'l';
+        else if (k === 'ok') { var e = escolhidas(); if (e.length) pedir(e); else avisar('Escolha pelo menos uma temporada.'); return true; }
+      }
+      else if (k === 'cima') { if (p.k) p.k--; }
+      else if (k === 'baixo') { if (p.k < n - 1) p.k++; else if (bar) p.zona = 'bt'; else if (!serie && grupo.length > 1) p.zona = 'col'; }
+      else if (k === 'dir') { if (bar) p.zona = 'bt'; }
+      else if (k === 'ok' && r) {
+        if (r.faz) { rodar(r.faz); return true; }
+        if (!p.pode || r.preso) return true;
+        if (r.todas) { var tudo = escolhidas().length < livres.length; livres.forEach(function (t) { p.esc[t.Numero] = tudo; }); } else p.esc[r.t] = !p.esc[r.t];
+      }
+      p.pintar(); return true;
+    };
+    montar();
+    /* comeca na primeira temporada que da para pedir */
+    if (comTemp && p.pode) for (var i = 0; i < p.rows.length; i++) if (p.rows[i].todas || p.rows[i].t && !p.rows[i].preso) { p.k = i; break; }
+    p.reaparecer = function () { p.pintar(); };
+    return p;
+  }
+
+  /* ---------- procurar um titulo para pedir (a partir da busca) ---------- */
+  async function procurarPedir(q) {
+    if (ocupado) return; ocupado = true;
+    var tr = setTimeout(function () { roda(true); }, 400);
+    try {
+      await ligarPed();
+      var COL = 6, n = 1, r = await U.ler('Buscar', { q: q, pagina: 1 }), vistos = {}, indo = false;
+      function novos(l) { return l.filter(function (t) { var k = t.Tipo + t.Id; return vistos[k] ? false : (vistos[k] = true); }).map(function (t) { return paraPedir(t); }); }
+      var its = novos(r.Titulos);
+      if (!its.length) { abrir(recado('Nenhum resultado para "' + q + '"', 'Confira se o nome está certo ou tente o título original.'), 'lado'); return; }
+      var p = { its: its, g: 0, linhas: [], el: el('<div class="pag pdg"><h1>Fazer um pedido: "' + esc(q) + '"</h1><div class="mt"></div><div class="gr"><div><div class="cx"></div></div></div></div>') };
+      var cx = p.el.querySelector('.cx'), mt = p.el.querySelector('.mt');
+      p.pintar = function () {
+        while (cx.children.length < its.length) {
+          var it = its[cx.children.length], c = cartaz(it);
+          cx.appendChild(el('<div class="cz" style="background-image:' + esc(fundo(c)) + '">' + (c ? '' : '<b>' + esc(it.Name) + '</b>') + '<span class="ep"></span></div>'));
+        }
+        [].forEach.call(cx.children, function (d, i) { d.classList.toggle('foco', i === p.g); var s = estadoPed(its[i]), e = d.lastChild; e.textContent = s; e.style.display = s ? '' : 'none'; });
+        cx.parentNode.style.transform = 'translate3d(0,' + -Math.floor(p.g / COL) * 420 + 'px,0)';
+        mt.innerHTML = '<b>' + esc(its[p.g].Name) + '</b><em>•</em>' + infoPed(its[p.g]);
+        if (p.g > its.length - COL * 2 && n < r.Paginas && !indo) {
+          indo = true;
+          U.ler('Buscar', { q: q, pagina: n + 1 }).then(function (x) { n++; indo = false; its.push.apply(its, novos(x.Titulos)); if (P() === p) p.pintar(); }).catch(function (e) { console.warn('[pobreflix] tv, pedidos', e); });
+        }
+      };
+      p.tecla = function (k) {
+        if (k === 'esq') { if (p.g % COL) p.g--; } else if (k === 'dir') { if (p.g % COL < COL - 1 && p.g < its.length - 1) p.g++; }
+        else if (k === 'cima') { if (p.g >= COL) p.g -= COL; } else if (k === 'baixo') { if (Math.floor(p.g / COL) < Math.floor((its.length - 1) / COL)) p.g = Math.min(its.length - 1, p.g + COL); }
+        else if (k === 'ok') { abrirPedir(its[p.g], its); return true; }
+        p.pintar(); return true;
+      };
+      p.reaparecer = p.pintar; abrir(p, 'lado');
+    } catch (e) { falhaPed(e); }
+    finally { clearTimeout(tr); roda(false); ocupado = false; }
+  }
+
+  /* ---------- Conta ----------
+     So o que faz sentido no sofa; o resto continua nos ajustes completos */
+  async function abrirConta() {
+    if (ocupado) return; ocupado = true;
+    var u;
+    try { u = await A.getUser(uid()); } catch (e) { avisar('Não foi possível abrir a sua conta. Tente de novo.'); return; } finally { ocupado = false; }
+    var C = u.Configuration || {};
+    function lingua(v) { return [['', 'Qualquer idioma'], [/^(por|pob|pt)/.test(v || '') ? v : 'por', 'Português'], ['eng', 'Inglês'], ['spa', 'Espanhol'], ['jpn', 'Japonês']].concat(!v || /^(por|pob|pt|eng|spa|jpn)/.test(v) ? [] : [[v, v.toUpperCase()]]); }
+    var MODOS = [['Smart', 'Quando o áudio for em outro idioma'], ['Always', 'Sempre'], ['OnlyForced', 'Só nas falas em outro idioma'], ['Default', 'Como vier no vídeo'], ['None', 'Nunca']];
+    async function gravar(k, v) {
+      var antes = C, novo = Object.assign({}, C); novo[k] = v; C = novo; p.pintar();
+      try { await A.updateUserConfiguration(uid(), novo); } catch (e) { console.warn('[pobreflix] tv, conta', e); C = antes; if (P() === p) p.pintar(); avisar('Não foi possível salvar. Tente de novo.'); }
+    }
+    function liga(n, s, k, padrao) { var on = C[k] == null ? padrao : !!C[k]; return { n: n, s: s, on: on, faz: function () { return gravar(k, !on); } }; }
+    function escolhe(n, s, k, ops) {
+      var a = 0; ops.forEach(function (o, i) { if (o[0] === (C[k] || '')) a = i; });
+      return { n: n, s: s, v: ops[a][1], faz: function () { abrirCaixa(n, ops.map(function (o, i) { return { n: o[1], i: i === a ? I.ok : '', faz: function () { gravar(k, o[0]); } }; }), { f: a }); } };
+    }
+    function secoes() {
+      return [
+        { n: 'Perfil', l: [
+          X.foto ? { n: 'Foto do perfil', s: 'Escolha entre as fotos prontas', foto: true, faz: function () { if (!X.foto()) avisar('As fotos ainda estão carregando. Tente de novo.'); } } : null,
+          { n: 'Trocar de perfil', s: 'Sai de ' + u.Name + ' nesta TV', faz: function () { itensPerfil()[0].faz(); } }], p: 'A senha você troca no celular ou no computador.' },
+        { n: 'Reprodução', l: [
+          escolhe('Idioma do áudio', 'O preferido, quando o vídeo tiver', 'AudioLanguagePreference', lingua(C.AudioLanguagePreference)),
+          liga('Próximo episódio automático', 'Começa sozinho quando o episódio acaba', 'EnableNextEpisodeAutoPlay', true),
+          liga('Lembrar o áudio escolhido', 'Usa a mesma escolha no episódio seguinte', 'RememberAudioSelections', true),
+          { n: 'Prévias e início automático', s: 'Vale só para esta TV', on: previaLigada(), faz: function () { try { localStorage.setItem('pf-tv-previa', previaLigada() ? 'nao' : 'sim'); } catch (e) { /* sem memoria */ } p.pintar(); } }] },
+        { n: 'Legendas', l: [
+          escolhe('Idioma das legendas', 'O preferido, quando o vídeo tiver', 'SubtitleLanguagePreference', lingua(C.SubtitleLanguagePreference)),
+          escolhe('Mostrar legendas', 'Quando elas aparecem sozinhas', 'SubtitleMode', MODOS),
+          liga('Lembrar a legenda escolhida', 'Usa a mesma escolha no episódio seguinte', 'RememberSubtitleSelections', true)] },
+        { n: 'Mais ajustes', l: [{ n: 'Abrir os ajustes completos', s: 'Tela do Jellyfin, com todas as opções', faz: function () { location.hash = '#/mypreferencesmenu'; } }] }
+      ].map(function (x) { x.l = x.l.filter(Boolean); return x; });
+    }
+    var p = { linhas: [], s: 0, k: 0, zona: 'esq', el: el('<div class="pag cta"><h1>Conta</h1><div class="esq"></div><div class="dir"><h2></h2><div></div><p></p></div></div>') };
+    var esq = p.el.querySelector('.esq'), dir = p.el.querySelector('.dir');
+    esq.innerHTML = secoes().map(function (x) { return '<div class="li"><span>' + x.n + '</span></div>'; }).join('');
+    p.pintar = function () {
+      var S = secoes(), s = S[p.s];
+      [].forEach.call(esq.children, function (d, i) { d.classList.toggle('foco', p.zona === 'esq' && i === p.s); d.classList.toggle('sel', p.zona !== 'esq' && i === p.s); d.style.transform = 'translate3d(0,' + (262 + i * 76) + 'px,0)'; });
+      dir.classList.toggle('apg', p.zona === 'esq');
+      dir.children[0].textContent = s.n; dir.children[2].textContent = s.p || '';
+      dir.children[1].innerHTML = s.l.map(function (o, i) {
+        return '<div class="opc' + (p.zona === 'dir' && i === p.k ? ' foco' : '') + '"><div><b>' + esc(o.n) + '</b><small>' + esc(o.s) + '</small></div>' +
+          (o.foto ? '<i class="fot" style="background-image:' + esc(menuEl.querySelector('.eu').style.backgroundImage || 'none') + '"></i>' : o.on != null ? '<i class="chv' + (o.on ? ' on' : '') + '"></i><u>' + (o.on ? 'Ligado' : 'Desligado') + '</u>' : '<u>' + esc(o.v || '') + '</u>') + '</div>';
+      }).join('');
+    };
+    p.tecla = function (k) {
+      var S = secoes(), n = S[p.s].l.length;
+      if (p.zona === 'esq') { if (k === 'cima') p.s = Math.max(0, p.s - 1); else if (k === 'baixo') p.s = Math.min(S.length - 1, p.s + 1); else if (k === 'dir' || k === 'ok') { p.zona = 'dir'; p.k = 0; } }
+      else if (k === 'esq') p.zona = 'esq'; else if (k === 'cima') p.k = Math.max(0, p.k - 1); else if (k === 'baixo') p.k = Math.min(n - 1, p.k + 1);
+      else if (k === 'ok') { rodar(S[p.s].l[p.k].faz); return true; }
+      p.pintar(); return true;
+    };
+    mFoco = -1; abrir(p, 'lado');
+  }
+
   /* ---------- caixas e avisos ---------- */
-  function abrirCaixa(titulo, bts) {
-    caixa = { bts: bts, f: 0, el: el('<div class="veu"><div class="cxa"><h1>' + esc(titulo) + '</h1><div></div></div></div>') };
+  function abrirCaixa(titulo, bts, op) {
+    op = op || {};
+    caixa = { bts: bts, f: op.f || 0, el: el('<div class="veu"><div class="cxa">' + (op.i || '') + '<h1>' + esc(titulo) + '</h1>' + (op.t ? '<p>' + esc(op.t) + '</p>' : '') + '<div></div></div></div>') };
     raiz.appendChild(caixa.el); pintarCaixa();
   }
-  function pintarCaixa() { caixa.el.querySelector('h1').nextElementSibling.innerHTML = caixa.bts.map(function (b, i) { return '<div class="bt' + (i === caixa.f ? ' foco' : '') + '">' + (b.i || '') + '<span>' + esc(b.n) + '</span></div>'; }).join(''); }
+  function pintarCaixa() { caixa.el.querySelector('.cxa').lastElementChild.innerHTML = caixa.bts.map(function (b, i) { return '<div class="bt' + (i === caixa.f ? ' foco' : '') + '">' + (b.i || '') + '<span>' + esc(b.n) + '</span></div>'; }).join(''); }
   function fecharCaixa() { if (caixa) { caixa.el.remove(); caixa = null; } }
   var tAviso;
   function avisar(t) {
@@ -1178,7 +1567,7 @@
     raiz.classList.toggle('rapido', !!e.repeat);
     if (k === 'ok') {
       if (!e.repeat) { okEm = Date.now(); okLongo = false; var p0 = P(), l0 = p0 && p0.linhas[p0.r]; if (!caixa && mFoco < 0 && l0 && l0.l) return; }   /* cartao: decide ao soltar */
-      else { if (!okLongo && okEm && Date.now() - okEm > 550) { var p1 = P(), l1 = p1 && p1.linhas[p1.r]; if (!caixa && mFoco < 0 && l1 && l1.l) { okLongo = true; caixaCartao(l1.l[l1.f], l1); } } return; }
+      else { if (!okLongo && okEm && Date.now() - okEm > 550) { var p1 = P(), l1 = p1 && p1.linhas[p1.r]; if (!caixa && mFoco < 0 && l1 && l1.l && !l1.l[l1.f].pf) { okLongo = true; caixaCartao(l1.l[l1.f], l1); } } return; }
       okEm = 0;
     }
     agir(k, e.repeat);
@@ -1214,10 +1603,12 @@
     }
     if (k === 'voltar') {
       if (pilha.length > 1) return voltar();
+      p.linhas.forEach(function (x) { if (x.bot) x.nb = null; });
       p.r = 0; mFoco = mSel + 1; pintarMenu(); return pintar();
     }
     if (p.tecla) { if (!p.tecla(k) && k === 'cima' && pilha.length === 1) { mFoco = mSel + 1; pintarMenu(); pintar(); } return; }
     var l = p.linhas[p.r]; if (!l) return;
+    if (l.tecla && l.tecla(k)) return pintar(p);
     var n = (l.l || l.bts).length;
     if (k === 'esq' && l.f > 0) l.f--;
     else if (k === 'dir' && l.f < n - 1) l.f++;
