@@ -98,6 +98,26 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool AcessoConverter { get; set; } = true;
 
     public bool AcessoGrupo { get; set; } = true;
+
+    /// <summary>Vários perfis em cada conta, com "Quem está assistindo?".</summary>
+    public bool Perfis { get; set; }
+
+    /// <summary>Entrar com um código no e-mail. Só vale com a chave e o endereço de quem envia.</summary>
+    public bool EntrarComEmail { get; set; }
+
+    /// <summary>Chave do Resend. Nunca vai para a página.</summary>
+    public string EmailChave { get; set; } = string.Empty;
+
+    /// <summary>De quem chegam os e-mails, num domínio verificado no Resend.</summary>
+    public string EmailRemetente { get; set; } = string.Empty;
+
+    /// <summary>Endereço do site na internet: vai nos e-mails, no QR da TV e no Google.</summary>
+    public string EnderecoPublico { get; set; } = string.Empty;
+
+    public string GoogleId { get; set; } = string.Empty;
+
+    /// <summary>Nunca vai para a página.</summary>
+    public string GoogleSegredo { get; set; } = string.Empty;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
@@ -119,7 +139,8 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public IEnumerable<PluginPageInfo> GetPages() =>
     [
         new PluginPageInfo { Name = Name, DisplayName = Name, EnableInMainMenu = true, MenuIcon = "palette", EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.configPage.html" },
-        new PluginPageInfo { Name = "PobreflixAcesso", DisplayName = "Pedidos de acesso", EnableInMainMenu = true, MenuIcon = "person_add", EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.acessoPage.html" }
+        new PluginPageInfo { Name = "PobreflixAcesso", DisplayName = "Pedidos de acesso", EnableInMainMenu = true, MenuIcon = "person_add", EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.acessoPage.html" },
+        new PluginPageInfo { Name = "PobreflixContas", DisplayName = "Contas e perfis", EnableInMainMenu = true, MenuIcon = "group", EmbeddedResourcePath = "Jellyfin.Plugin.Pobreflix.Configuration.contasPage.html" }
     ];
 }
 
@@ -137,6 +158,11 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Marca>();
         serviceCollection.AddSingleton<Acesso>();
         serviceCollection.AddSingleton<Fotos>();
+        serviceCollection.AddSingleton<Carteiro>();
+        serviceCollection.AddSingleton<Google>();
+        serviceCollection.AddSingleton<Contas>();
+        serviceCollection.AddHostedService(s => s.GetRequiredService<Contas>());
+        serviceCollection.AddScoped<IEventConsumer<UserDeletedEventArgs>, ContaApagada>();
         serviceCollection.Configure<MvcOptions>(o => o.Filters.Add(new SoFotosProntas()));
         serviceCollection.AddScoped<IEventConsumer<UserCreatedEventArgs>, ContaNova>();
         serviceCollection.AddHostedService(s => s.GetRequiredService<Fotos>());

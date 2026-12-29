@@ -67,7 +67,7 @@ public class FalhaPedidos(int codigo, string texto, Exception? causa = null) : E
 /// Conversa com o Seerr em nome de quem está usando o site. A chave fica só no servidor: o navegador
 /// fala com o plugin, já autenticado pelo Jellyfin, e nunca com o Seerr.
 /// </summary>
-public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUserManager usuarios, IApplicationPaths caminhos, ILogger<Pedidos> logger)
+public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUserManager usuarios, IApplicationPaths caminhos, Contas contas, ILogger<Pedidos> logger)
 {
     public const int PorPagina = 20;
     private const string Pt = "language=pt-BR";
@@ -504,7 +504,8 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
     /// <summary>A conta do Seerr ligada a esta pessoa. Criar: se ela nunca entrou lá, o próprio Seerr cria a partir do Jellyfin.</summary>
     private async Task<int?> Conta(Guid uid, bool criar)
     {
-        var chave = uid.ToString("N");
+        /* os perfis de uma conta pedem todos em nome dela */
+        var chave = contas.Dono(uid).ToString("N");
         await _contas.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -644,7 +645,7 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
 [ApiController]
 [Route("Pobreflix/Pedidos")]
 [Authorize]
-public class PedidosController(Pedidos pedidos) : ControllerBase
+public class PedidosController(Pedidos pedidos, Contas contas) : ControllerBase
 {
     [HttpGet("Inicio")]
     public Task<ActionResult<InicioPedidos>> Inicio() => Tentar(pedidos.Inicio);
@@ -712,6 +713,11 @@ public class PedidosController(Pedidos pedidos) : ControllerBase
         if (!Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid) || uid == Guid.Empty)
         {
             return Unauthorized();
+        }
+
+        if (contas.Infantil(uid))
+        {
+            return Forbid();
         }
 
         try

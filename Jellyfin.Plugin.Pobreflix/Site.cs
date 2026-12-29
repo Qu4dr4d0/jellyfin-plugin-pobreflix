@@ -40,6 +40,7 @@ public static class Arquivos
             ("pobreflix-player.js", "text/javascript; charset=utf-8"),
             ("pobreflix-tv.js", "text/javascript; charset=utf-8"),
             ("pobreflix-pedidos.js", "text/javascript; charset=utf-8"),
+            ("pobreflix-contas.js", "text/javascript; charset=utf-8"),
             ("pobreflix-tema.css", "text/css; charset=utf-8")
         })
         {
@@ -158,9 +159,11 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             novidades = cfg.Novidades,
             sagas = cfg.Sagas,
             ainda = cfg.AindaAssistindo,
-            apoio = ApoioController.Aberto
+            apoio = ApoioController.Aberto,
+            contas = Contas.ComPerfis || Contas.Aberto ? new { perfis = Contas.ComPerfis, email = Contas.Aberto, google = Google.Aberto ? Google.Publico(cfg)!.GetLeftPart(UriPartial.Authority) : string.Empty } : null
         });
-        return $"<script defer onerror=\"var a=document.getElementById('pf-abre');if(a)a.remove()\" src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>";
+        return $"<script defer onerror=\"var a=document.getElementById('pf-abre');if(a)a.remove()\" src=\"../Pobreflix/web/pobreflix.js?v={Arquivos.Versao}\" data-pobreflix data-cfg=\"{WebUtility.HtmlEncode(json)}\"></script>"
+            + (Contas.ComPerfis || Contas.Aberto ? $"<script defer onerror=\"window.PFCT=null\" src=\"../Pobreflix/web/pobreflix-contas.js?v={Arquivos.Versao}\"></script>" : string.Empty);
     }
 
     /// <summary>Nome e ícone que o navegador usa na aba e ao instalar o site como aplicativo.</summary>
@@ -217,6 +220,14 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             || caminho.EndsWith("/web/index.html", StringComparison.OrdinalIgnoreCase);
         var manifesto = caminho.EndsWith("/web/manifest.json", StringComparison.OrdinalIgnoreCase);
         var cfg = Plugin.Instance?.Configuration;
+        /* endereço curto para conectar uma TV pelo celular */
+        if (caminho.EndsWith("/tv", StringComparison.OrdinalIgnoreCase) && caminho.Count(c => c == '/') <= 2 && HttpMethods.IsGet(ctx.Request.Method) && (Contas.ComPerfis || Contas.Aberto))
+        {
+            var codigo = ctx.Request.Query["c"].ToString();
+            ctx.Response.Redirect("web/?pftv=" + (codigo.Length == 6 && codigo.All(char.IsAsciiDigit) ? codigo : "1"));
+            return;
+        }
+
         if (!(pagina || manifesto) || !HttpMethods.IsGet(ctx.Request.Method) || cfg is null || !cfg.Ativo)
         {
             await next(ctx).ConfigureAwait(false);

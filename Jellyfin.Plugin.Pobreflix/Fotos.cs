@@ -216,7 +216,7 @@ public sealed class Fotos : IHostedService, IDisposable
     }
 
     /// <summary>Qual das fotos prontas a pessoa usa agora; nulo se for uma foto dela.</summary>
-    private static string? Atual(User u)
+    internal static string? Atual(User u)
     {
         try
         {
