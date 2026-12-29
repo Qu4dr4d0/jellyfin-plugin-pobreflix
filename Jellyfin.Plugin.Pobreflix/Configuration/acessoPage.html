@@ -101,6 +101,7 @@
       function linha(p, esperando) {
         var li = cria('div', 'pfa-li'), tx = cria('div', 'pfa-tx');
         tx.appendChild(cria('b', '', p.Nome));
+        if (p.Email) tx.appendChild(cria('small', '', p.Email));
         tx.appendChild(cria('small', '', esperando ? 'Pediu ' + quando(p.Em) : (p.Situacao === 'aprovado' ? 'Aprovado ' : 'Recusado ') + quando(p.RespondidoEm)));
         tx.appendChild(cria('i', '', '\u201c' + p.Quem + '\u201d'));
         li.appendChild(tx);

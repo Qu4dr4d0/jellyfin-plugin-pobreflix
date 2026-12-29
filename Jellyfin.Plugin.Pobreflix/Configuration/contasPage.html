@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Contas e perfis</title></head>
+<body>
+<div id="PobreflixContasPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button,emby-checkbox,emby-input">
+  <style>
+    #PobreflixContasPage .content-primary > * { box-sizing: border-box; max-width: 54em; }
+    #PobreflixContasPage h1 { margin-bottom: .4em; }
+    #PobreflixContasPage h2 { margin: 1.6em 0 .6em; font-size: 1.3em; }
+    #PobreflixContasPage .pfx-cx { margin: 1em 0; padding: 18px 24px 6px; border-radius: 10px; background: rgba(255,255,255,.04); }
+    #PobreflixContasPage .pfx-cx[hidden] { display: none; }
+    #PobreflixContasPage ol { margin: 0 0 1.4em; padding-left: 1.3em; line-height: 1.6; color: rgba(255,255,255,.8); }
+    #PobreflixContasPage .pfx-sit { margin: 0 0 1.2em; padding: 12px 16px; border-radius: 6px; background: rgba(255,255,255,.07); overflow-wrap: anywhere; }
+    #PobreflixContasPage .pfx-sit:empty { display: none; }
+    #PobreflixContasPage .pfx-sit.bom { background: rgba(70,211,105,.15); color: #8be3a2; }
+    #PobreflixContasPage .pfx-sit.ruim { background: rgba(216,157,49,.2); color: #f7cf86; }
+    #PobreflixContasPage .pfx-li { display: flex; align-items: center; gap: 10px 16px; margin: 8px 0; padding: 14px 18px; border-radius: 8px; background: rgba(255,255,255,.06); }
+    #PobreflixContasPage .pfx-tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    #PobreflixContasPage .pfx-tx b { display: block; font-size: 1.05em; }
+    #PobreflixContasPage .pfx-tx small { display: block; margin-top: 3px; font-size: .88em; color: rgba(255,255,255,.65); }
+    #PobreflixContasPage .pfx-tx input { box-sizing: border-box; width: 100%; max-width: 360px; height: 40px; margin-top: 8px; padding: 0 12px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; background: rgba(0,0,0,.4); color: #fff; font: inherit; }
+    #PobreflixContasPage .pfx-ac { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
+    #PobreflixContasPage .pfx-b { min-height: 40px; margin: 0; padding: 0 14px; border: 0; border-radius: 4px; background: rgba(255,255,255,.16); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    #PobreflixContasPage .pfx-b:hover { filter: brightness(1.2); }
+    #PobreflixContasPage .pfx-b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #PobreflixContasPage .pfx-b:disabled { opacity: .45; cursor: default; }
+    @media (max-width: 600px) {
+      #PobreflixContasPage .pfx-li { flex-wrap: wrap; }
+      #PobreflixContasPage .pfx-ac { flex: 1 0 100%; }
+      #PobreflixContasPage .pfx-ac .pfx-b { flex: 1; }
+      #PobreflixContasPage .pfx-cx { padding: 14px 16px 2px; }
+    }
+  </style>
+  <div data-role="content">
+    <div class="content-primary">
+      <h1>Contas e perfis</h1>
+      <form id="pfxForm">
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Perfis"><span>Vários perfis em cada conta</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Até 5 por conta, com foto, PIN e perfil infantil. Quem tiver mais de um vê "Quem está assistindo?" ao abrir. Não precisa de e-mail.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="EntrarComEmail"><span>Entrar com e-mail</span></label>
+          <div class="fieldDescription checkboxFieldDescription">A pessoa digita o e-mail e recebe um código. Usuário e senha continuam funcionando.</div>
+        </div>
+        <div class="pfx-cx" id="pfxEmail" hidden>
+          <p class="pfx-sit" id="pfxSit" role="status"></p>
+          <ol>
+            <li>Crie uma conta em <a is="emby-linkbutton" class="button-link" href="https://resend.com" target="_blank" rel="noopener">resend.com</a>. O plano grátis envia 100 e-mails por dia.</li>
+            <li>Em Domains, adicione o seu domínio e siga o que o site pedir até aparecer Verified.</li>
+            <li>Em API Keys, crie uma chave só de envio (Sending access) e cole aqui.</li>
+          </ol>
+          <div class="inputContainer">
+            <input is="emby-input" type="password" id="EmailChave" autocomplete="new-password" spellcheck="false" label="Chave do Resend">
+            <div class="fieldDescription">Fica só neste servidor.</div>
+          </div>
+          <div class="inputContainer">
+            <input is="emby-input" type="email" id="EmailRemetente" label="E-mail de quem envia">
+            <div class="fieldDescription">Qualquer nome antes do @, no domínio verificado. Exemplo: entrar@exemplo.com</div>
+          </div>
+        </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="url" id="EnderecoPublico" label="Endereço do site na internet">
+          <div class="fieldDescription">Exemplo: https://filmes.exemplo.com. Vai nos e-mails e no código para entrar na TV pelo celular.</div>
+        </div>
+        <div class="pfx-cx" id="pfxGoogle" hidden>
+          <h2 style="margin-top:0">Entrar com o Google (opcional)</h2>
+          <p class="pfx-sit" id="pfxVolta"></p>
+          <div class="inputContainer"><input is="emby-input" type="text" id="GoogleId" autocomplete="off" spellcheck="false" label="ID do cliente"></div>
+          <div class="inputContainer">
+            <input is="emby-input" type="password" id="GoogleSegredo" autocomplete="new-password" spellcheck="false" label="Chave secreta do cliente">
+            <div class="fieldDescription">No Google Cloud: APIs e serviços, Credenciais, Criar ID do cliente OAuth, Aplicativo da Web. Só entra quem já tem conta com o mesmo e-mail.</div>
+          </div>
+        </div>
+        <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Salvar</span></button>
+      </form>
+      <div id="pfxTeste" hidden>
+        <h2>Testar o envio</h2>
+        <div class="pfx-li"><div class="pfx-tx"><input type="email" id="pfxPara" aria-label="E-mail para o teste" placeholder="seu e-mail"><small id="pfxTesteR" role="status"></small></div><div class="pfx-ac"><button type="button" class="pfx-b" id="pfxTestar">Enviar teste</button></div></div>
+      </div>
+      <h2>Contas</h2>
+      <p class="pfx-sit ruim" id="pfxMsg" role="status"></p>
+      <div id="pfxLista"></div>
+    </div>
+  </div>
+  <script type="text/javascript">
+    (function () {
+      var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
+      var CAIXAS = ['Perfis', 'EntrarComEmail'], TEXTOS = ['EmailChave', 'EmailRemetente', 'EnderecoPublico', 'GoogleId', 'GoogleSegredo'];
+      var ERROS = { invalido: 'Esse e-mail não parece certo.', usado: 'Esse e-mail já está em outra conta.', sumiu: 'Essa conta não existe mais.' };
+      var pg = document.querySelector('#PobreflixContasPage');
+      function el(id) { return pg.querySelector('#' + id); }
+      function cria(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e; }
+      function mandar(rota, d) { return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Pobreflix/Contas/' + rota), contentType: 'application/json', dataType: 'json', data: JSON.stringify(d || {}) }); }
+      function mostrarPartes() { el('pfxEmail').hidden = el('pfxGoogle').hidden = !el('EntrarComEmail').checked; }
+
+      function linha(c) {
+        var li = cria('div', 'pfx-li'), tx = cria('div', 'pfx-tx'), ac = cria('div', 'pfx-ac'), rec = cria('small');
+        tx.appendChild(cria('b', '', c.Usuario));
+        tx.appendChild(cria('small', '', (c.Email || 'Sem e-mail') + (c.Perfis.length > 1 ? ' \u2022 perfis: ' + c.Perfis.join(', ') : '')));
+        tx.appendChild(rec);
+        function botao(t, fazer) {
+          var b = cria('button', 'pfx-b', t); b.type = 'button'; b.setAttribute('aria-label', t + ': ' + c.Usuario);
+          b.onclick = function () { b.disabled = true; rec.textContent = ''; Promise.resolve(fazer(b)).catch(function (e) { console.warn('[pobreflix] contas', e); rec.textContent = 'Não deu certo. Tente de novo.'; }).then(function () { b.disabled = false; }); };
+          ac.appendChild(b); return b;
+        }
+        botao(c.Email ? 'Trocar e-mail' : 'Pôr e-mail', function (b) {
+          var i = tx.querySelector('input');
+          if (!i) { i = cria('input'); i.type = 'email'; i.value = c.Email || ''; i.setAttribute('aria-label', 'E-mail de ' + c.Usuario); tx.appendChild(i); i.focus(); b.textContent = 'Salvar'; return; }
+          return mandar(c.Dono + '/Email', { Email: i.value }).then(function (r) { if (r.Resultado === 'ok') return carregar(); rec.textContent = ERROS[r.Resultado] || 'Não deu certo. Tente de novo.'; });
+        });
+        botao('Link para entrar', function () {
+          return mandar(c.Dono + '/Link').then(function (r) {
+            if (r.Resultado !== 'ok') { rec.textContent = ERROS[r.Resultado] || ''; return; }
+            var raiz = (el('EnderecoPublico').value.trim() || location.origin + location.pathname.replace(/\/web\/.*$/, '')).replace(/\/+$/, ''), url = raiz + '/web/#/login?pfl=' + r.Pedido;
+            var velho = tx.querySelector('.lk'); if (velho) velho.remove();
+            var i = cria('input', 'lk'); i.readOnly = true; i.value = url; i.setAttribute('aria-label', 'Link para entrar'); tx.appendChild(i); i.select();
+            var ok = 'Vale uma vez, por 1 hora. Mande só para ' + c.Usuario + '.';
+            return (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { rec.textContent = 'Link copiado. ' + ok; }, function () { rec.textContent = ok; });
+          });
+        });
+        if (c.Pin) botao('Tirar PIN', function () { return mandar(c.Dono + '/SemPin').then(carregar); });
+        li.appendChild(tx); li.appendChild(ac);
+        return li;
+      }
+
+      function carregar() {
+        return ApiClient.getJSON(ApiClient.getUrl('Pobreflix/Contas/Todas')).then(function (r) {
+          var s = el('pfxSit');
+          s.className = 'pfx-sit ' + (r.Aberto && !r.Erro ? 'bom' : 'ruim');
+          s.textContent = r.Erro ? 'Último envio: ' + r.Erro : r.Aberto ? 'Ligado. O login por e-mail já aparece na tela de entrar.' : 'Falta a chave, ou o e-mail de quem envia. Enquanto isso, o login continua como era.';
+          el('pfxVolta').textContent = r.Volta ? 'No Google, em URIs de redirecionamento autorizados, cole: ' + r.Volta : 'Preencha antes o endereço do site e salve.';
+          el('pfxTeste').hidden = !r.Aberto;
+          var l = el('pfxLista'); l.textContent = '';
+          r.Contas.forEach(function (c) { l.appendChild(linha(c)); });
+        });
+      }
+
+      pg.addEventListener('pageshow', function () {
+        Dashboard.showLoadingMsg();
+        el('pfxMsg').textContent = '';
+        ApiClient.getPluginConfiguration(ID).then(function (c) {
+          CAIXAS.forEach(function (k) { el(k).checked = !!c[k]; });
+          TEXTOS.forEach(function (k) { el(k).value = c[k] || ''; });
+          mostrarPartes();
+          return carregar();
+        }).catch(function (e) { console.warn('[pobreflix] contas', e); el('pfxMsg').textContent = 'Não foi possível carregar. Recarregue a página.'; }).then(function () { Dashboard.hideLoadingMsg(); });
+      });
+      el('EntrarComEmail').addEventListener('change', mostrarPartes);
+      el('pfxTestar').onclick = function () {
+        var b = this, o = el('pfxTesteR'); b.disabled = true; o.textContent = 'Enviando...';
+        mandar('Testar', { Email: el('pfxPara').value }).then(function (r) {
+          o.textContent = r.Resultado === 'ok' ? 'Enviado. Confira a caixa de entrada e o spam.' : r.Resultado === 'invalido' ? ERROS.invalido : r.Pedido || 'Não deu certo.';
+          return carregar();
+        }).catch(function (e) { console.warn('[pobreflix] teste', e); o.textContent = 'Não deu certo. Tente de novo.'; }).then(function () { b.disabled = false; });
+      };
+      el('pfxForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(ID).then(function (c) {
+          CAIXAS.forEach(function (k) { c[k] = el(k).checked; });
+          TEXTOS.forEach(function (k) { c[k] = el(k).value.trim(); });
+          return ApiClient.updatePluginConfiguration(ID, c);
+        }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); return carregar(); }).catch(function (x) {
+          console.warn('[pobreflix] salvar', x); Dashboard.hideLoadingMsg(); el('pfxMsg').textContent = 'Não foi possível salvar. Tente de novo.';
+        });
+        return false;
+      });
+    })();
+  </script>
+</div>
+</body>
+</html>
