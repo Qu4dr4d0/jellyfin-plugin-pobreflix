@@ -507,6 +507,7 @@
       topo.innerHTML = CFG.logo ? '<img alt="' + esc(CFG.nome) + '" src="' + pecaMarca('logo') + '">' : '<strong>' + esc(CFG.nome) + '</strong>';
       lp.insertBefore(topo, lp.firstChild);
     }
+    if (window.PFCT) window.PFCT.login(lp);
     var ro = lp.querySelector('.readOnlyContent');
     if (CFG.acesso && ro) {
       if (!ro.querySelector('.pf-novo')) {
@@ -598,6 +599,7 @@
   }
 
   function abrirPedido(lp) {
+    if (window.PFCT && CFG.contas.email) { window.PFCT.pedir(lp); return; }
     if (lp.classList.contains('pf-pedindo')) return;
     avisoLogin(lp, '');
     var c = document.createElement('div');
@@ -779,6 +781,7 @@
       if (PERFIL.abrirSenha && bloco.querySelector('.senha')) bloco.querySelector('.senha').click();
       PERFIL.abrirSenha = false;
     }
+    if (window.PFCT) window.PFCT.conta(bloco);
     p.setAttribute('data-pf-ed', 'meu');
     /* a mesma imagem que o Jellyfin mostra, ou a que acabou de ser escolhida */
     var im = bloco.querySelector('.pf-ed-foto span'), dele = p.querySelector('#image');
@@ -1250,6 +1253,7 @@
     if (CFG.foto && FOTO.dados && FOTO.dados.Pode) itemMenu('pf-fom', '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.8 9.2v.6M15.2 9.2v.6M7.8 14.2a5 5 0 0 0 8.4 0"/>', 'Trocar foto', '', function () { setTimeout(function () { abrirFotos(false); }, 260); });
     marcarAcesso();
     itensDoTopo();
+    if (window.PFCT) window.PFCT.menu();
   }
   /* poe os itens assim que o menu abre, sem ele aparecer e crescer depois */
   document.addEventListener('click', function (e) {
@@ -2581,7 +2585,7 @@
     var v = document.getElementById('pf-app');
     if (!home) { APP.desde = 0; if (v) fecharApp(); return; }
     if (v || APP.visto || !CFG.app || !(APP.pedido || APP.apple)) return;
-    if (!home.querySelector('.verticalSection') || document.querySelector('#pf-painel, #pf-menuct, #pf-fotos, #pf-apoio, .dialogContainer .dialog')) { APP.desde = 0; return; }
+    if (!home.querySelector('.verticalSection') || document.querySelector('#pf-painel, #pf-menuct, #pf-fotos, #pf-quem, #pf-apoio, .dialogContainer .dialog')) { APP.desde = 0; return; }
     if (!APP.desde) APP.desde = Date.now();
     if (Date.now() - APP.desde < 5000) return;
     var cel = matchMedia('(hover: none)').matches;
@@ -2640,6 +2644,8 @@
       escolha = null; bibliotecas = null; FOTO.uid = null; fecharFotos('navegou'); fecharApoio('navegou');
       return;
     }
+    if (window.PFCT) window.PFCT.sincronizar(uid);
+    document.documentElement.classList.toggle('pf-infantil', !!(window.PFCT && window.PFCT.infantil()));
     if (ehTv() && CFG.tv) { carregarPlayer(); ligarTv(); return; }
     carregarPlayer();
     trocou();                                                         // antes de qualquer montagem: e aqui que a troca as vezes aparece primeiro
@@ -4145,6 +4151,10 @@
   }
   function paginaPronta() {
     var pg = document.querySelector('.page:not(.hide)');
+    if (CFG.contas && window.PFCT !== null) {
+      if (!window.PFCT || !window.PFCT.pronto()) return false;
+      if (window.PFCT.aberto()) return true;
+    }
     if (!ultimoUsuario) return !!(CFG.login && document.querySelector('#loginPage:not(.hide)') ? document.querySelector('.pf-lg .pf-lg-topo') : pg);
     if (!tema || !tema.sheet) return false;
     if (ehTv() && CFG.tv) return !!(document.documentElement.classList.contains('pf-tv-on') ? document.querySelector('#tv .pag') : window.PFTV && window.PFTV.sincronizar && pg);
@@ -4251,6 +4261,9 @@
 
   /* o Jellyfin ja troca de pagina no popstate, que chega antes do hashchange */
   window.addEventListener('popstate', function () { try { trocou(); } catch (e) { console.warn('[pobreflix] troca', e); } }, true);
+  /* o que o pobreflix-contas.js usa daqui; ele vem logo depois deste */
+  if (CFG.contas) window.PFC = { cfg: CFG, esc: esc, usuario: usuario, foto: urlFoto, item: itemMenu, fotos: function () { return CFG.foto && FOTO.dados ? FOTO.dados.Lista : null; },
+    mudou: function (id) { if (id) { FOTO.nova = id; if (FOTO.dados) { FOTO.dados.Atual = id; FOTO.dados.Precisa = false; } } verFoto(); } };
   setInterval(function () { if (!document.hidden) sincronizar(); }, 500);
   window.addEventListener('hashchange', function (e) {
     entrou(e.oldURL); trocou();

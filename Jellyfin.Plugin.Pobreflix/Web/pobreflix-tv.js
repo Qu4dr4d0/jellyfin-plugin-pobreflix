@@ -269,7 +269,7 @@
       if (v.CollectionType === 'movies' || v.CollectionType === 'tvshows') menu.push({ t: 'bib', n: esc(v.Name), id: v.Id, tipo: v.CollectionType === 'movies' ? 'Movie' : 'Series' });
     });
     menu.push({ t: 'meu', n: esc(CFG.pagina ? CFG.meu : 'Minha lista') });
-    if (X.pedidos) menu.push({ t: 'ped', n: 'Pedidos' });
+    if (X.pedidos && !(window.PFCT && window.PFCT.infantil())) menu.push({ t: 'ped', n: 'Pedidos' });
     menuEl.querySelector('.ops').innerHTML = menu.map(function (m) { return '<div class="op">' + m.n + '</div>'; }).join('') + '<i class="pil ja"></i>';
     var f = menuEl.querySelector('.eu');
     if (eu.PrimaryImageTag) { f.style.backgroundImage = fundo(A.getUrl('Users/' + eu.Id + '/Images/Primary', { tag: eu.PrimaryImageTag, height: 120 })); f.textContent = ''; }
@@ -291,7 +291,8 @@
   /* parar na foto abre a caixinha do perfil, como na Netflix */
   var pFoco = 0;
   function itensPerfil() {
-    return [{ n: eu ? eu.Name : 'Perfil', s: 'Trocar de perfil', faz: function () { abrirCaixa('Sair desta conta para entrar com outra?', [{ n: 'Cancelar' }, { n: 'Trocar de perfil', i: I.sair, faz: function () { A.logout().then(function () { location.hash = ''; location.reload(); }, function () { location.reload(); }); } }]); } },
+    var troca = window.PFCT && window.PFCT.temPerfis();
+    return [{ n: troca && window.PFCT.nome() || (eu ? eu.Name : 'Perfil'), s: 'Trocar de perfil', faz: function () { if (troca) { window.PFCT.quem(); return; } abrirCaixa('Sair desta conta para entrar com outra?', [{ n: 'Cancelar' }, { n: 'Trocar de perfil', i: I.sair, faz: function () { A.logout().then(function () { location.hash = ''; location.reload(); }, function () { location.reload(); }); } }]); } },
       { n: previaLigada() ? 'Desligar as prévias' : 'Ligar as prévias', i: I.play, fica: true, faz: function () { try { localStorage.setItem('pf-tv-previa', previaLigada() ? 'nao' : 'sim'); } catch (e) { /* sem memoria */ } avisar(previaLigada() ? 'Prévias e início automático ligados.' : 'Prévias e início automático desligados.'); } },
       { n: 'Conta', i: I.ajuste, faz: abrirConta },
       { n: 'Fechar o ' + (CFG.nome || 'aplicativo'), i: I.sair, faz: caixaSair }];
@@ -1100,7 +1101,7 @@
       p.its = r.its; p.g = 0; h2.textContent = r.t;
       gr.querySelector('.cx').innerHTML = r.its.map(function (it) { var u = cartaz(it); return '<div class="cz" style="background-image:' + esc(fundo(u)) + '">' + (u ? '' : '<b>' + esc(nome(it)) + '</b>') + '</div>'; }).join('');
       /* depois dos resultados (ou no lugar deles), pedir o que nao temos */
-      p.ped = X.pedidos && r.ped || '';
+      p.ped = X.pedidos && !(window.PFCT && window.PFCT.infantil()) && r.ped || '';
       var pd = gr.querySelector('.pdr'); if (pd) pd.remove();
       h2.style.display = p.ped && !r.its.length ? 'none' : '';
       if (p.ped) gr.firstElementChild.appendChild(el('<div class="pdr' + (r.its.length ? '' : ' so') + '">' + (r.its.length ? '<span>Procurando outro título?</span>' : '<h3>Nenhum resultado para "' + esc(p.ped) + '"</h3><span>Confira se o nome está certo ou faça um pedido.</span><br>') + '<div class="bt"><span>Fazer um pedido</span></div></div>'));
@@ -1485,7 +1486,7 @@
       return [
         { n: 'Perfil', l: [
           X.foto ? { n: 'Foto do perfil', s: 'Escolha entre as fotos prontas', foto: true, faz: function () { if (!X.foto()) avisar('As fotos ainda estão carregando. Tente de novo.'); } } : null,
-          { n: 'Trocar de perfil', s: 'Sai de ' + u.Name + ' nesta TV', faz: function () { itensPerfil()[0].faz(); } }], p: 'A senha você troca no celular ou no computador.' },
+          { n: 'Trocar de perfil', s: window.PFCT && window.PFCT.temPerfis() ? 'Escolha quem está assistindo' : 'Sai de ' + u.Name + ' nesta TV', faz: function () { itensPerfil()[0].faz(); } }], p: 'A senha você troca no celular ou no computador.' },
         { n: 'Reprodução', l: [
           escolhe('Idioma do áudio', 'O preferido, quando o vídeo tiver', 'AudioLanguagePreference', lingua(C.AudioLanguagePreference)),
           liga('Próximo episódio automático', 'Começa sozinho quando o episódio acaba', 'EnableNextEpisodeAutoPlay', true),
@@ -1627,7 +1628,7 @@
     var u = uid(), h = document.documentElement;
     if (!u) { h.classList.remove('pf-tv-on'); estava = false; mandar('pronto'); return; }
     if (/^#\/video/.test(location.hash)) { emVideo = true; roda(false); }
-    var on = naInicial() && !document.getElementById('pf-fotos');
+    var on = naInicial() && !document.getElementById('pf-fotos') && !document.getElementById('pf-quem');
     h.classList.toggle('pf-tv-on', on);
     if (!on) { estava = false; pararPrevia(); mandar('pronto'); return; }
     if (usuarioDe !== u) {

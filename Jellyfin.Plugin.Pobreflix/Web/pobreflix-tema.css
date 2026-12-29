@@ -1345,3 +1345,6 @@ html:not(.pf-ct-rapida) .pf-ct .rap { display: none; }
   .pf-ct form .selectContainer > div:not(.selectArrowContainer):not(.fieldDescription) { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
   .pf-ct form :is(button.button-submit, button[type="submit"]) { width: 100%; }
 }
+
+/* perfil infantil: sem pedidos de filmes */
+html.pf-infantil :is(.pf-ped, #pf-mob .pf-mped:not(.pf-map), .pf-bspedir, .pf-bsoutro) { display: none !important; }
