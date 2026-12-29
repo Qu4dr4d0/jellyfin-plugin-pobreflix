@@ -53,6 +53,26 @@
     /* caixinhas de numeros: um campo so, invisivel, por cima dos desenhos */
     '.pfc-n{position:relative;display:flex;margin:0 -5px}.pfc-n input{position:absolute;z-index:1;top:0;left:0;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:text}',
     '.pfc-n i{display:flex;align-items:center;justify-content:center;flex:1;box-sizing:border-box;height:66px;margin:0 5px;border:1px solid rgba(128,128,128,.7);border-radius:4px;background:rgba(22,22,22,.7);color:#fff;font-size:28px;font-weight:700;font-style:normal}.pfc-n.pin{width:300px;max-width:100%;margin:0 auto}.pfc-n input:focus ~ i.on,.layout-tv .pfc-n i.on{border-color:#fff;box-shadow:0 0 0 2px #fff}.pfc-n.mal i{border-color:#eb3942}',
+    /* entrada: mural de capas ao fundo, titulo e um campo so. Medidas da pagina inicial da Netflix */
+    L + '.pf-tem-mail,' + L + '.pf-tem-mail .manualLoginForm *:not(.material-icons),' + L + '.pf-tem-mail .readOnlyContent *:not(.material-icons),' + L + ' .pfc-en{font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,sans-serif}',
+    '#pf-login-fundo .mu{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#000;opacity:0;transition:opacity .5s}#pf-login-fundo.porta .mu{opacity:1}#pf-login-fundo .mr{position:absolute;top:50%;left:50%;opacity:0;transition:opacity .6s}#pf-login-fundo .mr.on{opacity:.82}#pf-login-fundo .mr div{display:flex}#pf-login-fundo .mr span{flex:none;display:block;border-radius:6px;overflow:hidden;background:#161616}#pf-login-fundo .mr img{display:block;width:100%;height:100%;object-fit:cover}',
+    '#pf-login-fundo .mv{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(7deg,rgba(0,0,0,.85) 10%,rgba(0,0,0,.82) 32%,rgba(0,0,0,.765) 46%,rgba(0,0,0,.686) 61%,rgba(0,0,0,.63) 75%,rgba(0,0,0,.6) 97%)}',
+    '#pf-login-fundo .mc{position:absolute;bottom:0;left:50%;box-sizing:border-box;width:130%;min-width:640px;height:100px;border:4px solid transparent;border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;transform:translateX(-50%);background:radial-gradient(50% 500% at 50% -420%,rgba(64,97,231,.4) 80%,rgba(0,0,0,.1) 100%) padding-box,linear-gradient(#000,#000) padding-box,linear-gradient(to right,#210d16 16%,#b82869,#e50914,#b82869,#210d16 84%) border-box}',
+    L + ' .pfc-en{display:none!important}' + L + '.pf-porta .pfc-en{display:block!important;flex:none;height:32px;margin:0!important;padding:4px 16px;border:0;border-radius:4px;background:#e50914;color:#fff;font-family:inherit;font-size:14px;font-weight:500;line-height:14px;cursor:pointer;transition:background .2s}' + L + ' .pfc-en:hover{background:#c11119}' + L + ' .pfc-en:focus-visible{outline:2px solid #fff;outline-offset:2px}',
+    L + '.pf-porta{display:flex!important;flex-direction:column;min-height:100vh;min-height:100dvh}' + L + '.pf-porta .pf-lg-topo{flex:none;width:100%;height:88px;padding:0 32px}' + L + '.pf-porta .pf-lg-topo::after{display:none}' + L + '.pf-porta .pf-lg-topo > :first-child{margin:0 auto 0 0}',
+    L + '.pf-porta > div.pf-mail{flex:1 0 auto;display:flex;align-items:center;justify-content:center;width:auto;max-width:none;margin:0!important;padding:8px 32px 124px!important}',
+    '.pf-mail .pt{width:432px;max-width:100%;text-align:center}.pf-mail .pt h1{margin:0 0 16px;font-size:32px;line-height:40px;letter-spacing:-.02em;text-wrap:balance}.pf-mail .pt h2{margin:0 0 16px;font-size:16px;font-weight:400;line-height:24px;color:#fff;text-wrap:balance}.pf-mail .pt .cp{margin:0;text-align:left}.pf-mail .pt .cp input{height:48px;padding:20px 16px 4px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}.pf-mail .pt .cp label{top:12px}.pf-mail .pt .cp input:focus ~ label,.pf-mail .pt .cp input:not(:placeholder-shown) ~ label{top:5px}',
+    '.pf-mail .pt .bt.va{display:inline-flex;width:auto;min-height:48px;margin:16px auto 0;padding:8px 20px;font-size:18px;font-weight:500;line-height:18px;white-space:nowrap}.pf-mail .pt .va svg{width:20px;height:20px;margin:0 -4px 0 10px}.pf-mail .pt .err{text-align:left}.pf-mail .pt .goo{display:inline-flex;width:auto;height:44px;margin:20px auto 0;padding:0 20px;font-size:15px;font-weight:500}',
+    '@media (min-width:800px){.pf-mail .pt .ln{display:flex;align-items:flex-start}.pf-mail .pt .ln .cw{flex:1;min-width:0}.pf-mail .pt .ln .cp input{height:56px;padding:24px 16px 8px}.pf-mail .pt .ln .cp label{top:16px}.pf-mail .pt .ln .cp input:focus ~ label,.pf-mail .pt .ln .cp input:not(:placeholder-shown) ~ label{top:7px}.pf-mail .pt .ln .bt.va{flex:none;height:56px;margin:0 0 0 8px;padding:12px 24px}}',
+    '@media (min-width:960px){.pf-mail .pt{width:508px}.pf-mail .pt h1{font-size:40px;line-height:50px}' + L + '.pf-porta .pf-lg-topo{padding:0 80px}}',
+    '@media (min-width:1280px){.pf-mail .pt{width:588px}.pf-mail .pt h1{font-size:56px;line-height:70px}.pf-mail .pt h2{margin-bottom:16px}.pf-mail .pt .ln .bt.va{font-size:24px;line-height:24px}.pf-mail .pt .va svg{width:24px;height:24px;margin-left:12px}' + L + '.pf-porta .pf-lg-topo{padding:0 148px}}',
+    '@media (min-width:1920px){.pf-mail .pt{width:664px}.pf-mail .pt h1{font-size:62px;line-height:78px}' + L + '.pf-porta .pf-lg-topo{padding:0 calc((100% - 1197px) / 2)}}',
+    '@media (max-width:599.95px){' + L + '.pf-porta .pf-lg-topo{height:80px;padding:0 24px}.pf-mail .pt h1{font-size:30px;font-size:min(31px,7.7vw);line-height:1.25}}',
+    '@media (max-height:560px) and (min-width:800px){.pf-mail .pt h1{margin-bottom:8px;font-size:32px;line-height:38px}' + L + '.pf-porta .pf-lg-topo{height:64px}' + L + '.pf-porta > div.pf-mail{padding-bottom:64px!important}#pf-login-fundo .mc{height:56px}}',
+    /* codigo e criar conta: coluna de 440, email numa faixa com Trocar */
+    '.pf-mail .eml{display:flex;align-items:center;box-sizing:border-box;min-height:44px;margin:24px 0;padding:10px 16px;border-radius:4px;background:rgba(128,128,128,.4);font-size:16px;line-height:24px}.pf-mail .eml span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pf-mail .eml button{flex:none;margin:-10px -16px -10px 0;padding:14px 16px;border:0;background:none;color:#fff;font-family:inherit;font-size:12px;font-weight:700;line-height:16px;text-decoration:underline;cursor:pointer}.pf-mail .eml button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:4px}',
+    '.pf-mail .pfc-n{width:384px;max-width:calc(100% + 8px);margin:0 -4px}.pf-mail .pfc-n i{height:72px;margin:0 4px;font-size:32px}.pf-mail .pfc-n.vai i{opacity:.6}.pf-mail .nt{margin:12px 0 0;font-size:13px;line-height:22px;color:rgba(255,255,255,.7)}.pf-mail .nt .elo{padding:2px 0;font-weight:500;text-decoration:underline}.pf-mail .nt .elo:disabled{text-decoration:none}',
+    '.pf-mail .aju{margin-top:40px}.pf-mail .aju>button{display:inline-flex;align-items:center;padding:6px 0;border:0;background:none;color:#fff;font-family:inherit;font-size:16px;line-height:24px;cursor:pointer}.pf-mail .aju>button svg{width:18px;height:18px;margin-left:4px;transform:rotate(90deg);transition:transform .15s}.pf-mail .aju>button[aria-expanded="true"] svg{transform:rotate(-90deg)}.pf-mail .aju>button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:2px}.pf-mail .aju div[hidden]{display:none}.pf-mail .aju p{margin:8px 0 4px;font-size:14px;line-height:21px}.pf-mail .aju .elo{font-size:14px}',
     /* telas por cima do site */
     'html.pfc-aberto,html.pfc-aberto body{overflow:hidden!important}' + Q + '{position:fixed;z-index:1600;top:0;right:0;bottom:0;left:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#141414;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,sans-serif;outline:0;animation:pfc-e .2s}@keyframes pfc-e{from{opacity:0}}',
     Q + ' *{box-sizing:border-box}' + Q + ' button{font-family:inherit;-webkit-tap-highlight-color:transparent}' + Q + ' .meio{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:72px 24px;padding-top:calc(72px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));text-align:center}',
@@ -221,7 +241,7 @@
     var m = /[?&]pftv=(\d+)/.exec(location.search), h = /[?&](pfg|pfl|pfge)=(\w+)/.exec(location.hash);
     if (m) { gravar('sessionStorage', 'pf-tv', m[1].length === 6 ? m[1] : '1'); history.replaceState(history.state, '', location.pathname + location.hash); }
     if (!h) return;
-    if (h[1] === 'pfge') erroVolta = h[2] === 'conta' ? 'Não há conta com o e-mail desse Google. Peça acesso ou entre com outro e-mail.' : 'Não foi possível entrar com o Google. Tente de novo.';
+    if (h[1] === 'pfge') erroVolta = h[2] === 'conta' ? 'Esse Google não tem conta aqui. Informe seu email para criar uma.' : 'Não foi possível entrar com o Google. Tente de novo.';
     else bilhete = { Pedido: h[2], Segredo: h[1] === 'pfg' ? ler('sessionStorage', 'pf-g') || '' : '' };
     gravar('sessionStorage', 'pf-g', null);
     history.replaceState(history.state, '', location.pathname + location.search + '#/login');
@@ -257,13 +277,19 @@
       cx = document.createElement('div'); cx.className = 'pf-mail pfc-f';
       lp.appendChild(cx);
       if (erroVolta) usarSenha = false;
-      telaEmail(cx, ''); lp.classList.toggle('pf-mail-on', !usarSenha);
+      lp.classList.toggle('pf-mail-on', !usarSenha); telaEmail(cx, '');
+    }
+    var topo = lp.querySelector('.pf-lg-topo');
+    if (topo && !topo.querySelector('.pfc-en')) {
+      var en = document.createElement('button'); en.type = 'button'; en.className = 'pfc-en'; en.textContent = 'Entrar';
+      en.onclick = function () { comSenha(cx); };
+      topo.appendChild(en);
     }
     var ro = lp.querySelector('.readOnlyContent');
     if (ro && !ro.querySelector('.pfc-vem')) {
       var d = document.createElement('div'); d.className = 'pf-novo pfc-vem';
-      d.innerHTML = '<button type="button" class="pf-elo">Entrar com e-mail</button>';
-      d.firstChild.onclick = function () { usarSenha = false; lp.classList.add('pf-mail-on'); };
+      d.innerHTML = '<button type="button" class="pf-elo">Entrar com email</button>';
+      d.firstChild.onclick = function () { usarSenha = false; lp.classList.add('pf-mail-on'); telaEmail(cx, ''); };
       ro.insertBefore(d, ro.querySelector('.pf-novo'));
     }
   }
@@ -275,23 +301,76 @@
   }
   function comTeclado() { return window.matchMedia('(hover:hover)').matches; }
 
+  function porta(cx, sim) {
+    var lp = cx.closest('#loginPage'), f = document.getElementById('pf-login-fundo'); sim = sim && !usarSenha;
+    if (lp) lp.classList.toggle('pf-porta', sim);
+    if (f) { f.classList.toggle('porta', sim); if (sim) mural(f); }
+  }
+  function comSenha(cx) {
+    usarSenha = true; porta(cx, false);
+    var lp = cx.closest('#loginPage'), n = lp.querySelector('#txtManualName'); lp.classList.remove('pf-mail-on'); lp.scrollTop = 0; window.scrollTo(0, 0);
+    if (n && comTeclado()) n.focus({ preventScroll: true });
+  }
+
+  /* capas do catalogo, inclinadas. Uma lista so por visita; a quantidade sai do tamanho da tela */
+  var MU = null;
+  function mural(f) {
+    if (!C.mural) return;
+    MU = MU || api('GET', '/Mural').catch(function (e) { console.warn('[pobreflix] mural', e && (e.status || e)); MU = null; return []; });
+    MU.then(function (l) {
+      if (!l.length || !f.isConnected) return;
+      var w = window.innerWidth, h = window.innerHeight, m = f.querySelector('.mu'), t = f.getAttribute('data-t');
+      /* o teclado do celular so encolhe a altura: nao refaz */
+      if (m && t && Math.abs(w - t.split('x')[0]) < 40 && h <= +t.split('x')[1] + 40) return;
+      f.setAttribute('data-t', w + 'x' + h);
+      if (m) m.remove();
+      var a = Math.round(w >= 1500 ? w * .1 : w >= 960 ? 150 : 118), g = Math.round(a / 15), lar = w * 1.05 + h * .45, alt = h * 1.05 + w * .2, k = 0, s = '';
+      var grande = a * Math.min(window.devicePixelRatio || 1, 2) > 200, A = window.ApiClient;
+      for (var y = 0; y < alt; y += a + g) {
+        var x = 0, d = '', ini = -Math.round(a * (.2 + (k * 7 % 10) / 10));
+        for (; x < lar - ini; k++) {
+          var q = l[k % l.length], pe = q.P && k % 4 === 2, c = Math.round(pe ? a * 2 / 3 : a * 16 / 9);
+          d += '<span style="width:' + c + 'px;height:' + a + 'px;margin-right:' + g + 'px"><img alt="" decoding="async" src="' + esc(A.getUrl('Items/' + q.I + '/Images/' + (pe ? 'Primary' : 'Thumb'), { maxHeight: grande ? 300 : 200, quality: 75, tag: pe ? q.P : q.D })) + '"></span>';
+          x += c + g;
+        }
+        s += '<div style="margin:0 0 ' + g + 'px ' + ini + 'px">' + d + '</div>';
+      }
+      m = document.createElement('div'); m.className = 'mu'; m.setAttribute('aria-hidden', 'true');
+      m.innerHTML = '<div class="mr" style="width:' + Math.round(lar) + 'px;height:' + Math.round(alt) + 'px;-webkit-transform:translate(-50%,-50%) rotate(8deg) skewX(-14deg);transform:translate(-50%,-50%) rotate(8deg) skewX(-14deg)">' + s + '</div><div class="mv"></div><div class="mc"></div>';
+      f.appendChild(m);
+      /* aparece de uma vez, quando a maioria chegou */
+      var r = m.querySelector('.mr'), im = [].slice.call(m.querySelectorAll('img')), n = 0;
+      var mostra = function () { r.classList.add('on'); }, um = function () { if (++n >= im.length * .8) mostra(); };
+      im.forEach(function (i) { i.onload = um; i.onerror = function () { i.remove(); um(); }; });
+      setTimeout(mostra, 4000);
+    });
+  }
+  var espera = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(espera);
+    espera = setTimeout(function () { var f = document.getElementById('pf-login-fundo'); if (f && f.classList.contains('porta')) mural(f); }, 250);
+  });
+
+  /* um campo so: quem tem conta recebe o codigo, quem nao tem vai para Criar conta */
   function telaEmail(cx, email) {
-    var q = trocarTela(cx, '<h1>Entrar</h1><p>Digite seu e-mail e receba um código. Não precisa de senha.</p><form novalidate>' +
-      campo('email', 'E-mail', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120"') +
-      '<div class="err" role="alert"></div><button type="submit" class="bt">Continuar</button></form>' +
-      (podeGoogle() ? '<div class="ou"><span>ou</span></div><button type="button" class="bt b goo">' + GOOGLE + 'Continuar com o Google</button>' : '') +
-      (M.cfg.acesso ? '<div class="pe">Ainda não tem conta? <button type="button" class="elo pedir">Pedir acesso</button></div>' : '') +
-      '<div class="pe"><button type="button" class="elo sen">Entrar com usuário e senha</button></div>');
+    var q = trocarTela(cx, '<div class="pt"><h1>Filmes, séries e muito mais, sem limites</h1><form novalidate><h2>Quer assistir? Informe seu email para entrar ou criar uma conta.</h2><div class="ln"><div class="cw">' +
+      campo('email', 'Email', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" aria-describedby="pfc-er"') +
+      '<div class="err" id="pfc-er" role="alert"></div></div><button type="submit" class="bt va">Vamos lá' + I.seta + '</button></div></form>' +
+      (podeGoogle() ? '<button type="button" class="bt b goo">' + GOOGLE + 'Continuar com o Google</button>' : '') + '</div>');
     var i = q('#pfc-email'), err = q('.err'), bt = q('.bt');
+    porta(cx, true);
     i.value = email; err.textContent = erroVolta; erroVolta = '';
     i.addEventListener('input', function () { err.textContent = ''; i.removeAttribute('aria-invalid'); });
     q('form').onsubmit = function (e) {
       e.preventDefault();
-      var v = i.value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = 'Digite um e-mail válido.'; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+      var v = i.value.trim().toLowerCase(), ruim = 'Informe um email válido.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = ruim; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
       rodar(bt, err, function () {
         return api('POST', '/Codigo', { Email: v }).then(function (r) {
-          if (r.Resultado === 'ok') telaCodigo(cx, v, r.Pedido); else err.textContent = r.Resultado === 'invalido' ? 'Digite um e-mail válido.' : falha(r.Resultado);
+          if (r.Resultado === 'ok') telaCodigo(cx, v, r.Pedido);
+          else if (r.Resultado === 'esperando') telaEspera(cx, v, 'Seu pedido está esperando resposta', 'Quando ele for aprovado, avisamos em');
+          else if (r.Resultado === 'nova' && M.cfg.acesso) telaCriar(cx, v);
+          else err.textContent = r.Resultado === 'invalido' ? ruim : r.Resultado === 'nova' ? 'Não há conta com esse email.' : falha(r.Resultado);
         });
       });
     };
@@ -303,9 +382,8 @@
         });
       });
     };
-    if (q('.pedir')) q('.pedir').onclick = function () { telaPedir(cx, i.value.trim()); };
-    q('.sen').onclick = function () { usarSenha = true; cx.closest('#loginPage').classList.remove('pf-mail-on'); };
-    if (comTeclado() && !usarSenha) i.focus({ preventScroll: true });
+    /* na chegada a tela fica limpa, como na Netflix; quem volta para trocar ja pode digitar */
+    if (email && comTeclado() && !usarSenha) { i.focus({ preventScroll: true }); i.select(); }
   }
 
   /* depois de 30 segundos da para pedir outro */
@@ -314,57 +392,67 @@
     bt.disabled = true;
     (function conta() {
       if (!bt.isConnected) return;
-      bt.textContent = falta ? 'Enviar outro código em ' + falta + ' s' : 'Enviar outro código';
+      bt.textContent = falta ? 'Reenviar em ' + falta + ' s' : 'Reenviar código.';
       if (!falta) { bt.disabled = false; return; }
       falta--; setTimeout(conta, 1000);
     })();
     bt.onclick = function () { rodar(bt, err, pedir).then(function () { if (bt.isConnected && !err.textContent) reenviar(bt, err, pedir); }); };
   }
 
+  function faixa(email) { return '<div class="eml"><span>' + esc(email) + '</span><button type="button" class="outro">Trocar</button></div>'; }
   function telaCodigo(cx, email, pedido) {
-    var q = trocarTela(cx, '<h1 tabindex="-1">Digite o código</h1><p>Se <b>' + esc(email) + '</b> tiver uma conta, o código chega em instantes. Veja também a caixa de spam.</p><form novalidate>' + htmlNums(6, false, 'Código de 6 números') +
-      '<div class="err" role="alert"></div><button type="submit" class="bt">Entrar</button></form><div class="pe"><button type="button" class="elo novo"></button></div><div class="pe"><button type="button" class="elo outro">Usar outro e-mail</button></div>');
-    var err = q('.err'), bt = q('.bt'), n = ligarNums(q('.pfc-n'), function () { enviar(); });
+    var q = trocarTela(cx, '<h1 tabindex="-1">Informe o código que enviamos para o seu email</h1>' + faixa(email) + '<form novalidate>' + htmlNums(6, false, 'Código de 6 números') +
+      '<div class="err" role="alert"></div></form><p class="nt">Este código expira em 15 minutos.<br>Não recebeu o código? <button type="button" class="elo novo"></button></p>' +
+      '<div class="aju"><button type="button" aria-expanded="false" aria-controls="pfc-aju">Ajuda' + I.seta + '</button><div id="pfc-aju" hidden><p>O código pode levar um minuto para chegar. Veja também a caixa de spam e a aba Promoções.</p><button type="button" class="elo sen">Entrar com usuário e senha</button></div></div>');
+    porta(cx, false);
+    var err = q('.err'), cx6 = q('.pfc-n'), indo = false, n = ligarNums(cx6, function () { enviar(); });
     function enviar() {
       if (n.valor().length < 6) { err.textContent = 'Digite os 6 números.'; n.foco(); return; }
-      rodar(bt, err, function () {
+      if (indo) return;
+      indo = true; cx6.classList.add('vai');
+      rodar(null, err, function () {
         return api('POST', '/Entrar', { Pedido: pedido, Codigo: n.valor() }).then(function (r) {
           if (r.Resultado === 'ok') { guardar(r); return; }
           n.erro(); err.textContent = falha(r.Resultado);
         });
-      });
+      }).then(function () { indo = false; cx6.classList.remove('vai'); });
     }
+    q('.pfc-n input').addEventListener('input', function () { if (n.valor().length < 6) err.textContent = ''; });
     q('form').onsubmit = function (e) { e.preventDefault(); enviar(); };
     reenviar(q('.novo'), err, function () { return api('POST', '/Codigo', { Email: email }).then(function (r) { if (r.Resultado === 'ok') { pedido = r.Pedido; n.por(''); n.foco(); } else err.textContent = falha(r.Resultado); }); });
     q('.outro').onclick = function () { telaEmail(cx, email); };
+    q('.aju>button').onclick = function () { var d = q('#pfc-aju'); d.hidden = !d.hidden; this.setAttribute('aria-expanded', !d.hidden); };
+    q('.sen').onclick = function () { comSenha(cx); };
     n.foco();
   }
 
-  function telaPedir(cx, email) {
-    var q = trocarTela(cx, '<h1>Pedir acesso</h1><p>Preencha e espere a aprovação. A resposta chega no seu e-mail.</p><form novalidate>' +
+  function telaCriar(cx, email) {
+    var q = trocarTela(cx, '<h1>Crie sua conta</h1><p>Falta pouco! A conta passa por aprovação, e a resposta chega neste email.</p>' + faixa(email) + '<form novalidate>' +
       campo('nome', 'Seu nome', 'type="text" maxlength="20" autocomplete="given-name"') +
-      campo('email', 'E-mail', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120"') +
       campo('quem', 'Quem é você?', 'maxlength="200"', true) + '<div class="dica">Escreva algo que ajude a reconhecer você.</div>' +
-      '<div class="err" role="alert"></div><button type="submit" class="bt">Enviar pedido</button></form><div class="pe">Já tem conta? <button type="button" class="elo">Entrar</button></div>');
-    var err = q('.err'), nome = q('#pfc-nome'), mail = q('#pfc-email'), quem = q('#pfc-quem');
-    mail.value = email;
+      '<div class="err" role="alert"></div><button type="submit" class="bt">Criar conta</button></form>');
+    porta(cx, false);
+    var err = q('.err'), nome = q('#pfc-nome'), quem = q('#pfc-quem');
     q('form').addEventListener('input', function (e) { err.textContent = ''; e.target.removeAttribute('aria-invalid'); });
-    q('.pe .elo').onclick = function () { telaEmail(cx, mail.value.trim()); };
+    q('.outro').onclick = function () { telaEmail(cx, email); };
     q('form').onsubmit = function (e) {
       e.preventDefault();
-      var ruim = !nomeCerto(nome.value) ? [nome, 'Escreva seu nome, só com letras e números.'] : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim()) ? [mail, 'Digite um e-mail válido.'] : quem.value.trim().length < 3 ? [quem, 'Diga quem você é.'] : null;
+      var ruim = !nomeCerto(nome.value) ? [nome, 'Escreva seu nome, só com letras e números.'] : quem.value.trim().length < 3 ? [quem, 'Diga quem você é.'] : null;
       if (ruim) { err.textContent = ruim[1]; ruim[0].setAttribute('aria-invalid', 'true'); ruim[0].focus(); return; }
       rodar(q('.bt'), err, function () {
-        return api('POST', 'Acesso', { Nome: nome.value, Email: mail.value.trim(), Quem: quem.value }).then(function (r) {
-          if (r.Resultado !== 'ok') { err.textContent = { cheio: 'Há muitos pedidos esperando. Tente de novo mais tarde.', fechado: 'Os pedidos de acesso estão fechados no momento.' }[r.Resultado] || falha(r.Resultado); return; }
-          var v = mail.value.trim();
-          q = trocarTela(cx, '<h1 tabindex="-1">Pedido enviado</h1><p>Agora é só esperar. A resposta chega em <b>' + esc(v) + '</b>, e é com esse e-mail que você entra.</p><button type="button" class="bt g">Voltar para Entrar</button>');
-          q('.bt').onclick = function () { telaEmail(cx, v); };
-          q('h1').focus({ preventScroll: true });
+        return api('POST', 'Acesso', { Nome: nome.value, Email: email, Quem: quem.value }).then(function (r) {
+          if (r.Resultado !== 'ok') { err.textContent = { cheio: 'Há muitos pedidos esperando. Tente de novo mais tarde.', fechado: 'Não estamos aceitando contas novas no momento.' }[r.Resultado] || falha(r.Resultado); return; }
+          telaEspera(cx, email, 'Pedido enviado', 'Agora é só esperar a aprovação. A resposta chega em');
         });
       });
     };
     if (comTeclado()) nome.focus({ preventScroll: true });
+  }
+  function telaEspera(cx, email, titulo, texto) {
+    var q = trocarTela(cx, '<h1 tabindex="-1">' + titulo + '</h1><p>' + texto + ' <b>' + esc(email) + '</b>, e é com esse email que você entra.</p><button type="button" class="bt g">Voltar ao início</button>');
+    porta(cx, false);
+    q('.bt').onclick = function () { telaEmail(cx, ''); };
+    q('h1').focus({ preventScroll: true });
   }
   function nomeCerto(s) { s = String(s).trim().replace(/\s+/g, ' '); return s.length > 0 && s.length <= 20 && !/[^0-9A-Za-z\u00c0-\u024f '._\-]/.test(s) && /^[0-9A-Za-z\u00c0-\u024f]/.test(s) && !/['_\-]$/.test(s); }
 
@@ -722,7 +810,7 @@
     temPerfis: function () { return !!(EU.d && EU.d.Perfis); },
     nome: function () { var e = EU.d && EU.d.Lista.filter(function (p) { return limpo(p.Id) === limpo(EU.uid); })[0]; return e ? e.Nome : ''; },
     infantil: function () { return !!(EU.d && EU.d.Infantil); },
-    pedir: function (lp) { usarSenha = false; lp.classList.add('pf-mail-on'); telaPedir(lp.querySelector('.pf-mail'), ''); },
+    pedir: function (lp) { usarSenha = false; lp.classList.add('pf-mail-on'); telaEmail(lp.querySelector('.pf-mail'), ''); },
     /* a abertura espera saber se a tela de perfis aparece */
     pronto: function () { return M.usuario() ? !!EU.d || EU.falhou : !!T.el || ehTv() && tvl.senha || !ehTv() && (!C.email || !!document.querySelector('#loginPage .pf-mail')); },
     aberto: function () { return !!T.el; }

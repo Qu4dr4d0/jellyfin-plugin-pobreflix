@@ -513,7 +513,7 @@
       if (!ro.querySelector('.pf-novo')) {
         var nv = document.createElement('div');
         nv.className = 'pf-novo';
-        nv.innerHTML = 'Ainda não tem conta? <button type="button" class="pf-elo">Pedir acesso</button>';
+        nv.innerHTML = 'Ainda não tem conta? <button type="button" class="pf-elo">' + (window.PFCT && CFG.contas.email ? 'Criar conta' : 'Pedir acesso') + '</button>';
         nv.querySelector('button').onclick = function () { abrirPedido(lp); };
         /* logo abaixo do Esqueci a senha */
         var eq = ro.querySelector('.btnForgotPassword');
