@@ -105,6 +105,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Entrar com um código no e-mail. Só vale com a chave e o endereço de quem envia.</summary>
     public bool EntrarComEmail { get; set; }
 
+    /// <summary>Capas do catálogo atrás da tela de entrar com e-mail. Só títulos até 14 anos.</summary>
+    public bool Mural { get; set; } = true;
+
     /// <summary>Chave do Resend. Nunca vai para a página.</summary>
     public string EmailChave { get; set; } = string.Empty;
 
@@ -161,6 +164,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Carteiro>();
         serviceCollection.AddSingleton<Google>();
         serviceCollection.AddSingleton<Contas>();
+        serviceCollection.AddSingleton<Mural>();
         serviceCollection.AddHostedService(s => s.GetRequiredService<Contas>());
         serviceCollection.AddScoped<IEventConsumer<UserDeletedEventArgs>, ContaApagada>();
         serviceCollection.Configure<MvcOptions>(o => o.Filters.Add(new SoFotosProntas()));

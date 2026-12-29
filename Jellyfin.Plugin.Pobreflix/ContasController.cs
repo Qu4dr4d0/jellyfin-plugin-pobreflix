@@ -124,6 +124,7 @@ public class Google(IHttpClientFactory fabrica, ILogger<Google> logger)
 public class ContasController(
     Contas contas,
     Acesso acesso,
+    Mural mural,
     Google google,
     Carteiro carteiro,
     Marca marca,
@@ -153,8 +154,15 @@ public class ContasController(
             return new Resposta("invalido");
         }
 
-        return contas.PedirEntrada(email, De, acesso.EsperandoEmail) is { } id ? new Resposta("ok", id) : new Resposta("espere");
+        var (resultado, pedido) = contas.PedirEntrada(email, De, acesso.EsperandoEmail);
+        return new Resposta(resultado, pedido);
     }
+
+    /// <summary>Os títulos do mural de capas. A tela de entrar é pública, então esta lista também é.</summary>
+    [HttpGet("Mural")]
+    [AllowAnonymous]
+    public ActionResult<IReadOnlyList<Quadro>> VerMural() =>
+        Contas.Aberto && Plugin.Instance!.Configuration.Mural ? Ok(mural.Listar()) : Ok(Array.Empty<Quadro>());
 
     [HttpPost("Entrar")]
     [AllowAnonymous]

@@ -108,28 +108,29 @@ public sealed partial class Contas(
     /* ---------- códigos por e-mail ---------- */
 
     /// <summary>
-    /// Manda o código de entrada. A resposta é a mesma, no mesmo tempo, exista a conta ou não.
-    /// Esperando: diz se há um pedido de acesso sem resposta com este e-mail.
+    /// Manda o código de entrada. "nova": não há conta, e a tela segue para criar uma. As tentativas por origem são poucas, para ninguém testar uma lista de e-mails.
+    /// "esperando": há um pedido de acesso sem resposta com este e-mail.
     /// </summary>
-    public string? PedirEntrada(string email, string origem, Func<string, bool> esperando)
+    public (string Resultado, string? Pedido) PedirEntrada(string email, string origem, Func<string, bool> esperando)
     {
-        if (!_porOrigem.Pode(origem) || !_porEmail.Pode(email))
+        if (!_porOrigem.Pode(origem))
         {
-            return null;
+            return ("espere", null);
         }
 
-        var dono = PorEmail(email)?.Dono ?? Guid.Empty;
+        if (PorEmail(email)?.Dono is not { } dono)
+        {
+            return (esperando(email) ? "esperando" : "nova", null);
+        }
+
+        if (!_porEmail.Pode(email))
+        {
+            return ("espere", null);
+        }
+
         var (id, codigo) = Novo("entrar", email, dono, Guid.Empty);
-        if (dono != Guid.Empty)
-        {
-            Avisar(email, codigo, "Seu código para entrar");
-        }
-        else if (esperando(email))
-        {
-            carteiro.Mandar(email, "Seu pedido ainda espera resposta", "Seu pedido ainda espera resposta", "Quando ele for aprovado, você recebe outro e-mail e já pode entrar.");
-        }
-
-        return id;
+        Avisar(email, codigo, "Seu código para entrar");
+        return ("ok", id);
     }
 
     /// <summary>O usuário que pode entrar com este código; "codigo" ou "venceu" se não der.</summary>
@@ -202,7 +203,7 @@ public sealed partial class Contas(
     }
 
     private void Avisar(string email, string codigo, string titulo) =>
-        carteiro.Mandar(email, $"{codigo} é o seu código", titulo, "Digite este código na tela. Ele vale por 10 minutos. Se não foi você quem pediu, ignore esta mensagem e não passe o código para ninguém.", codigo);
+        carteiro.Mandar(email, $"{codigo} é o seu código", titulo, "Digite este código na tela. Ele vale por 15 minutos. Se não foi você quem pediu, ignore esta mensagem e não passe o código para ninguém.", codigo);
 
     private (string Id, string Codigo) Novo(string tipo, string email, Guid dono, Guid alvo)
     {
@@ -213,7 +214,7 @@ public sealed partial class Contas(
 
         var id = Sorteio();
         var codigo = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
-        _codigos[id] = new Codigo(tipo, email, dono, alvo, codigo, DateTime.UtcNow.AddMinutes(10));
+        _codigos[id] = new Codigo(tipo, email, dono, alvo, codigo, DateTime.UtcNow.AddMinutes(15));
         return (id, codigo);
     }
 
