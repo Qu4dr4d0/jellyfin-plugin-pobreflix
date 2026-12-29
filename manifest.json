@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.22.0.0",
+        "changelog": "Na TV: página de Pedidos para o controle (pedir, acompanhar, cancelar, aprovar e recusar), pedido pela busca e tela de Conta. Gêneros sempre em português nos Pedidos.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.22.0.0.zip",
+        "checksum": "79bd160f35b80e972d1bdca457b5f6a4",
+        "timestamp": "2026-12-29T01:23:37Z"
+      },
+      {
         "version": "1.21.3.0",
         "changelog": "Filmes e Séries abrem mais rápido ao trocar de menu.",
         "targetAbi": "12.4.0.0",
