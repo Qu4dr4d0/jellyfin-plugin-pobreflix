@@ -86,7 +86,7 @@ Vem desligado. Fica em *Painel › Contas e perfis*. As duas opções são indep
 
 **Vários perfis em cada conta.** Até 5, cada um com histórico, lista e preferências próprios. Cada perfil é um usuário do Jellyfin criado pelo plugin, com as mesmas permissões e bibliotecas da conta, e nunca de administrador. O perfil infantil só mostra o que tem classificação livre ou até 10 anos: título sem classificação fica de fora. Se o perfil principal for de administrador, ele precisa de um PIN antes de haver outros. Apps com tela própria, que não abrem o site, entram sempre no perfil principal.
 
-**Entrar com e-mail.** Os códigos saem pela [Resend](https://resend.com), com a sua chave e um domínio seu verificado lá. O código vale 10 minutos e uma vez só. A tela nunca diz se um e-mail tem conta. Usuário e senha continuam funcionando, e quem já tem conta cadastra o e-mail no primeiro acesso. Pelo painel dá para pôr ou trocar o e-mail de alguém e gerar um link de entrada de uso único.
+**Entrar com e-mail.** Os códigos saem pela [Resend](https://resend.com), com a sua chave e um domínio seu verificado lá. A tela de entrar tem um campo só: quem tem conta recebe um código de 6 números, que vale 15 minutos e uma vez só, e quem não tem segue para criar a conta, que passa pela sua aprovação. Atrás dela aparecem capas do catálogo, só de títulos até 14 anos (dá para desligar no painel). Usuário e senha continuam funcionando, e quem já tem conta cadastra o e-mail no primeiro acesso. Pelo painel dá para pôr ou trocar o e-mail de alguém e gerar um link de entrada de uso único.
 
 **Entrar com o Google.** Precisa do e-mail ligado e de um ID de cliente OAuth seu. Só entra quem já tem conta com o mesmo e-mail.
 

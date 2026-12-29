@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.24.0.0",
+        "changelog": "Entrada com e-mail refeita: capas do catálogo ao fundo e um campo só. Quem tem conta recebe o código, quem não tem segue para criar a conta. As capas são só de títulos até 14 anos e podem ser desligadas no painel.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.24.0.0.zip",
+        "checksum": "d178b48e1534e0672a5ec1003345b687",
+        "timestamp": "2026-12-29T18:17:13Z"
+      },
+      {
         "version": "1.23.0.0",
         "changelog": "Contas e perfis, opcionais e desligados de início: vários perfis em cada conta, com Quem está assistindo?, PIN e perfil infantil; entrar com um código no e-mail ou com o Google; entrar na TV pelo celular; aparelhos conectados e troca de e-mail na página Conta.",
         "targetAbi": "12.4.0.0",
