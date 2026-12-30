@@ -25,6 +25,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Página *Editar perfil*: foto, nome e troca de senha na mesma tela. O nome é também o usuário do Jellyfin: quem entra com senha passa a usar o novo
 - Tela de login própria
 - Pedidos de filmes e séries dentro do próprio site, com o Seerr/Jellyseerr por trás (opcional): explorar, pedir temporadas, acompanhar e aprovar. Precisa da chave de API do Seerr, que fica só no servidor
+- Avisos dos pedidos por e-mail, opcional: quem pediu sabe quando foi aprovado, recusado ou chegou, e os administradores recebem no máximo um resumo por dia dos pedidos novos
 - Pedir acesso na tela de login, opcional: a pessoa escolhe usuário (de 3 a 16 letras, números, _ e -) e senha, e a conta só é criada quando um administrador aprova
 - Vários perfis em cada conta, opcional: "Quem está assistindo?", com foto, PIN e perfil infantil
 - Entrar com e-mail, opcional: a pessoa recebe um código e não precisa de senha. Também dá para entrar com o Google e, na TV, pelo celular

@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.29.0.0",
+        "changelog": "Avisos dos pedidos por e-mail, opcionais: quem pediu sabe quando foi aprovado, recusado ou chegou, e os administradores recebem no m\u00e1ximo um resumo por dia dos pedidos novos.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.29.0.0.zip",
+        "checksum": "93034eab8e139d51e76e350efe9d52e7",
+        "timestamp": "2026-12-30T22:02:45Z"
+      },
+      {
         "version": "1.28.0.0",
         "changelog": "Pedidos com uma busca s\u00f3: no computador ela fica aberta na barra do topo; no celular, a lupa do topo aparece quando a p\u00e1gina rola e leva de volta \u00e0 busca.",
         "targetAbi": "12.4.0.0",
