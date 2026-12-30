@@ -130,6 +130,14 @@
           <div class="fieldDescription" id="pfmSituacao" role="status" style="font-weight:600"></div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="AvisarQuemPediu"><span>Avisar por e-mail quem pediu</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Quando o pedido é aprovado, recusado ou chega. Só para contas com e-mail. Precisa da chave de API do Seerr e do envio de e-mails, que fica em <a is="emby-linkbutton" class="button-link" href="#/configurationpage?name=PobreflixContas">Contas e perfis</a>.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="AvisarPedidosNovos"><span>Avisar os administradores de pedidos novos</span></label>
+          <div class="fieldDescription checkboxFieldDescription">No máximo um e-mail por dia, com todos os pedidos novos juntos.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Top10"><span>Fileiras do Top 10</span></label>
           <div class="fieldDescription checkboxFieldDescription">Os mais vistos somando todos os usuários. Ninguém vê quem assistiu a quê.</div>
         </div>
@@ -193,7 +201,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'SoOriginal', 'AindaAssistindo', 'PortuguesPrimeiro', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
+      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'SoOriginal', 'AvisarQuemPediu', 'AvisarPedidosNovos', 'AindaAssistindo', 'PortuguesPrimeiro', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
       var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PedidosChave', 'PedidosLocal', 'PastasPorUltimo', 'ApoioPix', 'ApoioNome', 'ApoioCidade'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
