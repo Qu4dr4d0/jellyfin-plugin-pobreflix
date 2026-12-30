@@ -21,7 +21,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Português primeiro: reconhece a legenda em português mesmo quando o arquivo não diz o idioma, e as contas novas já começam em português
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Fotos de perfil prontas, opcional: quem está sem foto recebe uma, e quem é novo escolhe a sua no primeiro acesso
-- Página *Editar perfil*: foto, nome e troca de senha na mesma tela
+- Página *Editar perfil*: foto, nome e troca de senha na mesma tela. O nome é também o usuário do Jellyfin: quem entra com senha passa a usar o novo
 - Tela de login própria
 - Pedidos de filmes e séries dentro do próprio site, com o Seerr/Jellyseerr por trás (opcional): explorar, pedir temporadas, acompanhar e aprovar. Precisa da chave de API do Seerr, que fica só no servidor
 - Pedir acesso na tela de login, opcional: a pessoa escolhe usuário (de 3 a 16 letras, números, _ e -) e senha, e a conta só é criada quando um administrador aprova
@@ -86,7 +86,7 @@ Vem desligado. Fica em *Painel › Contas e perfis*. As duas opções são indep
 
 **Vários perfis em cada conta.** Até 5, cada um com histórico, lista e preferências próprios. Cada perfil é um usuário do Jellyfin criado pelo plugin, com as mesmas permissões e bibliotecas da conta, e nunca de administrador. O perfil infantil só mostra o que tem classificação livre ou até 10 anos: título sem classificação fica de fora. Se o perfil principal for de administrador, ele precisa de um PIN antes de haver outros. Apps com tela própria, que não abrem o site, entram sempre no perfil principal.
 
-**Entrar com e-mail.** Os códigos saem pela [Resend](https://resend.com), com a sua chave e um domínio seu verificado lá. A tela de entrar tem um campo só: quem tem conta recebe um código de 6 números, que vale 15 minutos e uma vez só, e quem não tem segue para criar a conta, que passa pela sua aprovação. Atrás dela aparecem capas do catálogo, só de títulos até 14 anos (dá para desligar no painel). Usuário e senha continuam funcionando, e quem já tem conta cadastra o e-mail no primeiro acesso. Pelo painel dá para pôr ou trocar o e-mail de alguém e gerar um link de entrada de uso único.
+**Entrar com e-mail.** Os códigos saem pela [Resend](https://resend.com), com a sua chave e um domínio seu verificado lá. A tela de entrar tem um campo só: quem tem conta recebe um código de 6 números, que vale 15 minutos e uma vez só, e quem não tem segue para criar a conta, com um nome de 3 a 16 caracteres, que passa pela sua aprovação. Atrás dela aparecem capas do catálogo, só de títulos até 14 anos (dá para desligar no painel). Usuário e senha continuam funcionando, e quem já tem conta cadastra o e-mail no primeiro acesso. Pelo painel dá para pôr ou trocar o e-mail de alguém e gerar um link de entrada de uso único.
 
 **Só e-mail.** Opcional: tira usuário e senha da tela de entrar, e o painel mostra quais contas ainda estão sem e-mail. As senhas continuam valendo nos aplicativos do Jellyfin. Se o envio de e-mails falhar, `/web/?senha` no fim do endereço do servidor abre a tela com usuário e senha.
 

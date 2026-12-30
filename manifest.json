@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix.png",
     "versions": [
       {
+        "version": "1.26.0.0",
+        "changelog": "Cada pessoa troca o próprio nome na página Conta, e o usuário do Jellyfin muda junto. Na tela de criar conta, o campo virou Nome do perfil, de 3 a 16 caracteres, com aviso de nome válido ou inválido enquanto se digita. Os botões Salvar e Cancelar da Conta ficaram do mesmo tamanho.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Qu4dr4d0/jellyfin-plugin-pobreflix/master/pacote/pobreflix_1.26.0.0.zip",
+        "checksum": "1bb13925e3c99abe93b376cf28bc5482",
+        "timestamp": "2026-12-30T02:56:26Z"
+      },
+      {
         "version": "1.25.0.0",
         "changelog": "Nova opção Só e-mail: tira usuário e senha da tela de entrar. Vem desligada. O painel mostra quais contas ainda estão sem e-mail e o endereço reservado para entrar com senha se o e-mail falhar.",
         "targetAbi": "12.4.0.0",
