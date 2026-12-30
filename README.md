@@ -19,6 +19,7 @@ Plugin que dá ao Jellyfin um visual de streaming, em português.
 - Busca própria: resultados enquanto digita, por título, pessoa ou gênero, com sugestões
 - Player próprio, no PC e no celular: episódios, áudio e legendas, velocidade, pular abertura (com o Intro Skipper) e próximo episódio
 - Português primeiro: reconhece a legenda em português mesmo quando o arquivo não diz o idioma, e as contas novas já começam em português
+- Tocar sempre na qualidade original, opcional: a escolha de qualidade some para quem não é administrador, e o servidor não precisa converter a imagem
 - Depois de 3 episódios seguidos sem ninguém mexer, o player pausa e pergunta se continua
 - Fotos de perfil prontas, opcional: quem está sem foto recebe uma, e quem é novo escolhe a sua no primeiro acesso
 - Página *Editar perfil*: foto, nome e troca de senha na mesma tela. O nome é também o usuário do Jellyfin: quem entra com senha passa a usar o novo
