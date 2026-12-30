@@ -817,9 +817,11 @@
     };
     b.className = 'pf-ed';
     b.innerHTML = '<h1>Editar perfil</h1><div class="pf-ed-l"><div class="pf-ed-f"><button type="button" class="pf-ed-foto" aria-label="Trocar foto"><span></span><i>' + LAPIS + '</i></button><button type="button" class="pf-ed-tirar" hidden>Remover foto</button></div>' +
-      '<div class="pf-ed-d"><div class="pf-ed-c nome"><small>Nome do perfil</small><b>' + esc(u.Name) + '</b></div>' +
+      '<div class="pf-ed-d">' + (podeMudar(u) && !(window.PFCT && window.PFCT.infantil()) ? '<button type="button" class="pf-ed-c nome pode"><span><small>Nome do perfil</small><b>' + esc(u.Name) + '</b></span><span class="tr"><em>Trocar nome</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>' +
+        '<form class="fnome" hidden novalidate><label class="pf-ed-c"><small>Nome do perfil</small><input type="text" name="nome" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false"></label><p class="nm" role="status"></p><p class="usr">Este também é o seu usuário. Para entrar com senha, use o nome novo.</p><p class="erro" role="alert"></p><div class="bts"><button type="submit" class="ok">Salvar</button><button type="button" class="nao">Cancelar</button></div></form>' :
+        '<div class="pf-ed-c nome"><small>Nome do perfil</small><b>' + esc(u.Name) + '</b></div>') +
       (podeMudar(u) ? '<button type="button" class="pf-ed-c senha"><span><small>Senha</small><b></b></span><span class="tr"><em></em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>' +
-        '<form hidden novalidate><input type="text" name="username" autocomplete="username" value="' + esc(u.Name) + '" tabindex="-1" aria-hidden="true" readonly hidden>' +
+        '<form class="fsenha" hidden novalidate><input type="text" name="username" autocomplete="username" value="' + esc(u.Name) + '" tabindex="-1" aria-hidden="true" readonly hidden>' +
         campo('atual', 'Senha atual', 'current-password') + campo('nova', 'Nova senha', 'new-password') + campo('de-novo', 'Confirmar nova senha', 'new-password') +
         '<p class="erro" role="alert"></p><div class="bts"><button type="submit" class="ok">Salvar</button><button type="button" class="nao">Cancelar</button></div></form>' : '') +
       '<p class="feito" role="status"></p></div></div>';
@@ -828,7 +830,8 @@
       else { var env = p.querySelector('#uploadImage'); if (env) { env.value = ''; env.click(); } }
     };
     b.querySelector('.pf-ed-tirar').onclick = function () { var x = p.querySelector('#btnDeleteImage'); if (x) x.click(); };
-    var linha = b.querySelector('.senha'), form = b.querySelector('form');
+    ligarNome(b, u);
+    var linha = b.querySelector('.senha'), form = b.querySelector('.fsenha');
     if (!form) return b;
     var erro = form.querySelector('.erro'), feito = b.querySelector('.feito'), ok = form.querySelector('.ok'), c = form.elements, salvando = false;
     function resumo() {
@@ -885,6 +888,62 @@
       }).then(function () { salvando = false; ok.disabled = false; ok.textContent = 'Salvar'; });
     });
     return b;
+  }
+  /* "Nome valido" ou "Nome invalido" enquanto a pessoa digita; o servidor decide e nao diz o motivo.
+     Usado aqui e na tela de criar conta. */
+  function nomeServe(inp, msg, deAgora) {
+    var vez = 0, relogio = 0, ruim = false;
+    function valor() { return inp.value.trim().replace(/\s+/g, ' '); }
+    function por(r) {
+      ruim = r === 'invalido';
+      msg.textContent = ruim ? 'Nome inválido' : r === 'ok' ? 'Nome válido' : '';
+      [msg, inp, inp.parentNode].forEach(function (e) { e.classList.toggle('bom', r === 'ok'); e.classList.toggle('mal', ruim); });
+      if (ruim) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    }
+    inp.addEventListener('input', function () {
+      var v = ++vez; clearTimeout(relogio); por('');
+      relogio = setTimeout(function () {
+        var n = valor(), A = window.ApiClient;
+        if (v !== vez || !n || deAgora && n === deAgora()) return;
+        if (n.length < 3 || n.length > 16) { por('invalido'); return; }
+        A.ajax({ type: 'POST', url: A.getUrl('Pobreflix/Contas/NomeServe'), contentType: 'application/json', data: JSON.stringify({ Nome: n }), dataType: 'json' })
+          .then(function (r) { if (v === vez) por(r.Resultado); }, function () { /* sem resposta: vale a conferencia ao enviar */ });
+      }, 500);
+    });
+    return {
+      valor: valor,
+      ruim: function () { var n = valor(); return ruim || n.length < 3 || n.length > 16; },
+      nao: function () { vez++; clearTimeout(relogio); por('invalido'); inp.focus(); },
+      limpar: function () { vez++; clearTimeout(relogio); por(''); }
+    };
+  }
+  function ligarNome(b, u) {
+    var linha = b.querySelector('.nome.pode'), form = b.querySelector('.fnome'), feito = b.querySelector('.feito'), salvando = false;
+    if (!linha) return;
+    var inp = form.elements.nome, erro = form.querySelector('.erro'), ok = form.querySelector('.ok'), mostra = linha.querySelector('b');
+    var serve = nomeServe(inp, form.querySelector('.nm'), function () { return mostra.textContent; });
+    function fechar() { serve.limpar(); erro.textContent = ''; form.hidden = true; linha.hidden = false; linha.focus(); }
+    linha.onclick = function () { feito.textContent = ''; serve.limpar(); inp.value = mostra.textContent; linha.hidden = true; form.hidden = false; inp.focus(); inp.select(); };
+    form.querySelector('.nao').onclick = function () { if (!salvando) fechar(); };
+    form.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !salvando) { e.stopPropagation(); fechar(); } });
+    form.addEventListener('input', function () { erro.textContent = ''; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (salvando) return;
+      var n = serve.valor(), A = window.ApiClient;
+      if (n === mostra.textContent) { fechar(); return; }
+      if (serve.ruim()) { serve.nao(); return; }
+      salvando = true; ok.disabled = true; ok.textContent = 'Salvando…';
+      A.ajax({ type: 'POST', url: A.getUrl('Pobreflix/Contas/Nome'), contentType: 'application/json', data: JSON.stringify({ Nome: n }), dataType: 'json' }).then(function (r) {
+        if (r.Resultado === 'invalido' || r.Resultado === 'nome') { serve.nao(); return; }
+        if (r.Resultado !== 'ok') { erro.textContent = 'Não foi possível salvar. Tente de novo.'; return; }
+        u.Name = n; mostra.textContent = n;
+        var us = b.querySelector('.fsenha [name="username"]'); if (us) us.value = n;
+        if (window.PFCT) window.PFCT.renomear(n);
+        fechar(); feito.textContent = 'Nome alterado.';
+      }).catch(function (x) { console.warn('[pobreflix] nome', x && x.status); erro.textContent = 'Não foi possível salvar. Tente de novo.'; })
+        .then(function () { salvando = false; ok.disabled = false; ok.textContent = 'Salvar'; });
+    });
   }
   /* a pagina do Jellyfin nao pode aparecer antes da nossa */
   window.addEventListener('hashchange', function () {
@@ -4262,7 +4321,7 @@
   /* o Jellyfin ja troca de pagina no popstate, que chega antes do hashchange */
   window.addEventListener('popstate', function () { try { trocou(); } catch (e) { console.warn('[pobreflix] troca', e); } }, true);
   /* o que o pobreflix-contas.js usa daqui; ele vem logo depois deste */
-  if (CFG.contas) window.PFC = { cfg: CFG, esc: esc, usuario: usuario, foto: urlFoto, item: itemMenu, fotos: function () { return CFG.foto && FOTO.dados ? FOTO.dados.Lista : null; },
+  if (CFG.contas) window.PFC = { cfg: CFG, esc: esc, nomeServe: nomeServe, usuario: usuario, foto: urlFoto, item: itemMenu, fotos: function () { return CFG.foto && FOTO.dados ? FOTO.dados.Lista : null; },
     mudou: function (id) { if (id) { FOTO.nova = id; if (FOTO.dados) { FOTO.dados.Atual = id; FOTO.dados.Precisa = false; } } verFoto(); } };
   setInterval(function () { if (!document.hidden) sincronizar(); }, 500);
   window.addEventListener('hashchange', function (e) {

@@ -1134,7 +1134,13 @@ html.pf-editar #userProfilePage:not([data-pf-ed]) > div:first-child { animation:
 .pf-ed-c small { display: block; color: #b3b3b3; font-size: 13px; line-height: 18px; }
 .pf-ed-c b { display: block; min-height: 24px; font-size: 17px; line-height: 24px; font-weight: 400; overflow-wrap: anywhere; }
 .pf-ed-c b.pts { letter-spacing: 3px; }
-.pf-ed .pf-ed-c.senha { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.pf-ed .pf-ed-c.nome.pode { border-color: #808080; }
+.pf-ed .fnome { margin-bottom: 20px; }
+.pf-ed .fnome .usr { color: #b3b3b3; }
+.pf-ed .fnome .nm { margin: -4px 0 8px; color: #ff7a80; }
+.pf-ed .fnome .nm.bom { color: #5fd38d; }
+.pf-ed .fnome .erro { margin-top: 8px; }
+.pf-ed .pf-ed-c.senha, .pf-ed .pf-ed-c.pode { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .pf-ed-c .tr { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
 .pf-ed-c .tr em { font-style: normal; }
 .pf-ed-c .tr svg { flex: none; width: 16px; height: 16px; }
@@ -1144,6 +1150,7 @@ html.pf-editar #userProfilePage:not([data-pf-ed]) > div:first-child { animation:
 .pf-ed label.pf-ed-c { cursor: text; }
 .pf-ed label.pf-ed-c:focus-within { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; }
 .pf-ed label.pf-ed-c.mal { border-color: #ffa00a; box-shadow: none; }
+.pf-ed label.pf-ed-c.bom { border-color: #5fd38d; box-shadow: none; }
 .pf-ed .olho { position: absolute; top: 50%; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; color: #b3b3b3; }
 .pf-ed .olho svg { width: 22px; height: 22px; }
 .pf-ed .olho .r { display: none; }
@@ -1156,9 +1163,10 @@ html.pf-editar #userProfilePage:not([data-pf-ed]) > div:first-child { animation:
 .pf-ed .bts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .pf-ed .bts button { min-height: 48px; padding: 8px 28px; border-radius: 4px; background: rgba(128,128,128,.35); font-size: 16px; font-weight: 700; text-align: center; }
 .pf-ed .bts .ok { background: #fff; color: #141414; }
+.pf-ct .pf-ed .bts button { width: auto; min-width: 0; margin: 0 !important; padding: 8px 28px; }
 .pf-ed .bts button:disabled { opacity: .6; cursor: default; }
 @media (hover: hover) {
-  .pf-ed .pf-ed-c.senha:hover { border-color: #fff; }
+  .pf-ed .pf-ed-c.senha:hover, .pf-ed .pf-ed-c.nome.pode:hover { border-color: #fff; }
   .pf-ed-foto:not(:disabled):hover i { background: rgba(0,0,0,.85); }
   .pf-ed .pf-ed-tirar:hover { color: #fff; }
   .pf-ed .bts .ok:not(:disabled):hover { background: #d9d9d9; }

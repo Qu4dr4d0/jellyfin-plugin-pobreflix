@@ -45,7 +45,7 @@
     '.pfc-f .cp input:focus ~ label,.pfc-f .cp input:not(:placeholder-shown) ~ label,.pfc-f .cp textarea:focus ~ label,.pfc-f .cp textarea:not(:placeholder-shown) ~ label{top:6px;font-size:12px;line-height:16px}',
     '.pfc-f .cp input,.pfc-f .cp textarea{display:block;box-sizing:border-box;width:100%;height:56px;margin:0;padding:24px 16px 8px;border:1px solid rgba(128,128,128,.7);border-radius:4px;background:rgba(22,22,22,.7);color:#fff;font-family:inherit;font-size:16px;line-height:24px;resize:none;-webkit-appearance:none;appearance:none}.pfc-f .cp textarea{height:88px}',
     '.pfc-f .cp input:focus,.pfc-f .cp textarea:focus{border-color:#fff;outline:2px solid #fff;outline-offset:2px}.pfc-f [aria-invalid="true"]{border-color:#eb3942!important}.pfc-f .cp input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #161616 inset;-webkit-text-fill-color:#fff;caret-color:#fff}',
-    '.pfc-f .err{margin:8px 0 0;font-size:14px;line-height:20px;color:#ff7a80}.pfc-f .err:empty{display:none}.pfc-f .dica{margin:-4px 0 0;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)}',
+    '.pfc-f .err{margin:8px 0 0;font-size:14px;line-height:20px;color:#ff7a80}.pfc-f .err:empty,.pfc-f .nm:empty{display:none}.pfc-f .nm{margin:-4px 0 14px;font-size:13px;line-height:18px;color:#ff7a80}.pfc-f .nm.bom{color:#5fd38d}.pfc-f .cp input.bom{border-color:#5fd38d}.pfc-f .dica{margin:-4px 0 0;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)}',
     '.pfc-f .bt{display:-webkit-box;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:48px;margin:16px 0 0;padding:0 16px;border:0;border-radius:4px;background:#e50914;color:#fff;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:background .2s}.pfc-f .bt:hover{background:#c11119}.pfc-f .bt:disabled{opacity:.6;cursor:default}.pfc-f .bt:focus-visible{outline:2px solid #fff;outline-offset:3px}',
     '.pfc-f .bt.g{background:rgba(128,128,128,.4)}.pfc-f .bt.g:hover{background:rgba(128,128,128,.28)}.pfc-f .bt.b{background:#fff;color:#1f1f1f}.pfc-f .bt.b:hover{background:#e6e6e6}.pfc-f .bt svg{width:20px;height:20px;margin-right:12px;flex:none}',
     '.pfc-f .ou{display:flex;align-items:center;margin:20px 0 4px;font-size:14px;color:rgba(255,255,255,.7)}.pfc-f .ou::before,.pfc-f .ou::after{content:"";flex:1;border-top:1px solid rgba(128,128,128,.4)}.pfc-f .ou span{padding:0 16px}',
@@ -92,7 +92,7 @@
     Q + ' .duo{display:flex;margin:0 -6px}' + Q + ' .duo .bt{flex:1;margin:20px 6px 0}' + Q + ' .bt.r{background:none;color:#ff7a80;margin-top:12px}' + Q + ' .bt.r:hover{background:rgba(255,255,255,.06)}',
     Q + ' .aps{margin:0;padding:0;list-style:none}' + Q + ' .aps li{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)}' + Q + ' .aps svg{flex:none;width:26px;height:26px;margin-right:16px;color:#b3b3b3}' + Q + ' .aps div{flex:1;min-width:0;overflow-wrap:anywhere}' + Q + ' .aps small{display:block;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)}' + Q + ' .aps button{flex:none;margin-left:12px;padding:8px 14px;border:0;border-radius:4px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:600;cursor:pointer}' + Q + ' .aps em{flex:none;font-size:13px;font-style:normal;color:#6fdc8c}',
     Q + ' .gir{width:48px;height:48px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#e50914;animation:pfc-g .9s linear infinite}@keyframes pfc-g{to{transform:rotate(360deg)}}' + Q + ' .certo{display:block;width:72px;height:72px;margin:0 auto 24px;padding:18px;border-radius:50%;background:#2f9e55}',
-    '.pf-ed.pfc-ss .senha:not(.pfc-l),.pf-ed.pfc-ss form{display:none!important}.pfc-l{display:flex!important;align-items:center;width:100%;text-align:left}',
+    '.pf-ed.pfc-ss .senha:not(.pfc-l),.pf-ed.pfc-ss form:not(.fnome),.pf-ed.pfc-ss .fnome .usr{display:none!important}.pfc-l{display:flex!important;align-items:center;width:100%;text-align:left}',
     '@media (max-width:600px){' + Q + ' .t1{margin-bottom:28px;font-size:30px}' + Q + ' .pfs{width:300px;margin:0 auto}' + Q + ' .pf{width:118px;margin:0 16px 14px;font-size:16px}' + Q + ' .pf>span{width:118px;height:118px;margin-bottom:10px}' + Q + ' .pf>span b{line-height:118px;font-size:48px}' + Q + ' .pf .mais svg{margin:27px}' + Q + ' .pf .lap svg{margin:37px}' + Q + ' .pfc-f h1,.pfc-f h1{font-size:28px;line-height:36px}.pfc-n{margin:0 -4px}.pfc-n i{height:58px;margin:0 4px;font-size:24px}}',
     '@media (max-height:500px) and (min-width:560px){' + Q + ' .meio{padding-top:20px;padding-bottom:20px}' + Q + ' .t1{margin-bottom:16px;font-size:28px}' + Q + ' .pf,' + Q + ' .pf>span{width:96px}' + Q + ' .pf>span{height:96px}' + Q + ' .pf>span b{line-height:96px}' + Q + ' .pf .mais svg{margin:16px}' + Q + ' .pf .lap svg{margin:26px}' + Q + ' .ger{margin-top:8px}}',
     /* TV: tudo em proporcao da tela */
@@ -429,20 +429,21 @@
   }
 
   function telaCriar(cx, email) {
-    var q = trocarTela(cx, '<h1>Crie sua conta</h1><p>Falta pouco! A conta passa por aprovação, e a resposta chega neste email.</p>' + faixa(email) + '<form novalidate>' +
-      campo('nome', 'Seu nome', 'type="text" maxlength="20" autocomplete="given-name"') +
+    var q = trocarTela(cx, '<h1>Crie sua conta</h1><p>Falta pouco! Assim que sua conta for aprovada, avisamos neste email.</p>' + faixa(email) + '<form novalidate>' +
+      campo('nome', 'Nome do perfil', 'type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="pfc-nomem"') + '<div class="nm" id="pfc-nomem" role="status"></div>' +
       campo('quem', 'Quem é você?', 'maxlength="200"', true) + '<div class="dica">Escreva algo que ajude a reconhecer você.</div>' +
-      '<div class="err" role="alert"></div><button type="submit" class="bt">Criar conta</button></form>');
+      '<div class="err" role="alert"></div><button type="submit" class="bt">Pedir acesso</button></form>');
     porta(cx, false);
-    var err = q('.err'), nome = q('#pfc-nome'), quem = q('#pfc-quem');
+    var err = q('.err'), nome = q('#pfc-nome'), quem = q('#pfc-quem'), serve = M.nomeServe(nome, q('.nm'));
     q('form').addEventListener('input', function (e) { err.textContent = ''; e.target.removeAttribute('aria-invalid'); });
     q('.outro').onclick = function () { telaEmail(cx, email); };
     q('form').onsubmit = function (e) {
       e.preventDefault();
-      var ruim = !nomeCerto(nome.value) ? [nome, 'Escreva seu nome, só com letras e números.'] : quem.value.trim().length < 3 ? [quem, 'Diga quem você é.'] : null;
-      if (ruim) { err.textContent = ruim[1]; ruim[0].setAttribute('aria-invalid', 'true'); ruim[0].focus(); return; }
+      if (serve.ruim()) { serve.nao(); return; }
+      if (quem.value.trim().length < 3) { err.textContent = 'Diga quem você é.'; quem.setAttribute('aria-invalid', 'true'); quem.focus(); return; }
       rodar(q('.bt'), err, function () {
         return api('POST', 'Acesso', { Nome: nome.value, Email: email, Quem: quem.value }).then(function (r) {
+          if (r.Resultado === 'nome') { serve.nao(); return; }
           if (r.Resultado !== 'ok') { err.textContent = { cheio: 'Há muitos pedidos esperando. Tente de novo mais tarde.', fechado: 'Não estamos aceitando contas novas no momento.' }[r.Resultado] || falha(r.Resultado); return; }
           telaEspera(cx, email, 'Pedido enviado', 'Agora é só esperar a aprovação. A resposta chega em');
         });
@@ -654,7 +655,7 @@
     var dele = p && limpo(p.Id) === limpo(EU.uid), idade = novo || d.Dono && !p.Dono;
     var t = abrir('<div class="pfc-f"><h1>' + (novo ? 'Adicionar perfil' : 'Editar perfil') + '</h1>' + (recado ? '<p>' + esc(recado) + '</p>' : '<p></p>') + '<form novalidate>' +
       (fts.length ? '<button type="button" class="av" aria-label="Trocar foto"></button><div class="fts" hidden>' + fts.map(function (f) { return '<button type="button" data-f="' + esc(f.Id) + '" aria-label="' + esc(f.Nome) + '"><img alt="" loading="lazy" src="' + M.foto(f.Id) + '"></button>'; }).join('') + '</div>' : '') +
-      campo('pnome', 'Nome', 'type="text" maxlength="20" autocomplete="off"') +
+      campo('pnome', 'Nome', 'type="text" maxlength="' + (p && p.Dono ? 16 : 20) + '" autocomplete="off"') + (p && p.Dono && !so && !d.SemSenha ? '<div class="dica">Também é o seu usuário para entrar com senha.</div>' : '') +
       (idade ? '<button type="button" class="lg kid" role="switch"><span>Perfil infantil<small>Só títulos livres e até 10 anos</small></span><u></u></button>' : '') +
       '<button type="button" class="lg pn" role="switch"><span>Pedir PIN para entrar<small>4 números</small></span><u></u></button>' +
       '<div class="px atual" hidden><span>PIN atual</span>' + htmlNums(4, true, 'PIN atual') + '</div><div class="px nv" hidden><span></span>' + htmlNums(4, true, 'PIN novo') + '</div>' +
@@ -810,6 +811,7 @@
   window.PFCT = {
     login: login, sincronizar: sincronizar, conta: conta, menu: menu, quem: function () { quem(false); },
     temPerfis: function () { return !!(EU.d && EU.d.Perfis); },
+    renomear: function (n) { var e = EU.d && EU.d.Lista.filter(function (p) { return limpo(p.Id) === limpo(EU.uid); })[0]; if (e) { e.Nome = n; atualizarConta(); } },
     nome: function () { var e = EU.d && EU.d.Lista.filter(function (p) { return limpo(p.Id) === limpo(EU.uid); })[0]; return e ? e.Nome : ''; },
     infantil: function () { return !!(EU.d && EU.d.Infantil); },
     pedir: function (lp) { usarSenha = false; lp.classList.add('pf-mail-on'); telaEmail(lp.querySelector('.pf-mail'), ''); },
