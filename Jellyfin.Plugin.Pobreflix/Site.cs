@@ -155,6 +155,7 @@ public partial class PaginaInicialFilter(Marca marca, ILogger<PaginaInicialFilte
             temas = cfg.FileirasTematicas,
             player = cfg.Player,
             android = cfg.PlayerAndroid,
+            original = cfg.SoOriginal,
             busca = cfg.Busca,
             novidades = cfg.Novidades,
             sagas = cfg.Sagas,

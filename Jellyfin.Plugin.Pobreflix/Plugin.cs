@@ -66,6 +66,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>No app Android, abre os vídeos na página em vez do player do app.</summary>
     public bool PlayerAndroid { get; set; } = true;
 
+    /// <summary>Tira a escolha de qualidade de quem não é administrador: o vídeo vai sempre como está no arquivo.</summary>
+    public bool SoOriginal { get; set; }
+
     /// <summary>Busca no estilo Netflix, com o campo no menu do topo.</summary>
     public bool Busca { get; set; } = true;
 
