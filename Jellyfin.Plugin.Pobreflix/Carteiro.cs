@@ -90,7 +90,7 @@ public class Carteiro(IHttpClientFactory fabrica, Marca marca, ILogger<Carteiro>
     public void Mandar(string para, string assunto, string titulo, string texto, string? codigo = null, string? link = null) =>
         _ = Task.Run(() => Enviar(para, assunto, titulo, texto, codigo, link));
 
-    public async Task<bool> Enviar(string para, string assunto, string titulo, string texto, string? codigo = null, string? link = null)
+    public async Task<bool> Enviar(string para, string assunto, string titulo, string texto, string? codigo = null, string? link = null, string botao = "Abrir")
     {
         var cfg = Plugin.Instance?.Configuration;
         if (!Pronto || cfg is null)
@@ -117,7 +117,7 @@ public class Carteiro(IHttpClientFactory fabrica, Marca marca, ILogger<Carteiro>
                 from = $"{nome} <{Endereco(cfg.EmailRemetente)}>",
                 to = new[] { para },
                 subject = assunto,
-                html = Html(titulo, texto, codigo, link),
+                html = Html(titulo, texto, codigo, link, botao),
                 text = titulo + "\n\n" + texto + (codigo is null ? string.Empty : "\n\n" + codigo) + (link is null ? string.Empty : "\n\n" + link)
             }), Encoding.UTF8, "application/json");
             using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(20));
@@ -148,13 +148,13 @@ public class Carteiro(IHttpClientFactory fabrica, Marca marca, ILogger<Carteiro>
     }
 
     /* tabelas e estilos na própria etiqueta: é o que os programas de e-mail entendem */
-    private string Html(string titulo, string texto, string? codigo, string? link)
+    private string Html(string titulo, string texto, string? codigo, string? link, string botao)
     {
         static string T(string s) => WebUtility.HtmlEncode(s);
         var s = new StringBuilder("<!doctype html><html lang=\"pt-BR\"><body style=\"margin:0;padding:0;background:#f3f3f3\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f3f3\"><tr><td align=\"center\" style=\"padding:32px 16px\">")
             .Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:480px;background:#ffffff;border-radius:8px;font-family:Helvetica,Arial,sans-serif;color:#221f1f\"><tr><td style=\"padding:32px\">")
             .Append($"<div style=\"font-size:26px;font-weight:700;color:#e50914;letter-spacing:-.5px\">{T(marca.Nome)}</div>")
-            .Append($"<h1 style=\"margin:28px 0 12px;font-size:24px;line-height:30px\">{T(titulo)}</h1><p style=\"margin:0;font-size:16px;line-height:24px\">{T(texto)}</p>");
+            .Append($"<h1 style=\"margin:28px 0 12px;font-size:24px;line-height:30px\">{T(titulo)}</h1><p style=\"margin:0;font-size:16px;line-height:24px\">{T(texto).Replace("\n", "<br>", StringComparison.Ordinal)}</p>");
         if (codigo is not null)
         {
             s.Append($"<div style=\"margin:24px 0 0;padding:18px 0;border-radius:6px;background:#f3f3f3;text-align:center;font-size:36px;font-weight:700;letter-spacing:8px\">{T(codigo)}</div>");
@@ -162,7 +162,7 @@ public class Carteiro(IHttpClientFactory fabrica, Marca marca, ILogger<Carteiro>
 
         if (link is not null)
         {
-            s.Append($"<p style=\"margin:24px 0 0\"><a href=\"{T(link)}\" style=\"display:inline-block;padding:14px 28px;border-radius:4px;background:#e50914;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none\">Abrir</a></p>");
+            s.Append($"<p style=\"margin:24px 0 0\"><a href=\"{T(link)}\" style=\"display:inline-block;padding:14px 28px;border-radius:4px;background:#e50914;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none\">{T(botao)}</a></p>");
         }
 
         return s.Append("</td></tr></table></td></tr></table></body></html>").ToString();

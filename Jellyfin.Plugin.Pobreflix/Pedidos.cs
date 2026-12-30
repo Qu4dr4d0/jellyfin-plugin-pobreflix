@@ -53,6 +53,9 @@ public record PedidoFeito(int Numero, string Tipo, int Id, string Nome, string D
 
 public record PaginaPedidos(IReadOnlyList<PedidoFeito> Pedidos, int Total);
 
+/// <summary>Em que pé está um pedido, para os avisos. Quem: usuário do Jellyfin, vazio se a conta do Seerr não é ligada a um.</summary>
+public record Andamento(int Numero, Guid Quem, string Tipo, int Id, IReadOnlyList<int> Temporadas, string Estado, string? Item, DateTime Em);
+
 public record NovoPedido(string Tipo, int Id, IReadOnlyList<int>? Temporadas);
 
 public record SituacaoPedidos(bool Ligado, string Texto);
@@ -389,18 +392,7 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
             logger.LogDebug(e, "Pobreflix: título {Tipo} {Id} sem ficha", tipo, id);
         }
 
-        var usuario = usuarios.GetUserById(uid);
-        var copias = Copias(usuario, tipo, id);
-        var temporadas = Lista(p, "seasons").Select(s => Num(s, "seasonNumber")).Order().ToList();
-        var chegou = copias.Count > 0;
-        if (chegou && tipo == "tv")
-        {
-            var tem = Episodios(usuario, copias);
-            chegou = temporadas.TrueForAll(n => tem.GetValueOrDefault(n) > 0);
-        }
-
-        var estado = chegou || (Num(m, "status") == 5 && Num(p, "status") != 1) || Num(p, "status") == 5 ? "chegou"
-            : Num(p, "status") switch { 1 => "espera", 3 => "recusado", _ => "aprovado" };
+        var (estado, copias, temporadas) = Situar(uid, p);
         var nome = Nome(d);
         return new PedidoFeito(
             Num(p, "id"),
@@ -412,9 +404,58 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
             Txt(d, "posterPath"),
             temporadas,
             estado,
-            p.TryGetProperty("createdAt", out var em) && em.TryGetDateTime(out var quando) ? quando.ToUniversalTime() : DateTime.UtcNow,
+            Criado(p),
             Codigo(copias),
             comNome ? NomeDeQuemPediu(Obj(p, "requestedBy")) : null);
+    }
+
+    private static DateTime Criado(JsonElement p) => p.TryGetProperty("createdAt", out var em) && em.TryGetDateTime(out var quando) ? quando.ToUniversalTime() : DateTime.UtcNow;
+
+    private (string Estado, List<BaseItem> Copias, List<int> Temporadas) Situar(Guid uid, JsonElement p)
+    {
+        var m = Obj(p, "media");
+        var tipo = Txt(p, "type") == "tv" ? "tv" : "movie";
+        var usuario = uid == Guid.Empty ? null : usuarios.GetUserById(uid);
+        var copias = Copias(usuario, tipo, Num(m, "tmdbId"));
+        var temporadas = Lista(p, "seasons").Select(s => Num(s, "seasonNumber")).Order().ToList();
+        var chegou = copias.Count > 0;
+        if (chegou && tipo == "tv")
+        {
+            var tem = Episodios(usuario, copias);
+            chegou = temporadas.TrueForAll(n => tem.GetValueOrDefault(n) > 0);
+        }
+
+        var estado = chegou || (Num(m, "status") == 5 && Num(p, "status") != 1) || Num(p, "status") == 5 ? "chegou"
+            : Num(p, "status") switch { 1 => "espera", 3 => "recusado", _ => "aprovado" };
+        return (estado, copias, temporadas);
+    }
+
+    /// <summary>Todos os pedidos, vistos por quem pediu. Os que já se sabe que chegaram não são procurados de novo na biblioteca.</summary>
+    public async Task<IReadOnlyList<Andamento>> Andamentos(Func<int, bool> chegou)
+    {
+        var r = await Chamar(HttpMethod.Get, "request?take=1000&skip=0&filter=all&sort=added", null).ConfigureAwait(false);
+        var l = new List<Andamento>();
+        foreach (var p in Lista(r, "results").Where(p => !Sim(p, "is4k")))
+        {
+            var numero = Num(p, "id");
+            var quem = Guid.TryParse(Txt(Obj(p, "requestedBy"), "jellyfinUserId"), out var g) ? g : Guid.Empty;
+            var (estado, copias, temporadas) = chegou(numero) ? ("chegou", [], []) : Situar(quem, p);
+            l.Add(new Andamento(numero, quem, Txt(p, "type") == "tv" ? "tv" : "movie", Num(Obj(p, "media"), "tmdbId"), temporadas, estado, Codigo(copias), Criado(p)));
+        }
+
+        return l;
+    }
+
+    public async Task<string?> NomeDoTitulo(string tipo, int id)
+    {
+        try
+        {
+            return Nome(await Guardado($"{tipo}/{id}?{Pt}", 24 * 60).ConfigureAwait(false));
+        }
+        catch (FalhaPedidos)
+        {
+            return null;
+        }
     }
 
     /// <summary>O nome que a pessoa escolheu aqui; senão, o que o serviço de pedidos conhece.</summary>

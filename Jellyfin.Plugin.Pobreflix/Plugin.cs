@@ -66,6 +66,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>No app Android, abre os vídeos na página em vez do player do app.</summary>
     public bool PlayerAndroid { get; set; } = true;
 
+    /// <summary>E-mail para quem pediu um título, quando ele é aprovado, recusado ou chega.</summary>
+    public bool AvisarQuemPediu { get; set; }
+
+    /// <summary>E-mail para os administradores com os pedidos novos, no máximo um por dia.</summary>
+    public bool AvisarPedidosNovos { get; set; }
+
     /// <summary>Tira a escolha de qualidade de quem não é administrador: o vídeo vai sempre como está no arquivo.</summary>
     public bool SoOriginal { get; set; }
 
@@ -176,6 +182,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.Configure<MvcOptions>(o => o.Filters.Add(new SoFotosProntas()));
         serviceCollection.AddScoped<IEventConsumer<UserCreatedEventArgs>, ContaNova>();
         serviceCollection.AddHostedService(s => s.GetRequiredService<Fotos>());
+        serviceCollection.AddHostedService<AvisosDePedidos>();
         serviceCollection.AddHostedService<Observador>();
         serviceCollection.AddHostedService<UniaoAutomatica>();
         Idioma.Registrar(serviceCollection);
