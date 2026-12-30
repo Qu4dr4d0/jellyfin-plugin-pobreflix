@@ -164,6 +164,12 @@ public class ContasController(
     public ActionResult<IReadOnlyList<Quadro>> VerMural() =>
         Contas.Aberto && Plugin.Instance!.Configuration.Mural ? Ok(mural.Listar()) : Ok(Array.Empty<Quadro>());
 
+    /// <summary>Se este nome serve. Não diz o motivo quando não serve, e as tentativas são contadas.</summary>
+    [HttpPost("NomeServe")]
+    [AllowAnonymous]
+    public async Task<ActionResult<Resposta>> NomeServe([FromBody] DadosPerfil d) =>
+        Eu == Guid.Empty && !(Contas.Aberto && Acesso.Aberto) ? new Resposta("fechado") : new Resposta(await acesso.NomeServe(d.Nome, Eu, De).ConfigureAwait(false));
+
     [HttpPost("Entrar")]
     [AllowAnonymous]
     public async Task<ActionResult<Resposta>> Entrar([FromBody] EnvioConta d)
@@ -255,6 +261,11 @@ public class ContasController(
         var u = usuarios.GetUserById(p.Usuario);
         return new PerfilVisto(p.Usuario, p.Nome, p.Infantil, p.Pin is not null, p.Usuario == dono, Fotos.Ligado && u is not null ? Fotos.Atual(u) : null, u?.ProfileImage is not null);
     }
+
+    /// <summary>O próprio nome. Vale mesmo com e-mail e perfis desligados.</summary>
+    [HttpPost("Nome")]
+    [Authorize]
+    public async Task<ActionResult<Resposta>> Nome([FromBody] DadosPerfil d) => new Resposta(await contas.MudarNome(Eu, d.Nome).ConfigureAwait(false));
 
     [HttpPost("Perfis")]
     [Authorize]

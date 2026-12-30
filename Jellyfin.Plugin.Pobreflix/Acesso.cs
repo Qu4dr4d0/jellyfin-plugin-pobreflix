@@ -36,6 +36,7 @@ public partial class Acesso(
     private readonly SemaphoreSlim _vez = new(1);
     private readonly Limite _envios = new(10, 60, TimeSpan.FromHours(1));
     private readonly Limite _consultas = new(20, 200, TimeSpan.FromMinutes(10));
+    private readonly Limite _nomes = new(40, 600, TimeSpan.FromHours(1));
     private List<Pedido>? _pedidos;
 
     public static bool Aberto => Plugin.Instance?.Configuration is { Ativo: true, TelaLogin: true, PedirAcesso: true } c && Escolhidas(c).Count > 0;
@@ -54,7 +55,7 @@ public partial class Acesso(
         /* com o e-mail ligado, não há usuário nem senha para inventar: a pessoa entra por código */
         var comEmail = Contas.Aberto;
         var email = comEmail ? Carteiro.Endereco(p.Email) : null;
-        var nome = comEmail ? Contas.Nome(p.Nome) : (p.Nome ?? string.Empty).Trim().ToLowerInvariant();
+        var nome = comEmail ? Contas.NomeDeConta(p.Nome) : (p.Nome ?? string.Empty).Trim().ToLowerInvariant();
         var quem = string.Join(' ', (p.Quem ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         if (nome is null || (comEmail ? email is null : !NomeValido().IsMatch(nome) || p.Senha is not { Length: >= 6 and <= 128 })
             || quem.Length is < 3 or > 200 || quem.Any(char.IsControl))
@@ -87,7 +88,7 @@ public partial class Acesso(
                 return "ok";
             }
 
-            if (email is null && (usuarios.GetUserByName(nome) is not null || Esperando(l, nome) is not null))
+            if (contas.NomeOcupado(nome, Guid.Empty) || Esperando(l, nome) is not null)
             {
                 return "nome";
             }
@@ -100,6 +101,30 @@ public partial class Acesso(
 
             logger.LogInformation("Pobreflix: novo pedido de acesso");
             return "ok";
+        }
+        finally
+        {
+            _vez.Release();
+        }
+    }
+
+    /// <summary>"ok", "invalido" (regra ou já em uso, sem dizer qual) ou "espere".</summary>
+    public async Task<string> NomeServe(string? pedido, Guid menos, string origem)
+    {
+        if (Contas.NomeDeConta(pedido) is not { } nome)
+        {
+            return "invalido";
+        }
+
+        if (!_nomes.Pode(origem))
+        {
+            return "espere";
+        }
+
+        await _vez.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            return contas.NomeOcupado(nome, menos) || Esperando(Ler(), nome) is not null ? "invalido" : "ok";
         }
         finally
         {

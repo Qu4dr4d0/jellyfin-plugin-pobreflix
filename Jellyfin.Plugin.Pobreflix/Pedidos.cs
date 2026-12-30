@@ -414,8 +414,12 @@ public class Pedidos(IHttpClientFactory fabrica, ILibraryManager biblioteca, IUs
             estado,
             p.TryGetProperty("createdAt", out var em) && em.TryGetDateTime(out var quando) ? quando.ToUniversalTime() : DateTime.UtcNow,
             Codigo(copias),
-            comNome ? Txt(Obj(p, "requestedBy"), "displayName") : null);
+            comNome ? NomeDeQuemPediu(Obj(p, "requestedBy")) : null);
     }
+
+    /// <summary>O nome que a pessoa escolheu aqui; senão, o que o serviço de pedidos conhece.</summary>
+    private string NomeDeQuemPediu(JsonElement quem) =>
+        (Guid.TryParse(Txt(quem, "jellyfinUserId"), out var id) ? contas.NomeDe(id) : null) ?? Txt(quem, "displayName");
 
     /* ---------- o que já existe aqui ---------- */
 

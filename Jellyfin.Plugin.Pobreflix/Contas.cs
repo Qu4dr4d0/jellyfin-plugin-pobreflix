@@ -65,15 +65,37 @@ public sealed partial class Contas(
     [GeneratedRegex(@"^[\p{L}\p{N}](?:[\p{L}\p{N} '._\-]{0,18}[\p{L}\p{N}.])?\z")]
     private static partial Regex NomeValido();
 
+    /* tudo que o Jellyfin aceita num usuário, de 3 a 16; só não começa com ponto nem com aspa */
+    [GeneratedRegex(@"^[\p{L}\p{Nd}_\-](?:[\p{L}\p{Nd} '._@+\-]{1,14})[\p{L}\p{Nd}'._@+\-]\z")]
+    private static partial Regex UsuarioValido();
+
     [GeneratedRegex(@"^[0-9]{4}\z")]
     private static partial Regex PinValido();
 
     /// <summary>O nome com os espaços arrumados, ou nulo se não servir.</summary>
-    public static string? Nome(string? s)
+    public static string? Nome(string? s) => Arrumar(s) is var n && NomeValido().IsMatch(n) ? n : null;
+
+    /// <summary>O mesmo, para o nome de uma conta: ele é também o usuário do Jellyfin.</summary>
+    public static string? NomeDeConta(string? s) => Arrumar(s) is var n && UsuarioValido().IsMatch(n) ? n : null;
+
+    private static string Arrumar(string? s)
     {
         s = string.Join(' ', (s ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        return NomeValido().IsMatch(s) ? s : null;
+        try
+        {
+            /* o acento digitado à parte vira a letra acentuada: "João" é sempre o mesmo nome */
+            return s.Normalize(NormalizationForm.FormC);
+        }
+        catch (ArgumentException)
+        {
+            return string.Empty;
+        }
     }
+
+    /// <summary>Alguém, fora esta pessoa, já usa este nome.</summary>
+    public bool NomeOcupado(string nome, Guid menos) =>
+        (usuarios.GetUserByName(nome) is { } u && u.Id != menos)
+        || Todas().Any(c => c.Perfis.Skip(1).Any(p => p.Usuario != menos && string.Equals(p.Nome, nome, StringComparison.OrdinalIgnoreCase)));
 
     /* ---------- consulta ---------- */
 
@@ -82,11 +104,15 @@ public sealed partial class Contas(
     {
         if (Todas().FirstOrDefault(c => c.Perfis.Any(p => p.Usuario == uid)) is { } conta)
         {
-            return conta;
+            return ComNome(conta);
         }
 
         return usuarios.GetUserById(uid) is { } u ? new Conta(uid, null, false, [new Perfil(uid, u.Username, null, false)]) : null;
     }
+
+    /// <summary>O nome do perfil principal é sempre o do usuário, mesmo que alguém o troque pelo painel do Jellyfin.</summary>
+    private Conta ComNome(Conta c) => usuarios.GetUserById(c.Dono) is { } u && u.Username != c.Perfis[0].Nome
+        ? c with { Perfis = [c.Perfis[0] with { Nome = u.Username }, .. c.Perfis.Skip(1)] } : c;
 
     /// <summary>O usuário principal da conta; os pedidos de filmes são contados por ele.</summary>
     public Guid Dono(Guid uid) => Todas().FirstOrDefault(c => c.Perfis.Any(p => p.Usuario == uid))?.Dono ?? uid;
@@ -100,7 +126,7 @@ public sealed partial class Contas(
     {
         var l = Todas();
         var ja = l.SelectMany(c => c.Perfis).Select(p => p.Usuario).ToHashSet();
-        return [.. l, .. usuarios.GetUsers().Where(u => !ja.Contains(u.Id)).Select(u => De(u.Id)!)];
+        return [.. l.Select(ComNome), .. usuarios.GetUsers().Where(u => !ja.Contains(u.Id)).Select(u => De(u.Id)!)];
     }
 
     private Conta? PorEmail(string email) => Todas().FirstOrDefault(c => c.Email == email);
@@ -417,6 +443,13 @@ public sealed partial class Contas(
                 return "nome";
             }
 
+            /* o nome do principal é o usuário dele no Jellyfin */
+            var rebatiza = alvo == conta.Dono && nome is not null && nome != perfil.Nome;
+            if (rebatiza && PodeRebatizar(dono, d.Nome, out nome) is { } nao)
+            {
+                return nao;
+            }
+
             var novo = perfil with { Nome = nome ?? perfil.Nome, Infantil = d.Infantil ?? perfil.Infantil };
             if (d.Pin is not null && (perfil.Pin is not null || d.Pin.Length > 0))
             {
@@ -431,6 +464,11 @@ public sealed partial class Contas(
                 }
 
                 novo = novo with { Pin = Embaralhar(d.Pin) };
+            }
+
+            if (rebatiza)
+            {
+                await usuarios.RenameUser(alvo, dono.Username, novo.Nome).ConfigureAwait(false);
             }
 
             Trocar(conta with { Perfis = [.. conta.Perfis.Select(p => p.Usuario == alvo ? novo : p)] });
@@ -456,6 +494,55 @@ public sealed partial class Contas(
             _vez.Release();
         }
     }
+
+    /// <summary>
+    /// A pessoa troca o próprio nome, com ou sem vários perfis. É o usuário do Jellyfin que muda: o histórico,
+    /// a lista, a senha e os aparelhos ficam presos ao código dele, não ao nome.
+    /// </summary>
+    public async Task<string> MudarNome(Guid eu, string? nome)
+    {
+        await _vez.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (De(eu) is not { } conta || usuarios.GetUserById(eu) is not { } u)
+            {
+                return "sumiu";
+            }
+
+            if (Infantil(eu))
+            {
+                return "dono";
+            }
+
+            if (PodeRebatizar(u, nome, out var novo) is { } nao)
+            {
+                return nao;
+            }
+
+            if (novo != u.Username)
+            {
+                await usuarios.RenameUser(eu, u.Username, novo!).ConfigureAwait(false);
+            }
+
+            Trocar(conta with { Perfis = [.. conta.Perfis.Select(p => p.Usuario == eu ? p with { Nome = novo! } : p)] });
+            return "ok";
+        }
+        finally
+        {
+            _vez.Release();
+        }
+    }
+
+    /// <summary>Nulo: pode. O administrador pode impedir alguém de mudar o próprio perfil, como no Jellyfin.</summary>
+    private string? PodeRebatizar(User u, string? pedido, out string? nome)
+    {
+        nome = NomeDeConta(pedido);
+        return !u.HasPermission(PermissionKind.IsAdministrator) && !u.EnableUserPreferenceAccess ? "dono"
+            : nome is null ? "invalido" : NomeOcupado(nome, u.Id) ? "nome" : null;
+    }
+
+    /// <summary>O nome que a pessoa usa agora; nulo se ela não existe mais.</summary>
+    public string? NomeDe(Guid uid) => De(uid)?.Perfis.FirstOrDefault(p => p.Usuario == uid)?.Nome;
 
     /// <summary>Apaga o perfil e o histórico dele. O do dono não sai.</summary>
     public async Task<string> ApagarPerfil(Guid quem, Guid alvo)
