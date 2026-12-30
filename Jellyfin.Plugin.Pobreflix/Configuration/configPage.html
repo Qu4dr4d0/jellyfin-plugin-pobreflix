@@ -158,6 +158,10 @@
           <div class="fieldDescription checkboxFieldDescription">Desmarque para o app voltar a abrir os vídeos no player próprio dele.</div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
+          <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="SoOriginal"><span>Tocar sempre na qualidade original</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Tira a opção Qualidade de quem não é administrador, para o servidor não ter que converter a imagem. Com internet fraca, o vídeo pode parar para carregar. Vale para este site, não para os aplicativos que têm tela própria.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
           <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="AindaAssistindo"><span>Perguntar se ainda está assistindo</span></label>
           <div class="fieldDescription checkboxFieldDescription">Depois de 3 episódios seguidos sem ninguém mexer, o vídeo pausa e mostra Continuar assistindo, Assistir desde o início e Voltar à navegação. Vale para o player do Pobreflix.</div>
         </div>
@@ -189,7 +193,7 @@
   <script type="text/javascript">
     (function () {
       var ID = '7d0c5c0e-3b0b-4c55-9b0e-52f1a0c6e2d4';
-      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'AindaAssistindo', 'PortuguesPrimeiro', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
+      var CAIXAS = ['PaginaPessoal', 'SugerirFoto', 'SugerirApp', 'Ativo', 'Top10', 'Novidades', 'FileirasTematicas', 'Sagas', 'PaginasBiblioteca', 'Player', 'PlayerAndroid', 'SoOriginal', 'AindaAssistindo', 'PortuguesPrimeiro', 'Busca', 'UnirVersoes', 'TelaLogin', 'Apoio'];
       var TEXTOS = ['Nome', 'NomePagina', 'PedidosUrl', 'PedidosChave', 'PedidosLocal', 'PastasPorUltimo', 'ApoioPix', 'ApoioNome', 'ApoioCidade'];
       var pg = document.querySelector('#PobreflixConfigPage');
       function el(id) { return pg.querySelector('#' + id); }
