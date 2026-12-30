@@ -9,7 +9,7 @@
   var BASE = me.src.replace(/pobreflix\.js.*$/, '');
   var VER = (me.src.match(/[?&]v=([^&]+)/) || [])[1] || '';
   /* opcoes do painel (Plugins > Pobreflix), enviadas junto com a pagina */
-  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, foto: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, tv: true, novidades: true, sagas: true, ainda: true, apoio: false };
+  var CFG = { nome: 'Jellyfin', servidor: '', proprio: false, meu: 'Meu espaço', pagina: true, marca: '', logo: 0, icone: false, app: false, foto: false, pedidos: '', login: true, bib: true, top10: true, temas: true, player: true, android: true, busca: true, tv: true, novidades: true, sagas: true, ainda: true, apoio: false, original: false };
   try { Object.assign(CFG, JSON.parse(me.getAttribute('data-cfg') || '{}')); } catch (e) { console.warn('[pobreflix] opcoes', e); }
   var tema = null, montando = false, escolha = null, escolhaEm = 0, heroEspera = 0;
 
@@ -3119,6 +3119,38 @@
   async function ehAdmin() {
     try { var eu = await window.ApiClient.getCurrentUser(); return !!(eu && eu.Policy && eu.Policy.IsAdministrator); } catch (e) { return false; }
   }
+  /* ---------- qualidade original (opcional) ----------
+     Quem nao e administrador toca sempre o arquivo como ele e. O Jellyfin guarda a escolha em cada aparelho: a de antes fica
+     anotada, e volta quando a opcao e desligada ou quando um administrador entra. */
+  var ORIG = { uid: '', vale: false }, ORIG_CH = { 'enableautobitratebitrate-Video-true': 'false', 'enableautobitratebitrate-Video-false': 'false', 'maxbitrate-Video-true': '120000000', 'maxbitrate-Video-false': '120000000', maxVideoWidth: '0' };
+  function guardarOriginal() {
+    try {
+      var L = window.localStorage, antes = L.getItem('pf-qualidade'), k;
+      if (ORIG.vale) {
+        if (!antes) { antes = {}; for (k in ORIG_CH) antes[k] = L.getItem(k); L.setItem('pf-qualidade', JSON.stringify(antes)); }
+        for (k in ORIG_CH) if (L.getItem(k) !== ORIG_CH[k]) L.setItem(k, ORIG_CH[k]);
+      } else if (antes) {
+        L.removeItem('pf-qualidade'); antes = JSON.parse(antes);
+        for (k in ORIG_CH) if (antes[k] == null) L.removeItem(k); else L.setItem(k, antes[k]);
+      }
+    } catch (e) { /* sem armazenamento */ }
+  }
+  async function verOriginal() {
+    var A = window.ApiClient, uid = A && A.getCurrentUserId && A.getCurrentUserId();
+    if (!uid) return;
+    if (uid !== ORIG.uid) {
+      ORIG.uid = uid;
+      var vale = false;
+      if (CFG.original) {
+        try { var eu = await A.getCurrentUser(); vale = !(eu.Policy && eu.Policy.IsAdministrator); } catch (e) { if (ORIG.uid === uid) ORIG.uid = ''; return; }
+        if (ORIG.uid !== uid) return;
+      }
+      ORIG.vale = vale;
+      document.documentElement.classList.toggle('pf-original', vale);
+    }
+    guardarOriginal();
+  }
+  setInterval(verOriginal, 1000);
   /* poe o botao no fim da linha; em serie, vale o episodio que o Assistir toca */
   async function porInfoMidia(ov, it) {
     var A = window.ApiClient, bts = ov.querySelector('.pf-pn-bts');

@@ -722,7 +722,7 @@
       function lin(k, n, v) { return '<button type="button" class="aj" data-aj="' + k + '"><span>' + n + '</span><em>' + esc(v || '') + '</em>' + (k === 'dados' ? '' : I.seta) + '</button>'; }
       if (!qual) {
         c.innerHTML = '<h3>Ajustes</h3><div class="rol">' + lin('tela', 'Proporção da tela', (TELAS[a.tela] || a.tela).replace(/ \(.*/, '')) + lin('vel', 'Velocidade de reprodução', txVel(a.vel)) +
-          (S.semQualidade ? '' : lin('qual', 'Qualidade', a.auto ? 'Automática' + (a.orig && a.max < a.orig ? ' · ' + mbps(a.max) : '') : mbps(a.max))) + lin('rep', 'Modo de repetição', REPETE[repeticao()]) +
+          (S.semQualidade || document.documentElement.classList.contains('pf-original') ? '' : lin('qual', 'Qualidade', a.auto ? 'Automática' + (a.orig && a.max < a.orig ? ' · ' + mbps(a.max) : '') : mbps(a.max))) + lin('rep', 'Modo de repetição', REPETE[repeticao()]) +
           lin('desl', 'Deslocamento de legendas', a.desl ? txDesl(a.desl) : '') + lin('dados', 'Dados de reprodução', S.dados ? 'Ligado' : '') + '</div>';
         return;
       }

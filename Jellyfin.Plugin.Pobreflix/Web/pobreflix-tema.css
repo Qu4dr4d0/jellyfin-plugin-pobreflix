@@ -1356,3 +1356,6 @@ html:not(.pf-ct-rapida) .pf-ct .rap { display: none; }
 
 /* perfil infantil: sem pedidos de filmes */
 html.pf-infantil :is(.pf-ped, #pf-mob .pf-mped:not(.pf-map), .pf-bspedir, .pf-bsoutro) { display: none !important; }
+
+/* tocar sempre na qualidade original: some a escolha no menu do video e nas preferencias */
+html.pf-original :is(.actionSheetMenuItem[data-id="quality"], .videoQualitySection) { display: none !important; }
