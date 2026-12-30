@@ -364,6 +364,13 @@
   };
   /* a TV usa as mesmas regras e textos, com telas proprias (pobreflix-tv.js) */
   P.util = { ler: ler, mandar: mandar, motivo: motivo, quando: quando, dia: dia, porExtenso: porExtenso, ano: ano, plural: plural, textoTemporadas: textoTemporadas, estado: ESTADO, img: IMG };
+  /* o campo da barra do topo (PC) escreve no da pagina, que continua mandando na busca */
+  P.procurar = function (q, ja) {
+    var i = el && el.querySelector('.pf-pd-campo input');
+    if (!i || i.value === q && !ja) return;
+    i.value = q;
+    if (ja) i.form.requestSubmit(); else i.dispatchEvent(new Event('input'));
+  };
   P.esconder = function () { if (!el) return; clearTimeout(espera); el.remove(); el = null; chave = null; seq++; };
 
   /* ---------- painel do titulo ---------- */

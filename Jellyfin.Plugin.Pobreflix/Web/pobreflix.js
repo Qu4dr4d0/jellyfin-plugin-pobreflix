@@ -2181,21 +2181,58 @@
     BQ.url = location.hash;
   }
 
+  /* ---------- em Pedidos, a busca da barra procura o que pedir ----------
+     PC: o campo do topo fica aberto e o da pagina some. Celular: a barra nao tem espaco, vale o da pagina,
+     e a lupa do topo so aparece depois que ele sai da tela. */
+  var NOME_CAMPO = 'Títulos, pessoas e gêneros', NOME_PEDIR = 'Buscar filme ou série para pedir';
+  function nomearCampo(t) { var i = BQ.campo.querySelector('input'); if (i.placeholder !== t) { i.placeholder = t; i.setAttribute('aria-label', t); } }
+  function campoPed() {
+    var r = rotaPed(), v = !!(r && CFG.busca && largo() && document.documentElement.classList.contains('pf-ped-on') && porCampo());
+    document.documentElement.classList.toggle('pf-ped-barra', v);
+    if (!v) {
+      if (!BQ.ped) return;
+      BQ.ped = false;
+      if (!BQ.campo) return;
+      nomearCampo(NOME_CAMPO);
+      if (!rotaBusca()) { BQ.q = BQ.f = ''; BQ.aberto = false; BQ.campo.pintar(); }
+      posCampo();
+      return;
+    }
+    var i = BQ.campo.querySelector('input');
+    if (!BQ.ped) { clearTimeout(BQ.timer); BQ.ped = BQ.aberto = true; nomearCampo(NOME_PEDIR); i.value = r.q; }
+    else if (document.activeElement !== i && i.value !== r.q) i.value = r.q;
+    BQ.campo.querySelector('.pf-cp-x').hidden = !i.value;
+    posCampo();
+  }
+  function rolouPed() {
+    var f = !largo() && rotaPed() && document.querySelector('#pf-pedidos .pf-pd-campo'), h = f && document.querySelector('header.MuiAppBar-root');
+    document.documentElement.classList.toggle('pf-ped-rolou', !!h && f.getBoundingClientRect().bottom < h.getBoundingClientRect().bottom);
+  }
+  document.addEventListener('scroll', rolouPed, { capture: true, passive: true });
+  document.addEventListener('click', function (e) {
+    var lk = !largo() && rotaPed() && e.target.closest && e.target.closest('header.MuiAppBar-root a[href*="search"]:not([href*="pfped"])'), i = lk && document.querySelector('#pf-pedidos .pf-pd-campo input');
+    if (!i) return;
+    e.preventDefault(); e.stopPropagation();
+    window.scrollTo(0, 0);                                            // o foco vem no proprio toque: o iPhone so assim abre o teclado
+    i.focus({ preventScroll: true });
+  }, true);
+
   function criarCampo() {
     var f = document.createElement('form');
     f.id = 'pf-campo'; f.setAttribute('role', 'search');
     f.innerHTML = '<button type="button" class="pf-cp-volta" aria-label="Voltar">' + ICO_B.voltar + '</button><strong>Busca</strong>' +
       '<div class="pf-cp-cx">' + ICO_B.lupa + '<input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100" ' +
-      'placeholder="Títulos, pessoas e gêneros" aria-label="Títulos, pessoas e gêneros"><button type="button" class="pf-cp-x" aria-label="Limpar" hidden>' + ICO_B.x + '</button></div>';
+      'placeholder="' + NOME_CAMPO + '" aria-label="' + NOME_CAMPO + '"><button type="button" class="pf-cp-x" aria-label="Limpar" hidden>' + ICO_B.x + '</button></div>';
     var inp = f.querySelector('input'), x = f.querySelector('.pf-cp-x');
     f.pintar = function () { if (inp.value !== BQ.q) inp.value = BQ.q; x.hidden = !inp.value; };
-    function digitou() {
+    function digitou(ja) {
+      if (BQ.ped && rotaPed()) { x.hidden = !inp.value; if (window.PFPED && window.PFPED.procurar) window.PFPED.procurar(inp.value, ja === true); return; }
       BQ.q = inp.value; BQ.f = ''; x.hidden = !inp.value;
       clearTimeout(BQ.timer);
       BQ.partida = location.hash;
       BQ.timer = setTimeout(irBuscar, inp.value.trim() || largo() ? 250 : 0);
     }
-    inp.addEventListener('input', digitou);
+    inp.addEventListener('input', function () { digitou(); });
     f.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (largo()) { if (!inp.value) inp.blur(); }
@@ -2205,17 +2242,19 @@
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); clearTimeout(BQ.timer);
+      if (BQ.ped && rotaPed()) { digitou(true); return; }
       if (!BQ.f) { BQ.partida = location.hash; irBuscar(); }
       if (!largo()) inp.blur();                                       // fecha o teclado do celular
     });
     /* vazio e sem foco: recolhe (trocar de janela nao conta) */
     f.addEventListener('focusout', function (e) {
-      if (!largo() || inp.value || f.contains(e.relatedTarget) || !document.hasFocus() || rotaBusca()) return;
+      if (!largo() || inp.value || f.contains(e.relatedTarget) || !document.hasFocus() || rotaBusca() || rotaPed()) return;
       BQ.aberto = false; posCampo();
     });
     x.addEventListener('mousedown', function (e) { e.preventDefault(); });   // o foco continua no campo
     x.onclick = function () {
-      inp.value = ''; digitou(); inp.focus();
+      inp.value = ''; digitou(true); inp.focus();
+      if (BQ.ped && rotaPed()) return;
       if (largo()) { clearTimeout(BQ.timer); irBuscar(); }
     };
     f.querySelector('.pf-cp-volta').onclick = function () {
@@ -2241,9 +2280,14 @@
   function posCampo() {
     var f = BQ.campo, tb = f && f.parentElement, lk = tb && tb.querySelector(':scope > div.MuiBox-root a[href*="search"]');
     if (!lk) return;
-    var L = largo(), ab = L && BQ.aberto, a = lk.getBoundingClientRect(), t = tb.getBoundingClientRect(), esq = a.right - 400;
+    var L = largo(), ab = L && BQ.aberto, a = lk.getBoundingClientRect(), t = tb.getBoundingClientRect(), larg = 400;
+    /* em Pedidos ele fica aberto o tempo todo: encolhe para nao cobrir o menu */
+    if (L && BQ.ped) tb.querySelectorAll('.MuiStack-root > a').forEach(function (l) { var d = l.getBoundingClientRect(); if (d.width) larg = Math.min(larg, a.right - d.right - 16); });
+    larg = Math.max(240, Math.round(larg));
+    var esq = a.right - larg;
     f.classList.toggle('pf-largo', L);
     if (L && a.width) {
+      f.style.setProperty('--pf-larg', larg + 'px');
       f.style.setProperty('--pf-dir', Math.round(t.right - a.right) + 'px');
       f.style.setProperty('--pf-topo', Math.round(a.top + a.height / 2 - t.top - 28) + 'px');
     }
@@ -2279,7 +2323,7 @@
   /* ja no toque da lupa: o iPhone so abre o teclado se o foco vier do proprio toque */
   document.addEventListener('click', function (e) {
     var lk = e.target.closest && e.target.closest('header.MuiAppBar-root a[href*="search"]:not([href*="pfped"])');
-    if (!lk || !CFG.busca || !document.getElementById('pf-tema') || e.ctrlKey || e.metaKey || e.shiftKey || document.documentElement.classList.contains('layout-tv')) return;
+    if (!lk || !CFG.busca || rotaPed() || !document.getElementById('pf-tema') || e.ctrlKey || e.metaKey || e.shiftKey || document.documentElement.classList.contains('layout-tv')) return;
     BQ.q = ''; BQ.f = '';
     if (!porCampo()) return;
     BQ.campo.pintar();
@@ -2293,6 +2337,7 @@
     if (L) porCampo();                                              // recolhido, pronto para abrir
     var on = !!(page && porCampo());
     document.documentElement.classList.toggle('pf-busca-on', on);
+    if (BQ.ped && r) campoPed();                                      // saiu de Pedidos direto para uma busca
     if (!r) {
       if (BQ.url !== null) {
         BQ.seq++; BQ.el = BQ.url = null;
@@ -2718,7 +2763,7 @@
     try { montarMeu(); } catch (e) { console.warn('[pobreflix] meu', e); }
     try { marcarContinuar(); } catch (e) { console.warn('[pobreflix] continuar', e); }
     try { montarBusca(); } catch (e) { console.warn('[pobreflix] busca', e); }
-    try { montarPed(); } catch (e) { console.warn('[pobreflix] pedidos', e); }
+    try { montarPed(); campoPed(); rolouPed(); } catch (e) { console.warn('[pobreflix] pedidos', e); }
     var naInicial = /^#\/home(\?|$)/.test(location.hash) && !/[?&]tab=[1-9]/.test(location.hash);
     try { vigiarInicial(naInicial); } catch (e) { console.warn('[pobreflix] inicial', e); }
     if (!naInicial) { avisoApp(null); return; }

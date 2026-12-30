@@ -810,7 +810,7 @@ html.pf-busca-indo #searchPage > :not(#pf-busca) { display: none !important; }
   html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo) > div.MuiBox-root a[href*="search"] svg { display: none; }
   html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo) > div.MuiBox-root a[href*="search"]::before { content: ""; display: block; width: 24px; height: 24px; background: #fff; -webkit-mask: var(--pf-lupa) center / 24px no-repeat; mask: var(--pf-lupa) center / 24px no-repeat; --pf-lupa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M15.5 15.5L22 22'/%3E%3C/svg%3E"); }
   html:not(.layout-tv) .MuiToolbar-root:has(> #pf-campo.pf-aberto) > div.MuiBox-root a[href*="search"] { visibility: hidden !important; }
-  #pf-campo.pf-largo { position: absolute; z-index: 20; top: var(--pf-topo, 4px); right: var(--pf-dir, 72px); width: 400px; margin: 0; clip-path: inset(0 0 0 100%); visibility: hidden; transition: clip-path .15s linear, visibility 0s linear .15s; }
+  #pf-campo.pf-largo { position: absolute; z-index: 20; top: var(--pf-topo, 4px); right: var(--pf-dir, 72px); width: var(--pf-larg, 400px); margin: 0; clip-path: inset(0 0 0 100%); visibility: hidden; transition: clip-path .15s linear, visibility 0s linear .15s; }
   #pf-campo.pf-largo.pf-aberto { clip-path: inset(0); visibility: visible; transition: clip-path .15s linear, visibility 0s; }
   header.MuiAppBar-root .MuiStack-root > a.pf-sob { visibility: hidden !important; }
 }
@@ -1202,6 +1202,10 @@ html.layout-tv .pf-ed .bts button { min-height: 7.4vh; padding: 1vh 5vh; font-si
 /* ===== Pedidos (a pagina tem os estilos dela, em pobreflix-pedidos.js) ===== */
 html.pf-ped-on .pf-ped-pg > :not(#pf-pedidos) { display: none !important; }
 html:not(.pf-ped-on) #pf-pedidos { display: none !important; }
+/* em Pedidos ha uma busca so: a da barra no PC, a da pagina no celular (a lupa do topo volta quando a pagina rola) */
+html.pf-ped-barra #pf-pedidos .pf-pd-campo { display: none !important; }
+html.pf-ped-on:not(.pf-ped-barra) header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root a[href*="search"]:not([href*="pfped"]) { visibility: hidden; opacity: 0 !important; transition: opacity .2s, visibility 0s .2s !important; }
+html.pf-ped-on.pf-ped-rolou:not(.pf-ped-barra) header.MuiAppBar-root .MuiToolbar-root > div.MuiBox-root a[href*="search"]:not([href*="pfped"]) { visibility: visible; opacity: 1 !important; pointer-events: auto !important; color: #fff !important; transition: opacity .2s !important; }
 header.MuiAppBar-root .MuiStack-root > a.pf-ped.on { background: rgba(255,255,255,.2) !important; color: #fff !important; font-weight: 500 !important; }
 #pf-busca .pf-bsoutro { display: flex; align-items: center; gap: 16px; padding: 4px var(--pf-pad); font-size: 16px; line-height: 22px; color: rgba(255,255,255,.7); }
 #pf-busca .pf-bsoutro .pf-bspedir { flex: none; background: rgba(128,128,128,.4); color: #fff !important; }
